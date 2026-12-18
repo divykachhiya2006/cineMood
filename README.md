@@ -191,6 +191,5 @@ The current verification result is 150 backend tests, 12 frontend tests, clean R
 - [Architecture](docs/architecture.md)
 - [Production deployment guide](docs/deployment-guide.md)
 - [Container deployment](docs/deployment.md)
-- [Viva questions](docs/viva-questions.md)
 - [Five-minute demo](docs/demo-script.md)
 - [Presentation outline](docs/presentation-outline.md)
