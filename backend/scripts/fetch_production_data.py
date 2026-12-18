@@ -13,14 +13,31 @@ ROOT = Path(__file__).resolve().parents[1] / "data"
 
 def main():
     url = os.environ.get("CINEMOOD_DATA_URL", "")
+    dataset = os.environ.get("CINEMOOD_HF_DATASET", "")
     expected = os.environ.get("CINEMOOD_DATA_SHA256", "").lower()
-    if not url.startswith("https://") or len(expected) != 64:
-        raise SystemExit("Set HTTPS CINEMOOD_DATA_URL and CINEMOOD_DATA_SHA256")
+    if len(expected) != 64:
+        raise SystemExit("Set CINEMOOD_DATA_SHA256")
     with tempfile.TemporaryDirectory() as temp:
         archive = Path(temp) / "release.zip"
         try:
-            with urllib.request.urlopen(url, timeout=120) as response, archive.open("wb") as out:
-                shutil.copyfileobj(response, out)
+            if dataset:
+                from huggingface_hub import hf_hub_download
+
+                token = os.environ.get("HF_TOKEN", "")
+                if not token:
+                    raise ValueError("Missing token")
+                archive = Path(hf_hub_download(
+                    repo_id=dataset, repo_type="dataset", filename="cinemood-production.zip",
+                    token=token, local_dir=temp,
+                ))
+            else:
+                if not url.startswith("https://"):
+                    raise ValueError("Missing HTTPS URL")
+                with (
+                    urllib.request.urlopen(url, timeout=120) as response,
+                    archive.open("wb") as out,
+                ):
+                    shutil.copyfileobj(response, out)
         except Exception:
             raise SystemExit("Could not download production data") from None
         with archive.open("rb") as stream:

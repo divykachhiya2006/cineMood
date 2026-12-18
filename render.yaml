@@ -14,7 +14,9 @@ services:
         value: production
       - key: CINEMOOD_CORS_ORIGINS
         sync: false
-      - key: CINEMOOD_DATA_URL
+      - key: CINEMOOD_HF_DATASET
+        value: Divykachhiya/cinemood-production-data
+      - key: HF_TOKEN
         sync: false
       - key: CINEMOOD_DATA_SHA256
         sync: false
