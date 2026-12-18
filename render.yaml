@@ -2,7 +2,7 @@ services:
   - type: web
     name: cinemood-api
     runtime: python
-    plan: standard
+    plan: free
     rootDir: backend
     buildCommand: pip install -r requirements.txt && python scripts/fetch_production_data.py
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1

@@ -17,7 +17,7 @@ The local release archive generated during this preparation is `.cache/cinemood-
 
 ## Render
 
-1. Connect the repository in Render and create a Blueprint from `render.yaml` at the repository root. The configuration selects Standard (2 GB) for initial production testing. Review the plan and price before creation.
+1. Connect the repository in Render and create a Blueprint from `render.yaml` at the repository root. The configuration selects Free (512 MB) for testing. Review the plan before creation.
 2. Set `CINEMOOD_DATA_URL` to the HTTPS archive URL and `CINEMOOD_DATA_SHA256` to its lowercase SHA256. Set `CINEMOOD_CORS_ORIGINS` to a JSON array containing the exact Vercel origin, for example `["https://your-project.vercel.app"]`. Use the dashboard for these values.
 3. Deploy. The build installs CPU runtime dependencies and downloads and verifies the archive into `backend/data`. The start command runs one Uvicorn worker on Render's `PORT`. The build filesystem is deployed with the service. No persistent disk is required for immutable release files.
 4. Open the service URL followed by `/api/v1/health` and `/api/v1/ready`. Readiness should return HTTP 200 with `recommendation_mode` set to `semantic`. Test a movie and a series request as shown below. Readiness checks artifact metadata; the first recommendation also validates the embedding checksum and catalog fingerprint.
