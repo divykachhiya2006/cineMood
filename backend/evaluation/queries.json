@@ -1,0 +1,1402 @@
+[
+  {
+    "id": "happy-1",
+    "category": "happy",
+    "split": "development",
+    "text": "I am happy and want to keep smiling",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [
+      "feel-good",
+      "funny"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "happy-2",
+    "category": "happy",
+    "split": "development",
+    "text": "Celebrate a small victory with a funny movie",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [
+      "feel-good",
+      "funny"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "happy-3",
+    "category": "happy",
+    "split": "development",
+    "text": "A joyful movie for my birthday",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [
+      "feel-good",
+      "funny"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "happy-4",
+    "category": "happy",
+    "split": "holdout",
+    "text": "Something upbeat for a cheerful Sunday",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [
+      "feel-good",
+      "funny"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "sad-1",
+    "category": "sad",
+    "split": "development",
+    "text": "I feel sad and need comfort",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [
+      "comforting",
+      "feel-good"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "sad-2",
+    "category": "sad",
+    "split": "development",
+    "text": "I am down and want to laugh",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [
+      "comforting",
+      "feel-good"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "sad-3",
+    "category": "sad",
+    "split": "development",
+    "text": "A gentle hopeful story after a difficult day",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [
+      "comforting",
+      "feel-good"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "sad-4",
+    "category": "sad",
+    "split": "holdout",
+    "text": "I feel blue; help me unwind",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [
+      "comforting",
+      "feel-good"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "stress-1",
+    "category": "stress",
+    "split": "development",
+    "text": "Work was stressful; something relaxing",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [
+      "relaxing",
+      "comforting"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "stress-2",
+    "category": "stress",
+    "split": "development",
+    "text": "I am overwhelmed and want a calm story",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [
+      "relaxing",
+      "comforting"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "stress-3",
+    "category": "stress",
+    "split": "development",
+    "text": "Unwind after a long shift",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [
+      "relaxing",
+      "comforting"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "stress-4",
+    "category": "stress",
+    "split": "holdout",
+    "text": "A comforting film after a busy week",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [
+      "relaxing",
+      "comforting"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "anxiety-1",
+    "category": "anxiety",
+    "split": "development",
+    "text": "I feel anxious; no horror please",
+    "controls": {
+      "excluded_genres": [
+        "horror"
+      ]
+    },
+    "expected_constraints": {
+      "excluded_genres": [
+        "horror"
+      ]
+    },
+    "expected_emotions": [
+      "relaxing"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "anxiety-2",
+    "category": "anxiety",
+    "split": "development",
+    "text": "Something calming, exclude horror",
+    "controls": {
+      "excluded_genres": [
+        "horror"
+      ]
+    },
+    "expected_constraints": {
+      "excluded_genres": [
+        "horror"
+      ]
+    },
+    "expected_emotions": [
+      "relaxing"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "anxiety-3",
+    "category": "anxiety",
+    "split": "development",
+    "text": "A gentle distraction with no horror",
+    "controls": {
+      "excluded_genres": [
+        "horror"
+      ]
+    },
+    "expected_constraints": {
+      "excluded_genres": [
+        "horror"
+      ]
+    },
+    "expected_emotions": [
+      "relaxing"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "anxiety-4",
+    "category": "anxiety",
+    "split": "holdout",
+    "text": "I want relaxing viewing, not horror",
+    "controls": {
+      "excluded_genres": [
+        "horror"
+      ]
+    },
+    "expected_constraints": {
+      "excluded_genres": [
+        "horror"
+      ]
+    },
+    "expected_emotions": [
+      "relaxing"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "breakup-1",
+    "category": "breakup",
+    "split": "development",
+    "text": "I went through a breakup and want hope",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [
+      "comforting",
+      "inspiring"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "breakup-2",
+    "category": "breakup",
+    "split": "development",
+    "text": "A funny distraction after a breakup",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [
+      "comforting",
+      "inspiring"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "breakup-3",
+    "category": "breakup",
+    "split": "development",
+    "text": "I want comfort after a relationship ended",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [
+      "comforting",
+      "inspiring"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "breakup-4",
+    "category": "breakup",
+    "split": "holdout",
+    "text": "A story about starting again after heartbreak",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [
+      "comforting",
+      "inspiring"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "motivation-1",
+    "category": "motivation",
+    "split": "development",
+    "text": "I need motivation to start again",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [
+      "inspiring"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "motivation-2",
+    "category": "motivation",
+    "split": "development",
+    "text": "An inspiring underdog story",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [
+      "inspiring"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "motivation-3",
+    "category": "motivation",
+    "split": "development",
+    "text": "A movie about persistence through setbacks",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [
+      "inspiring"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "motivation-4",
+    "category": "motivation",
+    "split": "holdout",
+    "text": "A hopeful story about achieving a goal",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [
+      "inspiring"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "college-1",
+    "category": "college",
+    "split": "development",
+    "text": "A comedy about college friendships",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [
+      "funny",
+      "comforting"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "college-2",
+    "category": "college",
+    "split": "development",
+    "text": "A story about finding friends at university",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [
+      "funny",
+      "comforting"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "college-3",
+    "category": "college",
+    "split": "development",
+    "text": "Campus life and growing up",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [
+      "funny",
+      "comforting"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "college-4",
+    "category": "college",
+    "split": "holdout",
+    "text": "A film about leaving home for college",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [
+      "funny",
+      "comforting"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "exams-1",
+    "category": "exams",
+    "split": "development",
+    "text": "Exams are over; time for something fun",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [
+      "feel-good",
+      "relaxing"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "exams-2",
+    "category": "exams",
+    "split": "development",
+    "text": "I finished my final exam and want to relax",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [
+      "feel-good",
+      "relaxing"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "exams-3",
+    "category": "exams",
+    "split": "development",
+    "text": "Celebrate finishing exams with friends",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [
+      "feel-good",
+      "relaxing"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "exams-4",
+    "category": "exams",
+    "split": "holdout",
+    "text": "Exam khatam hue, something light",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [
+      "feel-good",
+      "relaxing"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "romance-1",
+    "category": "romance",
+    "split": "development",
+    "text": "A romantic evening with my partner",
+    "controls": {
+      "preferred_genres": [
+        "romance"
+      ]
+    },
+    "expected_constraints": {
+      "preferred_genres": [
+        "romance"
+      ]
+    },
+    "expected_emotions": [
+      "romantic"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "romance-2",
+    "category": "romance",
+    "split": "development",
+    "text": "A warm love story for date night",
+    "controls": {
+      "preferred_genres": [
+        "romance"
+      ]
+    },
+    "expected_constraints": {
+      "preferred_genres": [
+        "romance"
+      ]
+    },
+    "expected_emotions": [
+      "romantic"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "romance-3",
+    "category": "romance",
+    "split": "development",
+    "text": "A romance to watch together tonight",
+    "controls": {
+      "preferred_genres": [
+        "romance"
+      ]
+    },
+    "expected_constraints": {
+      "preferred_genres": [
+        "romance"
+      ]
+    },
+    "expected_emotions": [
+      "romantic"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "romance-4",
+    "category": "romance",
+    "split": "holdout",
+    "text": "A gentle romantic movie for our anniversary",
+    "controls": {
+      "preferred_genres": [
+        "romance"
+      ]
+    },
+    "expected_constraints": {
+      "preferred_genres": [
+        "romance"
+      ]
+    },
+    "expected_emotions": [
+      "romantic"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "family-1",
+    "category": "family",
+    "split": "development",
+    "text": "A film to watch with family",
+    "controls": {
+      "watching_with": "family"
+    },
+    "expected_constraints": {
+      "watching_with": "family"
+    },
+    "expected_emotions": [
+      "comforting"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "family-2",
+    "category": "family",
+    "split": "development",
+    "text": "A warm family movie tonight",
+    "controls": {
+      "watching_with": "family"
+    },
+    "expected_constraints": {
+      "watching_with": "family"
+    },
+    "expected_emotions": [
+      "comforting"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "family-3",
+    "category": "family",
+    "split": "development",
+    "text": "Something for a multigenerational family evening",
+    "controls": {
+      "watching_with": "family"
+    },
+    "expected_constraints": {
+      "watching_with": "family"
+    },
+    "expected_emotions": [
+      "comforting"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "family-4",
+    "category": "family",
+    "split": "holdout",
+    "text": "A family story for a quiet weekend",
+    "controls": {
+      "watching_with": "family"
+    },
+    "expected_constraints": {
+      "watching_with": "family"
+    },
+    "expected_emotions": [
+      "comforting"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "friends-1",
+    "category": "friends",
+    "split": "development",
+    "text": "A comedy to watch with friends",
+    "controls": {
+      "preferred_genres": [
+        "comedy"
+      ]
+    },
+    "expected_constraints": {
+      "preferred_genres": [
+        "comedy"
+      ]
+    },
+    "expected_emotions": [
+      "funny"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "friends-2",
+    "category": "friends",
+    "split": "development",
+    "text": "A fun movie for a group night",
+    "controls": {
+      "preferred_genres": [
+        "comedy"
+      ]
+    },
+    "expected_constraints": {
+      "preferred_genres": [
+        "comedy"
+      ]
+    },
+    "expected_emotions": [
+      "funny"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "friends-3",
+    "category": "friends",
+    "split": "development",
+    "text": "Friends are visiting; something funny",
+    "controls": {
+      "preferred_genres": [
+        "comedy"
+      ]
+    },
+    "expected_constraints": {
+      "preferred_genres": [
+        "comedy"
+      ]
+    },
+    "expected_emotions": [
+      "funny"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "friends-4",
+    "category": "friends",
+    "split": "holdout",
+    "text": "A comedy for our weekend gathering",
+    "controls": {
+      "preferred_genres": [
+        "comedy"
+      ]
+    },
+    "expected_constraints": {
+      "preferred_genres": [
+        "comedy"
+      ]
+    },
+    "expected_emotions": [
+      "funny"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "nostalgia-1",
+    "category": "nostalgia",
+    "split": "development",
+    "text": "I want something nostalgic",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [
+      "nostalgic"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "nostalgia-2",
+    "category": "nostalgia",
+    "split": "development",
+    "text": "A story about childhood memories",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [
+      "nostalgic"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "nostalgia-3",
+    "category": "nostalgia",
+    "split": "development",
+    "text": "Revisit the feeling of growing up",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [
+      "nostalgic"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "nostalgia-4",
+    "category": "nostalgia",
+    "split": "holdout",
+    "text": "A warm film about old friendships",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [
+      "nostalgic"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "short-1",
+    "category": "short",
+    "split": "development",
+    "text": "A movie under 90 minutes",
+    "controls": {
+      "maximum_runtime": 90,
+      "media_type": "movie"
+    },
+    "expected_constraints": {
+      "maximum_runtime": 90,
+      "media_type": "movie"
+    },
+    "expected_emotions": [
+      "relaxing"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "short-2",
+    "category": "short",
+    "split": "development",
+    "text": "Only 60 minutes available for a movie",
+    "controls": {
+      "maximum_runtime": 60,
+      "media_type": "movie"
+    },
+    "expected_constraints": {
+      "maximum_runtime": 60,
+      "media_type": "movie"
+    },
+    "expected_emotions": [
+      "relaxing"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "short-3",
+    "category": "short",
+    "split": "development",
+    "text": "A series episode under 25 minutes",
+    "controls": {
+      "maximum_runtime": 25,
+      "media_type": "series"
+    },
+    "expected_constraints": {
+      "maximum_runtime": 25,
+      "media_type": "series"
+    },
+    "expected_emotions": [
+      "relaxing"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "short-4",
+    "category": "short",
+    "split": "holdout",
+    "text": "A movie no longer than 75 minutes",
+    "controls": {
+      "maximum_runtime": 75,
+      "media_type": "movie"
+    },
+    "expected_constraints": {
+      "maximum_runtime": 75,
+      "media_type": "movie"
+    },
+    "expected_emotions": [
+      "relaxing"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "exclusions-1",
+    "category": "exclusions",
+    "split": "development",
+    "text": "A thriller without horror",
+    "controls": {
+      "excluded_genres": [
+        "horror"
+      ]
+    },
+    "expected_constraints": {
+      "excluded_genres": [
+        "horror"
+      ]
+    },
+    "expected_emotions": [],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "exclusions-2",
+    "category": "exclusions",
+    "split": "development",
+    "text": "A comedy with no horror",
+    "controls": {
+      "excluded_genres": [
+        "horror"
+      ]
+    },
+    "expected_constraints": {
+      "excluded_genres": [
+        "horror"
+      ]
+    },
+    "expected_emotions": [],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "exclusions-3",
+    "category": "exclusions",
+    "split": "development",
+    "text": "Adventure, exclude horror",
+    "controls": {
+      "excluded_genres": [
+        "horror"
+      ]
+    },
+    "expected_constraints": {
+      "excluded_genres": [
+        "horror"
+      ]
+    },
+    "expected_emotions": [],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "exclusions-4",
+    "category": "exclusions",
+    "split": "holdout",
+    "text": "Science fiction but not horror",
+    "controls": {
+      "excluded_genres": [
+        "horror"
+      ]
+    },
+    "expected_constraints": {
+      "excluded_genres": [
+        "horror"
+      ]
+    },
+    "expected_emotions": [],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "hindi-1",
+    "category": "hindi",
+    "split": "development",
+    "text": "A Hindi comedy",
+    "controls": {
+      "original_language": "hi"
+    },
+    "expected_constraints": {
+      "original_language": "hi"
+    },
+    "expected_emotions": [
+      "feel-good"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "hindi-2",
+    "category": "hindi",
+    "split": "development",
+    "text": "An inspiring Hindi movie",
+    "controls": {
+      "original_language": "hi"
+    },
+    "expected_constraints": {
+      "original_language": "hi"
+    },
+    "expected_emotions": [
+      "feel-good"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "hindi-3",
+    "category": "hindi",
+    "split": "development",
+    "text": "A romantic Hindi film",
+    "controls": {
+      "original_language": "hi"
+    },
+    "expected_constraints": {
+      "original_language": "hi"
+    },
+    "expected_emotions": [
+      "feel-good"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "hindi-4",
+    "category": "hindi",
+    "split": "holdout",
+    "text": "A relaxing Hindi movie",
+    "controls": {
+      "original_language": "hi"
+    },
+    "expected_constraints": {
+      "original_language": "hi"
+    },
+    "expected_emotions": [
+      "feel-good"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "gujarati-1",
+    "category": "gujarati",
+    "split": "development",
+    "text": "A Gujarati comedy",
+    "controls": {
+      "original_language": "gu"
+    },
+    "expected_constraints": {
+      "original_language": "gu"
+    },
+    "expected_emotions": [
+      "comforting"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "gujarati-2",
+    "category": "gujarati",
+    "split": "development",
+    "text": "A Gujarati family story",
+    "controls": {
+      "original_language": "gu"
+    },
+    "expected_constraints": {
+      "original_language": "gu"
+    },
+    "expected_emotions": [
+      "comforting"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "gujarati-3",
+    "category": "gujarati",
+    "split": "development",
+    "text": "An inspiring Gujarati film",
+    "controls": {
+      "original_language": "gu"
+    },
+    "expected_constraints": {
+      "original_language": "gu"
+    },
+    "expected_emotions": [
+      "comforting"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "gujarati-4",
+    "category": "gujarati",
+    "split": "holdout",
+    "text": "A romantic Gujarati movie",
+    "controls": {
+      "original_language": "gu"
+    },
+    "expected_constraints": {
+      "original_language": "gu"
+    },
+    "expected_emotions": [
+      "comforting"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "south-1",
+    "category": "south",
+    "split": "development",
+    "text": "A Tamil adventure",
+    "controls": {
+      "original_language": "ta"
+    },
+    "expected_constraints": {
+      "original_language": "ta"
+    },
+    "expected_emotions": [],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "south-2",
+    "category": "south",
+    "split": "development",
+    "text": "A Telugu comedy",
+    "controls": {
+      "original_language": "te"
+    },
+    "expected_constraints": {
+      "original_language": "te"
+    },
+    "expected_emotions": [],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "south-3",
+    "category": "south",
+    "split": "development",
+    "text": "A Malayalam drama",
+    "controls": {
+      "original_language": "ml"
+    },
+    "expected_constraints": {
+      "original_language": "ml"
+    },
+    "expected_emotions": [],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "south-4",
+    "category": "south",
+    "split": "holdout",
+    "text": "A Kannada romance",
+    "controls": {
+      "original_language": "kn"
+    },
+    "expected_constraints": {
+      "original_language": "kn"
+    },
+    "expected_emotions": [],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "korean-1",
+    "category": "korean",
+    "split": "development",
+    "text": "A Korean romantic series",
+    "controls": {
+      "original_language": "ko",
+      "media_type": "series"
+    },
+    "expected_constraints": {
+      "original_language": "ko",
+      "media_type": "series"
+    },
+    "expected_emotions": [
+      "comforting"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "korean-2",
+    "category": "korean",
+    "split": "development",
+    "text": "A Korean drama series",
+    "controls": {
+      "original_language": "ko",
+      "media_type": "series"
+    },
+    "expected_constraints": {
+      "original_language": "ko",
+      "media_type": "series"
+    },
+    "expected_emotions": [
+      "comforting"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "korean-3",
+    "category": "korean",
+    "split": "development",
+    "text": "A comforting Korean series",
+    "controls": {
+      "original_language": "ko",
+      "media_type": "series"
+    },
+    "expected_constraints": {
+      "original_language": "ko",
+      "media_type": "series"
+    },
+    "expected_emotions": [
+      "comforting"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "korean-4",
+    "category": "korean",
+    "split": "holdout",
+    "text": "A funny Korean series",
+    "controls": {
+      "original_language": "ko",
+      "media_type": "series"
+    },
+    "expected_constraints": {
+      "original_language": "ko",
+      "media_type": "series"
+    },
+    "expected_emotions": [
+      "comforting"
+    ],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "anime-1",
+    "category": "anime",
+    "split": "development",
+    "text": "A Japanese animated movie",
+    "controls": {
+      "original_language": "ja",
+      "preferred_genres": [
+        "animation"
+      ]
+    },
+    "expected_constraints": {
+      "original_language": "ja",
+      "preferred_genres": [
+        "animation"
+      ]
+    },
+    "expected_emotions": [],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "anime-2",
+    "category": "anime",
+    "split": "development",
+    "text": "A Japanese animated adventure",
+    "controls": {
+      "original_language": "ja",
+      "preferred_genres": [
+        "animation"
+      ]
+    },
+    "expected_constraints": {
+      "original_language": "ja",
+      "preferred_genres": [
+        "animation"
+      ]
+    },
+    "expected_emotions": [],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "anime-3",
+    "category": "anime",
+    "split": "development",
+    "text": "A Japanese animated series",
+    "controls": {
+      "original_language": "ja",
+      "preferred_genres": [
+        "animation"
+      ]
+    },
+    "expected_constraints": {
+      "original_language": "ja",
+      "preferred_genres": [
+        "animation"
+      ]
+    },
+    "expected_emotions": [],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "anime-4",
+    "category": "anime",
+    "split": "holdout",
+    "text": "A Japanese animated fantasy",
+    "controls": {
+      "original_language": "ja",
+      "preferred_genres": [
+        "animation"
+      ]
+    },
+    "expected_constraints": {
+      "original_language": "ja",
+      "preferred_genres": [
+        "animation"
+      ]
+    },
+    "expected_emotions": [],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "webseries-1",
+    "category": "webseries",
+    "split": "development",
+    "text": "A web series about friendship",
+    "controls": {
+      "media_type": "series"
+    },
+    "expected_constraints": {
+      "media_type": "series"
+    },
+    "expected_emotions": [],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "webseries-2",
+    "category": "webseries",
+    "split": "development",
+    "text": "A short comedy series",
+    "controls": {
+      "media_type": "series"
+    },
+    "expected_constraints": {
+      "media_type": "series"
+    },
+    "expected_emotions": [],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "webseries-3",
+    "category": "webseries",
+    "split": "development",
+    "text": "A mystery web series",
+    "controls": {
+      "media_type": "series"
+    },
+    "expected_constraints": {
+      "media_type": "series"
+    },
+    "expected_emotions": [],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "webseries-4",
+    "category": "webseries",
+    "split": "holdout",
+    "text": "An inspiring web series",
+    "controls": {
+      "media_type": "series"
+    },
+    "expected_constraints": {
+      "media_type": "series"
+    },
+    "expected_emotions": [],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "reference-1",
+    "category": "reference",
+    "split": "development",
+    "text": "Something like Lightyear",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "reference-2",
+    "category": "reference",
+    "split": "development",
+    "text": "Something like Interstellar",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "reference-3",
+    "category": "reference",
+    "split": "development",
+    "text": "Something like The Godfather",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "reference-4",
+    "category": "reference",
+    "split": "holdout",
+    "text": "Something like Titanic",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "conflict-1",
+    "category": "conflict",
+    "split": "development",
+    "text": "Horror but absolutely no horror",
+    "controls": {
+      "preferred_genres": [
+        "horror"
+      ],
+      "excluded_genres": [
+        "horror"
+      ]
+    },
+    "expected_constraints": {
+      "preferred_genres": [],
+      "excluded_genres": [
+        "horror"
+      ]
+    },
+    "expected_emotions": [],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "conflict-2",
+    "category": "conflict",
+    "split": "development",
+    "text": "A Hindi movie; actually use Gujarati from my language setting",
+    "controls": {
+      "original_language": "gu"
+    },
+    "expected_constraints": {
+      "original_language": "gu"
+    },
+    "expected_emotions": [],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "conflict-3",
+    "category": "conflict",
+    "split": "development",
+    "text": "A three hour epic but only 30 minutes available",
+    "controls": {
+      "maximum_runtime": 30
+    },
+    "expected_constraints": {
+      "maximum_runtime": 30
+    },
+    "expected_emotions": [],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "conflict-4",
+    "category": "conflict",
+    "split": "holdout",
+    "text": "A romantic movie but exclude romance",
+    "controls": {
+      "preferred_genres": [
+        "romance"
+      ],
+      "excluded_genres": [
+        "romance"
+      ]
+    },
+    "expected_constraints": {
+      "preferred_genres": [],
+      "excluded_genres": [
+        "romance"
+      ]
+    },
+    "expected_emotions": [],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "ambiguous-1",
+    "category": "ambiguous",
+    "split": "development",
+    "text": "Something good",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "ambiguous-2",
+    "category": "ambiguous",
+    "split": "development",
+    "text": "Surprise me with a story",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "ambiguous-3",
+    "category": "ambiguous",
+    "split": "development",
+    "text": "I cannot decide what to watch",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  },
+  {
+    "id": "ambiguous-4",
+    "category": "ambiguous",
+    "split": "holdout",
+    "text": "Something different tonight",
+    "controls": {},
+    "expected_constraints": {},
+    "expected_emotions": [],
+    "notes": "Authored expectation, not a human relevance judgment. Family age certification remains unknown. Genre conflicts resolve in favor of exclusions. Controls take precedence over text."
+  }
+]

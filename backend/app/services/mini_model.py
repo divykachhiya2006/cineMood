@@ -1,13 +1,14 @@
 """Local inference with the publisher's ONNX encoder and WordPiece tokenizer."""
 
-from pathlib import Path
 from threading import Lock
 
 import numpy as np
 
+from app.core.config import Settings
+
 MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
-DIRECTORY = Path(__file__).resolve().parents[2] / "data/models" / REVISION
+DIRECTORY = Settings().model_path
 
 
 class Encoder:

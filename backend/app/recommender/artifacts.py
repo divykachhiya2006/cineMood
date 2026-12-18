@@ -56,14 +56,18 @@ def read_artifact(folder=ARTIFACTS):
         checksum = hashlib.file_digest(stream, "sha256").hexdigest()
     if checksum != manifest["array_sha256"]:
         raise ValueError("Embedding checksum mismatch")
-    vectors = np.load(directory / "vectors.npy", allow_pickle=False)
+    vectors = np.load(directory / "vectors.npy", allow_pickle=False, mmap_mode="r")
     if (
         vectors.shape != (len(manifest["identifiers"]), 384)
         or vectors.dtype != np.float32
-        or not np.isfinite(vectors).all()
-        or not np.allclose(np.linalg.norm(vectors, axis=1), 1, atol=1e-4)
     ):
         raise ValueError("Invalid embedding matrix")
+    for start in range(0, len(vectors), 512):
+        batch = vectors[start : start + 512]
+        if not np.isfinite(batch).all() or not np.allclose(
+            np.linalg.norm(batch, axis=1), 1, atol=1e-4
+        ):
+            raise ValueError("Invalid embedding matrix")
     return manifest, vectors
 
 

@@ -430,7 +430,7 @@ export function LoadingSkeleton() {
           </div>
         ))}
       </div>
-      <span className="sr-only">Finding recommendations for your mood...</span>
+      <p className="text-sm text-zinc-400">Finding recommendations. The first request may take up to two minutes.</p>
     </div>
   )
 }

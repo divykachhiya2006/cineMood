@@ -177,7 +177,7 @@ export async function getHealth(signal?: AbortSignal): Promise<HealthResponse> {
     `${API_BASE_URL}/health`,
     { headers: { Accept: 'application/json' } },
     signal,
-    5000,
+    90000,
   )
   if (!response.ok) {
     throw classifyHttpFailure(
@@ -208,7 +208,7 @@ export async function getReadiness(
     `${API_BASE_URL}/ready`,
     { headers: { Accept: 'application/json' } },
     signal,
-    5000,
+    90000,
   )
   const data = await parseJsonSafe(response)
   if (isValidReadinessResponse(data)) {
@@ -234,7 +234,7 @@ export async function getPreferencesOptions(
     `${API_BASE_URL}/preferences/options`,
     { headers: { Accept: 'application/json' } },
     signal,
-    5000,
+    90000,
   )
   const data = await parseJsonSafe(response)
   if (!response.ok) {
@@ -264,7 +264,7 @@ export async function getPreferencesOptions(
 export async function postRecommendations(
   payload: RecommendationRequestPayload,
   signal?: AbortSignal,
-  timeoutMs = 30000,
+  timeoutMs = 120000,
 ): Promise<RecommendationResponse> {
   const response = await fetchWithTimeout(
     `${API_BASE_URL}/recommendations`,

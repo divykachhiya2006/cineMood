@@ -14,6 +14,8 @@ export function parseApiBaseUrl(value: string): string {
   return url.toString().replace(/\/+$/, '')
 }
 
-export const API_BASE_URL = parseApiBaseUrl(
-  import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8000/api/v1',
-)
+const configuredUrl = import.meta.env.VITE_API_BASE_URL
+if (import.meta.env.PROD && !configuredUrl) {
+  throw new Error('Set VITE_API_BASE_URL before building for production.')
+}
+export const API_BASE_URL = configuredUrl ? parseApiBaseUrl(configuredUrl) : '/api/v1'

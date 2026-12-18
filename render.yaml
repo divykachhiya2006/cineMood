@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: cinemood-api
+    runtime: python
+    plan: standard
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt && python scripts/fetch_production_data.py
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /api/v1/ready
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.12
+      - key: CINEMOOD_ENVIRONMENT
+        value: production
+      - key: CINEMOOD_CORS_ORIGINS
+        sync: false
+      - key: CINEMOOD_DATA_URL
+        sync: false
+      - key: CINEMOOD_DATA_SHA256
+        sync: false
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: TOKENIZERS_PARALLELISM
+        value: "false"

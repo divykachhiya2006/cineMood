@@ -98,7 +98,7 @@ def evaluate_readiness(
     status = "ready" if semantic_ready else "degraded"
     return {
         "status": status,
-        "ready": True,
+        "ready": semantic_ready or settings.environment != "production",
         "service": "cinemood-api",
         "version": "0.1.0",
         "recommendation_mode": mode,

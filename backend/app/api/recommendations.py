@@ -29,7 +29,12 @@ def _execute_recommendations(settings: Settings, request_data: RecommendationReq
                 "Provide a mood, situation description, preference filter, or enable Surprise me."
             ),
         )
-    return engine.recommend(request_data)
+    if settings.environment == "production" and engine.vectors is None:
+        raise HTTPException(status_code=503, detail="Semantic recommendation engine unavailable")
+    result = engine.recommend(request_data)
+    if settings.environment == "production" and result["mode"] != "semantic":
+        raise HTTPException(status_code=503, detail="Semantic inference unavailable")
+    return result
 
 
 @router.post("/recommendations", response_model=RecommendationResponse)

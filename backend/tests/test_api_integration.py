@@ -492,7 +492,7 @@ def test_privacy_safe_mood_logging(tmp_path, caplog):
     with caplog.at_level(logging.DEBUG, logger="app.api.recommendations"):
         with TestClient(create_app(settings_prod)) as client:
             resp = client.post("/api/v1/recommendations", json={"query": secret_mood})
-            assert resp.status_code == 200
+            assert resp.status_code == 503
     assert secret_mood not in caplog.text
 
     # Local debugging enabled in development logs at DEBUG
