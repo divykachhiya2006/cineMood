@@ -1,0 +1,142 @@
+{
+  "emotions": {
+    "feel-good": [
+      "celebration",
+      "hope",
+      "joy",
+      "feel good"
+    ],
+    "comforting": [
+      "homecoming",
+      "reunion",
+      "friendship",
+      "small town"
+    ],
+    "funny": [
+      "comedy",
+      "satire",
+      "slapstick",
+      "comedian"
+    ],
+    "romantic": [
+      "romance",
+      "love story",
+      "fall in love",
+      "lovers"
+    ],
+    "emotional": [
+      "grief",
+      "loss",
+      "melodrama",
+      "bereavement"
+    ],
+    "inspiring": [
+      "underdog",
+      "overcome",
+      "courage",
+      "perseverance"
+    ],
+    "motivational": [
+      "training",
+      "competition",
+      "ambition",
+      "comeback"
+    ],
+    "adventurous": [
+      "adventure",
+      "expedition",
+      "quest",
+      "exploration"
+    ],
+    "suspenseful": [
+      "thriller",
+      "mystery",
+      "investigation",
+      "disappearance"
+    ],
+    "mind-bending": [
+      "time travel",
+      "parallel universe",
+      "dream",
+      "reality"
+    ],
+    "nostalgic": [
+      "childhood",
+      "memories",
+      "coming of age",
+      "reminiscence"
+    ],
+    "relaxing": [
+      "nature",
+      "gardening",
+      "countryside",
+      "meditation"
+    ],
+    "exciting": [
+      "action",
+      "chase",
+      "racing",
+      "heist"
+    ],
+    "dark": [
+      "horror",
+      "revenge",
+      "murder",
+      "dystopia"
+    ],
+    "intense": [
+      "war",
+      "survival",
+      "siege",
+      "hostage"
+    ],
+    "heartwarming": [
+      "friendship",
+      "kindness",
+      "adoption",
+      "reconciliation"
+    ]
+  },
+  "situations": {
+    "watching alone": [
+      "emotional",
+      "mind-bending"
+    ],
+    "watching with friends": [
+      "funny",
+      "exciting"
+    ],
+    "watching with family": [
+      "heartwarming",
+      "comforting"
+    ],
+    "watching with partner": [
+      "romantic",
+      "emotional"
+    ],
+    "after a stressful day": [
+      "relaxing",
+      "comforting"
+    ],
+    "after exams": [
+      "feel-good",
+      "funny"
+    ],
+    "after a breakup": [
+      "comforting",
+      "inspiring"
+    ],
+    "weekend entertainment": [
+      "adventurous",
+      "exciting"
+    ],
+    "late-night viewing": [
+      "suspenseful",
+      "mind-bending"
+    ],
+    "need for motivation": [
+      "motivational",
+      "inspiring"
+    ]
+  }
+}

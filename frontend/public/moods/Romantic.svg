@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+              <defs>
+                <radialGradient id="romGrad" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#FBCFE8"></stop>
+                  <stop offset="55%" stop-color="#EC4899"></stop>
+                  <stop offset="100%" stop-color="#9D174D"></stop>
+                </radialGradient>
+              </defs>
+              <path d="M22 36C22 36 8 27.2 8 17.5C8 12.8 11.7 9 16.2 9C18.9 9 21 10.4 22 12.2C23 10.4 25.1 9 27.8 9C32.3 9 36 12.8 36 17.5C36 27.2 22 36 22 36Z" fill="url(#romGrad)"></path>
+              <ellipse cx="15" cy="14.5" rx="3.2" ry="1.8" transform="rotate(-30 15 14.5)" fill="#FDF2F8" opacity="0.5"></ellipse>
+            </svg>

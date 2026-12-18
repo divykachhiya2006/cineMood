@@ -1,0 +1,45 @@
+{
+  "categories": {
+    "adventurous": ["Characters embark on an extraordinary journey into unfamiliar worlds.", "A team follows clues to discover a hidden treasure.", "Explorers cross dangerous terrain on a daring expedition."],
+    "exploration": ["Travelers explore mysterious places beyond familiar borders.", "A crew sets out to explore distant planets."],
+    "survival": ["Stranded people use ingenuity to survive a harsh environment.", "An expedition must find a way home through dangerous wilderness."],
+    "exciting": ["A fast paced story full of daring escapes and thrilling action.", "A risky heist turns into a race against time."],
+    "comforting": ["A gentle reassuring story about people finding belonging.", "Warm friendships and peaceful everyday moments bring comfort."],
+    "funny": ["Witty friends get into hilarious mishaps.", "Lighthearted humor and playful banter make everyday life funny."],
+    "feel-good": ["An uplifting story leaves its characters hopeful.", "A joyful celebration brings people together."],
+    "inspiring": ["An underdog finds courage to overcome setbacks.", "Someone discovers hope and perseveres against the odds."],
+    "romantic": ["Two people fall in love while navigating their differences.", "A tender relationship grows through shared experiences."],
+    "nostalgic": ["Friends revisit childhood memories and familiar places.", "A coming of age story recalls the warmth of an earlier time."],
+    "suspenseful": ["A tense investigation builds uncertainty and suspense.", "A dangerous secret keeps viewers on edge."],
+    "mystery": ["A detective pieces together clues to solve a disappearance.", "An unexplained event reveals surprising secrets."],
+    "relaxing": ["A quiet peaceful story unfolds at an unhurried pace.", "Beautiful landscapes and gentle routines help the viewer unwind."],
+    "emotional": ["A moving story explores grief and reconciliation.", "A deeply felt relationship changes the characters forever."],
+    "mind-bending": ["A puzzle about time travel challenges what is real.", "A mysterious parallel universe invites intellectual curiosity."],
+    "fantasy": ["A magical world opens its doors to ordinary people.", "Mythical creatures and supernatural powers shape a quest."],
+    "discovery": ["A curious character uncovers an unexpected scientific discovery.", "A journey of discovery reveals a hidden world."],
+    "heartwarming": ["Friends and family support one another through kindness.", "A community comes together in a warm story of friendship."],
+    "motivational": ["A determined athlete trains to reach a difficult goal.", "A person rebuilds their life with persistence and ambition."],
+    "personal growth": ["A character learns from failure and grows into a more confident person.", "A difficult friendship helps someone discover a new direction."]
+  },
+  "moods": {
+    "happy": {"labels": ["feel-good"], "description": "A joyful, uplifting viewing experience with warmth and hope."},
+    "sad": {"labels": ["comforting", "feel-good"], "description": "A reassuring, gentle story that offers comfort and hope."},
+    "stressed": {"labels": ["relaxing", "comforting"], "description": "Lighthearted humor, peaceful stories and warm friendships with low emotional intensity."},
+    "romantic": {"labels": ["romantic"], "description": "A tender love story about connection and relationships."},
+    "bored": {"labels": ["exciting"], "description": "An engaging, energetic story with momentum and surprising events."},
+    "adventurous": {"labels": ["adventurous"], "expand": ["exploration", "survival", "fantasy", "discovery"], "description": "Epic journeys, mysterious places, treasure hunts, survival, quests and space exploration."},
+    "nostalgic": {"labels": ["nostalgic"], "description": "A story of memories, childhood and familiar places from the past."},
+    "curious": {"labels": ["mind-bending"], "description": "An intriguing story with mysteries, discoveries and ideas to explore."}
+  },
+  "contexts": {
+    "after exams": "A lighthearted rewarding story after studying.",
+    "after a stressful day": "A peaceful, comforting story to unwind.",
+    "after a breakup": "A reassuring story about connection and personal growth.",
+    "watching with family": "A warm story about kindness and family relationships.",
+    "watching with friends": "An entertaining story with humor and excitement.",
+    "watching with partner": "A story about affection and emotional connection.",
+    "late-night viewing": "An engaging mystery or thoughtful story for late-night viewing.",
+    "weekend entertainment": "An engaging journey or entertaining weekend story.",
+    "need for motivation": "An inspiring story about overcoming obstacles and personal growth."
+  }
+}

@@ -1,0 +1,622 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Clock,
+  Film,
+  RefreshCw,
+  RotateCcw,
+  Star,
+  WifiOff,
+  X,
+} from 'lucide-react'
+import { ApiError, getContentDetail, type ApiErrorKind } from '../lib/api'
+import type {
+  ContentDetailResponse,
+  ImageAsset,
+  RecommendationItem,
+} from '../lib/types'
+
+function buildSrcSet(asset: ImageAsset | null | undefined): string | undefined {
+  if (!asset || !asset.sizes) return undefined
+  const entries = Object.entries(asset.sizes)
+    .map(([key, url]) => {
+      const match = /^w(\d+)$/.exec(key)
+      return match ? `${url} ${match[1]}w` : null
+    })
+    .filter((item): item is string => item !== null)
+  return entries.length > 0 ? entries.join(', ') : undefined
+}
+
+function formatRuntime(
+  runtime: number | null | undefined,
+  mediaType: 'movie' | 'series',
+): string | null {
+  if (runtime == null || runtime <= 0) return null
+  if (mediaType === 'series') return `~${runtime}m / ep`
+  const hours = Math.floor(runtime / 60)
+  const mins = runtime % 60
+  if (hours === 0) return `${mins}m`
+  if (mins === 0) return `${hours}h`
+  return `${hours}h ${mins}m`
+}
+
+function formatGenres(genres: string[]): string {
+  if (genres.length === 0) return 'Genres unavailable'
+  return genres
+    .map((g) =>
+      g === 'science fiction'
+        ? 'Science fiction'
+        : g.charAt(0).toUpperCase() + g.slice(1),
+    )
+    .join(', ')
+}
+
+function formatMediaType(mediaType: 'movie' | 'series'): string {
+  return mediaType === 'series' ? 'Series' : 'Movie'
+}
+
+function Rating({ rating }: { rating: number | null }) {
+  if (rating == null) {
+    return <span className="detail-no-rating">No rating</span>
+  }
+  return (
+    <span className="inline-flex items-center gap-1">
+      <Star size={14} fill="#ffbf57" color="#ffbf57" aria-hidden="true" />
+      <span>
+        <span className="sr-only">Rating </span>
+        {rating.toFixed(1)}
+      </span>
+    </span>
+  )
+}
+
+function Metadata({ movie: m }: { movie: RecommendationItem }) {
+  const runtimeLabel = formatRuntime(m.runtime, m.media_type)
+  return (
+    <div className="metadata">
+      <p className="detail-format">
+        {formatMediaType(m.media_type)}
+        {m.release_year != null && <> · {m.release_year}</>}
+      </p>
+      <div className="detail-facts">
+        <Rating rating={m.rating} />
+        {runtimeLabel && (
+          <span className="inline-flex items-center gap-1">
+            <Clock size={14} aria-hidden="true" />
+            <span>
+              <span className="sr-only">Runtime </span>
+              {runtimeLabel}
+            </span>
+          </span>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function PosterImage({
+  asset,
+  title,
+  year,
+  sizes,
+  decorative = false,
+  loading = 'eager',
+}: {
+  asset: ImageAsset | null
+  title: string
+  year: number | null
+  sizes: string
+  decorative?: boolean
+  loading?: 'eager' | 'lazy'
+}) {
+  const [brokenUrl, setBrokenUrl] = useState<string | null>(null)
+  const url = asset?.sizes.w342 ?? asset?.url ?? null
+  const isBroken = !url || brokenUrl === url
+
+  if (isBroken) {
+    return (
+      <div
+        className="poster-fallback"
+        role={decorative ? undefined : 'img'}
+        aria-hidden={decorative ? true : undefined}
+        aria-label={decorative ? undefined : `${title} poster unavailable`}
+      >
+        <Film size={28} aria-hidden="true" />
+        {!decorative && (
+          <>
+            <span className="poster-fallback-title">{title}</span>
+            {year != null && (
+              <span className="poster-fallback-year">{year}</span>
+            )}
+          </>
+        )}
+      </div>
+    )
+  }
+
+  return (
+    <img
+      src={url}
+      srcSet={buildSrcSet(asset)}
+      sizes={sizes}
+      loading={loading}
+      decoding="async"
+      onLoad={(e) => e.currentTarget.classList.add('loaded')}
+      alt={decorative ? '' : `${title} poster`}
+      onError={() => setBrokenUrl(url)}
+    />
+  )
+}
+
+export function FeaturedRecommendation({
+  movie: m,
+  surprise,
+  open,
+}: {
+  movie: RecommendationItem
+  surprise: boolean
+  open: () => void
+}) {
+  const details = [
+    formatMediaType(m.media_type),
+    m.release_year,
+    formatRuntime(m.runtime, m.media_type),
+  ].filter((value) => value != null)
+
+  return (
+    <article className="feature">
+      <div className="feature-art">
+        <PosterImage
+          asset={m.poster}
+          title={m.title}
+          year={m.release_year}
+          sizes="(max-width: 639px) 30vw, (max-width: 1235px) 21vw, 236px"
+          decorative
+        />
+      </div>
+      <div className="feature-copy">
+        <small>{surprise ? 'Surprise highlight' : 'Top match'}</small>
+        <h2>{m.title}</h2>
+        <p className="feature-meta">{details.join(' · ')}</p>
+        {m.reason && <p className="feature-reason">{m.reason}</p>}
+        <button type="button" className="primary" onClick={open}>
+          View details
+        </button>
+      </div>
+    </article>
+  )
+}
+
+export function MovieCard({
+  movie: m,
+  open,
+}: {
+  movie: RecommendationItem
+  open: () => void
+}) {
+  return (
+    <button type="button" className="poster" onClick={open}>
+      <PosterImage
+        asset={m.poster}
+        title={m.title}
+        year={m.release_year}
+        sizes="(max-width: 639px) calc(46vw - 8px), (max-width: 899px) calc(30.67vw - 11px), (max-width: 1235px) calc(23vw - 18px), 266px"
+        decorative
+        loading="lazy"
+      />
+      <span className="sr-only">View details for</span>{' '}
+      <strong>{m.title}</strong>{' '}
+      <span className="poster-meta">
+        {formatMediaType(m.media_type)}
+        {m.release_year != null && <> · {m.release_year}</>}
+      </span>
+    </button>
+  )
+}
+
+export function MovieGrid({
+  movies,
+  select,
+}: {
+  movies: RecommendationItem[]
+  select: (m: RecommendationItem) => void
+}) {
+  if (movies.length === 0) return null
+  return (
+    <section>
+      <h2>More picks for your mood</h2>
+      <div className="grid grid-cols-2 sm:grid-cols-3 min-[56.25rem]:grid-cols-4 gap-x-4 gap-y-7 min-[56.25rem]:gap-6">
+        {movies.map((movie) => (
+          <MovieCard key={movie.id} movie={movie} open={() => select(movie)} />
+        ))}
+      </div>
+    </section>
+  )
+}
+
+export function MovieDetailsModal({
+  movie: m,
+  close,
+}: {
+  movie: RecommendationItem
+  close: () => void
+}) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const [detail, setDetail] = useState<ContentDetailResponse | null>(null)
+  const [detailLoading, setDetailLoading] = useState(true)
+
+  useLayoutEffect(() => {
+    const dialog = ref.current
+    if (!dialog) return
+    const opener = document.activeElement
+    if (!dialog.open) {
+      dialog.showModal()
+    }
+    return () => {
+      if (dialog.open) {
+        dialog.close()
+      }
+      if (opener instanceof HTMLElement) opener.focus()
+    }
+  }, [])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    getContentDetail(m.media_type, m.source_id, controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted) {
+          setDetail(data)
+          setDetailLoading(false)
+        }
+      })
+      .catch((error) => {
+        if (error instanceof ApiError && error.kind === 'aborted') return
+        if (!controller.signal.aborted) {
+          setDetailLoading(false)
+        }
+      })
+    return () => controller.abort()
+  }, [m.media_type, m.source_id])
+
+  const genres = detail?.genres ?? m.genres
+  const overview = detail?.overview ?? m.overview
+  const languageName = detail?.language_name ?? m.language_name
+  const keywords = detail?.keywords.slice(0, 8) ?? []
+
+  return (
+    <dialog
+      ref={ref}
+      aria-labelledby="movie-title"
+      onKeyDown={(e) => {
+        if (e.key !== 'Tab') return
+        const controls = Array.from(
+          e.currentTarget.querySelectorAll<HTMLElement>(
+            'button:enabled, a[href], summary',
+          ),
+        ).filter((control) => control.getClientRects().length > 0)
+        const first = controls[0],
+          last = controls[controls.length - 1]
+        if (e.target === (e.shiftKey ? first : last)) {
+          e.preventDefault()
+          const next = e.shiftKey ? last : first
+          next.focus()
+        }
+      }}
+      onCancel={(e) => {
+        e.preventDefault()
+        close()
+      }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) close()
+      }}
+    >
+      <article>
+        <div className="detail-dismiss">
+          <button
+            type="button"
+            className="dismiss"
+            aria-label="Close details"
+            onClick={close}
+          >
+            <X />
+          </button>
+        </div>
+        <div className="detail-layout">
+          <div className="detail-art">
+            <PosterImage
+              asset={detail?.poster ?? m.poster}
+              title={m.title}
+              year={m.release_year}
+              sizes="(max-width: 639px) 28vw, 237px"
+              decorative
+            />
+          </div>
+          <div className="detail-title">
+            <h2 id="movie-title">{m.title}</h2>
+            <Metadata movie={m} />
+          </div>
+          <div className="detail-content">
+            <h3>Synopsis</h3>
+            <p className="detail-synopsis">
+              {overview || 'No synopsis available.'}
+            </p>
+            {m.reason && (
+              <div className="detail-match">
+                <h3>Why this matches your mood</h3>
+                <p>{m.reason}</p>
+              </div>
+            )}
+            <details className="detail-catalog">
+              <summary>Catalog details</summary>
+              <p>{formatGenres(genres)}</p>
+              <p>
+                Original language · {languageName || 'Unknown'}
+                {detail?.status ? ` · Status: ${detail.status}` : ''}
+              </p>
+              {keywords.length > 0 && <p>Keywords · {keywords.join(', ')}</p>}
+              {m.vote_count != null && m.vote_count > 0 && (
+                <p>Rating votes · {m.vote_count.toLocaleString()}</p>
+              )}
+              <p className="detail-note">
+                {detailLoading
+                  ? 'Loading additional catalog details...'
+                  : 'Metadata sourced from local catalog. Age and family suitability are not certified.'}
+              </p>
+            </details>
+            {m.media_type === 'series' && (
+              <p className="detail-note">
+                Series data adapted from{' '}
+                <a
+                  href={
+                    detail?.source_url ??
+                    m.source_url ??
+                    `https://www.tvmaze.com/shows/${m.source_id}`
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  TVMaze
+                </a>{' '}
+                under{' '}
+                <a
+                  href="https://creativecommons.org/licenses/by-sa/4.0/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  CC BY-SA 4.0
+                </a>
+                .
+              </p>
+            )}
+            <button
+              type="button"
+              className="secondary detail-close"
+              onClick={close}
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      </article>
+    </dialog>
+  )
+}
+
+export function LoadingSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="space-y-8"
+      data-testid="loading-skeleton"
+    >
+      <div className="feature motion-safe:animate-pulse" aria-hidden="true">
+        <div className="feature-art aspect-[2/3] rounded-[14px] bg-zinc-800" />
+        <div className="feature-copy space-y-3">
+          <div className="h-4 w-20 rounded bg-zinc-800" />
+          <div className="h-7 w-3/4 rounded bg-zinc-800" />
+          <div className="h-4 w-1/2 rounded bg-zinc-800" />
+          <div className="h-11 w-32 max-w-full rounded-xl bg-zinc-800" />
+        </div>
+      </div>
+      <div className="grid grid-cols-2 sm:grid-cols-3 min-[56.25rem]:grid-cols-4 gap-4 min-[56.25rem]:gap-6">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <div key={index} className="space-y-3">
+            <div className="aspect-[2/3] rounded-2xl bg-zinc-900/90 border border-zinc-800 motion-safe:animate-pulse" />
+            <div className="h-4 w-3/4 rounded bg-zinc-900 motion-safe:animate-pulse" />
+            <div className="h-3 w-1/2 rounded bg-zinc-900 motion-safe:animate-pulse" />
+          </div>
+        ))}
+      </div>
+      <span className="sr-only">Finding recommendations for your mood...</span>
+    </div>
+  )
+}
+
+export function InitialResultsState() {
+  return (
+    <div className="state-card" role="status">
+      <h2>No active mood search yet</h2>
+      <p>
+        Tell CineMood how you feel or select a mood card to get personalized
+        catalog recommendations.
+      </p>
+      <div className="state-actions">
+        <Link to="/" className="primary">
+          <ArrowLeft size={17} aria-hidden="true" />
+          Choose your mood
+        </Link>
+      </div>
+    </div>
+  )
+}
+
+export function EmptyState({
+  canResetSeen,
+  onResetSeen,
+}: {
+  canResetSeen: boolean
+  onResetSeen: () => void
+}) {
+  return (
+    <div
+      className="state-card state-empty"
+      role="status"
+      data-testid="empty-results"
+    >
+      <img
+        src="/clapperboard.webp"
+        alt=""
+        width={224}
+        height={211}
+        className="w-24 sm:w-28 opacity-85"
+      />
+      <h2>No matching titles found</h2>
+      <p>
+        {canResetSeen
+          ? 'Reset seen picks to include earlier suggestions, or change your filters.'
+          : 'Try removing a genre exclusion, choosing another language, or allowing more time.'}
+      </p>
+      <div className="state-actions">
+        {canResetSeen && (
+          <button type="button" className="primary" onClick={onResetSeen}>
+            <RotateCcw size={17} aria-hidden="true" />
+            Reset seen picks
+          </button>
+        )}
+        <Link to="/" className="secondary">
+          <ArrowLeft size={17} aria-hidden="true" />
+          Change mood or filters
+        </Link>
+      </div>
+    </div>
+  )
+}
+
+export function ErrorState({
+  kind,
+  message,
+  retry,
+}: {
+  kind: Extract<
+    ApiErrorKind,
+    'api_unavailable' | 'model_unavailable' | 'invalid_input' | 'timeout'
+  >
+  message: string
+  retry: () => void
+}) {
+  const title =
+    kind === 'timeout'
+      ? 'Recommendation request timed out'
+      : kind === 'model_unavailable'
+        ? 'Local recommendation model unavailable'
+        : kind === 'invalid_input'
+          ? 'Invalid recommendation request'
+          : 'CineMood API is currently unavailable'
+
+  const canRetry = kind !== 'invalid_input'
+
+  return (
+    <div className="state-card state-error" role="alert">
+      <div className="state-icon">
+        {kind === 'api_unavailable' ? (
+          <WifiOff size={24} aria-hidden="true" />
+        ) : (
+          <AlertTriangle size={24} aria-hidden="true" />
+        )}
+      </div>
+      <h2>{title}</h2>
+      <p>{message}</p>
+      <div className="state-actions">
+        {canRetry && (
+          <button type="button" className="primary" onClick={retry}>
+            <RefreshCw size={17} aria-hidden="true" />
+            Try again
+          </button>
+        )}
+        <Link to="/" className="secondary">
+          <ArrowLeft size={17} aria-hidden="true" />
+          Change mood
+        </Link>
+      </div>
+    </div>
+  )
+}
+
+export function Results({
+  movies,
+  surprise,
+  refresh,
+  refreshing,
+  canResetSeen,
+  onResetSeen,
+}: {
+  movies: RecommendationItem[]
+  surprise: boolean
+  refresh: () => void
+  refreshing: boolean
+  canResetSeen: boolean
+  onResetSeen: () => void
+}) {
+  const [selected, select] = useState<RecommendationItem | null>(null)
+
+  if (movies.length === 0) {
+    return <EmptyState canResetSeen={canResetSeen} onResetSeen={onResetSeen} />
+  }
+
+  return (
+    <>
+      <FeaturedRecommendation
+        movie={movies[0]}
+        surprise={surprise}
+        open={() => select(movies[0])}
+      />
+      <MovieGrid movies={movies.slice(1)} select={select} />
+      {movies.some((movie) => movie.media_type === 'series') && (
+        <p className="detail-note">
+          Series metadata adapted from{' '}
+          <a
+            href="https://www.tvmaze.com"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            TVMaze
+          </a>{' '}
+          under{' '}
+          <a
+            href="https://creativecommons.org/licenses/by-sa/4.0/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            CC BY-SA 4.0
+          </a>
+          .
+        </p>
+      )}
+      <div className="flex justify-center">
+        <button
+          type="button"
+          className="secondary"
+          onClick={refresh}
+          disabled={refreshing}
+        >
+          <RefreshCw
+            size={17}
+            className={refreshing ? 'motion-safe:animate-spin' : ''}
+            aria-hidden="true"
+          />
+          {refreshing ? 'Loading new picks...' : 'Show different picks'}
+        </button>
+      </div>
+      {selected && (
+        <MovieDetailsModal
+          key={selected.id}
+          movie={selected}
+          close={() => select(null)}
+        />
+      )}
+    </>
+  )
+}

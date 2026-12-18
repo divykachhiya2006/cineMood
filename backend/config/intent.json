@@ -1,0 +1,191 @@
+{
+  "hinglish": {
+    "mood off hai": "i feel sad",
+    "exam khatam hue": "after exams",
+    "exams khatam ho gaye": "after exams",
+    "kuch": "something",
+    "dekhna hai": "please",
+    "suggest karo": "please",
+    "doston ke saath": "with friends",
+    "ghar walon ke saath": "with family",
+    "hasi mazaak": "comedy",
+    "darawni nahi": "no horror",
+    "tension hai": "i feel stressed",
+    "mann udaas hai": "i feel sad"
+  },
+  "moods": {
+    "sad": "sad|down|blue|unhappy",
+    "happy": "happy|cheerful",
+    "stressed": "stressed|overwhelmed|anxious",
+    "lonely": "lonely|isolated",
+    "bored": "bored|restless",
+    "curious": "curious",
+    "nostalgic": "nostalgic",
+    "adventurous": "adventurous",
+    "romantic": "romantic",
+    "tired": "tired|exhausted"
+  },
+  "defaults": {
+    "sad": [
+      "comforting",
+      "feel-good"
+    ],
+    "stressed": [
+      "relaxing",
+      "comforting"
+    ],
+    "happy": [
+      "feel-good"
+    ],
+    "lonely": [
+      "comforting"
+    ],
+    "bored": [
+      "exciting"
+    ],
+    "curious": [
+      "mind-bending"
+    ],
+    "nostalgic": [
+      "nostalgic"
+    ],
+    "adventurous": [
+      "adventurous"
+    ],
+    "romantic": [
+      "romantic"
+    ],
+    "tired": [
+      "relaxing"
+    ]
+  },
+  "genres": {
+    "comedy": "comedy|comedies|sitcom",
+    "horror": "horror|scary",
+    "thriller": "thriller|thrillers",
+    "romance": "romantic|romance",
+    "drama": "drama",
+    "action": "action",
+    "adventure": "adventure",
+    "animation": "animation|animated",
+    "documentary": "documentary|documentaries",
+    "science fiction": "sci-fi|sci fi|science fiction",
+    "fantasy": "fantasy",
+    "mystery": "mystery",
+    "crime": "crime",
+    "family": "family film|family movie"
+  },
+  "emotions": {
+    "funny": "funny|laugh|laughter|comedy|hilarious",
+    "feel-good": "uplifting|feel-good|feel good|laugh",
+    "comforting": "comforting|comfort|cozy|cosy",
+    "relaxing": "relaxing|relax|calming|unwind",
+    "suspenseful": "suspense|suspenseful|thriller|horror",
+    "romantic": "romance|romantic",
+    "emotional": "emotional|cry|tearjerker|sad",
+    "motivational": "motivational|motivation|motivate",
+    "inspiring": "inspiring|inspire",
+    "adventurous": "adventurous|adventure",
+    "nostalgic": "nostalgic|nostalgia",
+    "mind-bending": "mind-bending|mind bending",
+    "exciting": "exciting|excitement",
+    "dark": "dark",
+    "intense": "intense",
+    "heartwarming": "heartwarming"
+  },
+  "themes": {
+    "violence": "violence|violent|bloodshed",
+    "gore": "gore|gory",
+    "sadness": "sad|sadness|depressing|tragic",
+    "grief": "grief|bereavement",
+    "abuse": "abuse",
+    "death": "death",
+    "breakup": "breakups|breakup",
+    "sad_ending": "sad ending|sad endings"
+  },
+  "situations": {
+    "after a stressful day": "stressful day|long day|rough day",
+    "after exams": "after exams|finished exams|exams are over|finished my final exam|finished my exams|finishing exams|exam completion",
+    "before exams": "before exams|before my exams",
+    "after a breakup": "after a breakup|after my breakup|went through a breakup|relationship ended|after heartbreak",
+    "weekend entertainment": "weekend",
+    "late-night viewing": "late night|late-night",
+    "need for motivation": "need motivation|need for motivation"
+  },
+  "watching_with": {
+    "family": "with my parents|with parents|with my family|with family|with my kids|with the kids",
+    "friends": "with my friends|with friends",
+    "partner": "with my partner|with my girlfriend|with my boyfriend|date night",
+    "alone": "alone|by myself|on my own"
+  },
+  "languages": {
+    "en": "english",
+    "hi": "hindi",
+    "gu": "gujarati",
+    "ta": "tamil",
+    "te": "telugu",
+    "ml": "malayalam",
+    "kn": "kannada",
+    "ko": "korean",
+    "ja": "japanese",
+    "fr": "french",
+    "es": "spanish"
+  },
+  "media_type": {
+    "movie": "movie|movies|film|films",
+    "series": "web series|series|tv show|tv shows|episodes|miniseries"
+  },
+  "prototypes": {
+    "funny": [
+      "I want a story that has me laughing out loud.",
+      "I could use witty banter and ridiculous mishaps."
+    ],
+    "relaxing": [
+      "I want to switch off and let my mind slow down.",
+      "I would like a peaceful story with little tension."
+    ],
+    "comforting": [
+      "I want a familiar gentle story that feels like a warm hug.",
+      "I'd like reassurance and a sense of belonging."
+    ],
+    "suspenseful": [
+      "I want a nail-biting mystery that keeps me guessing."
+    ],
+    "romantic": [
+      "I'd like to see two people falling in love."
+    ],
+    "emotional": [
+      "I want a moving story that brings tears to my eyes."
+    ],
+    "motivational": [
+      "I need the push to keep working toward my goals."
+    ],
+    "inspiring": [
+      "I want to see someone overcome the odds."
+    ],
+    "adventurous": [
+      "Take me on a journey into unfamiliar lands."
+    ],
+    "mind-bending": [
+      "I want to question reality and piece together a puzzle."
+    ],
+    "nostalgic": [
+      "Take me back to the days of my childhood."
+    ],
+    "exciting": [
+      "I want an adrenaline rush with fast chases."
+    ],
+    "dark": [
+      "I want a bleak story about the cruelty of human nature."
+    ],
+    "intense": [
+      "I want an unrelenting high stakes struggle."
+    ],
+    "heartwarming": [
+      "I want to see strangers becoming friends through acts of kindness."
+    ],
+    "feel-good": [
+      "I want to finish with a smile and a hopeful outlook."
+    ]
+  }
+}

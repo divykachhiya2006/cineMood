@@ -1,0 +1,44 @@
+[project]
+name = "cinemood-backend"
+version = "0.1.0"
+description = "CineMood API and future mood-aware recommendation engine"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "pydantic>=2.10,<3",
+  "pydantic-settings>=2.7,<3",
+  "uvicorn>=0.34,<1",
+  "pandas>=2.2,<4",
+  "numpy>=2.2,<3",
+  "scikit-learn>=1.6,<2",
+  "sentence-transformers>=5,<7",
+  "httpx>=0.28,<1",
+  "kagglehub>=1.0.3",
+  "matplotlib>=3.11.2",
+  "seaborn>=0.13.2",
+  "onnxruntime>=1.32.0",
+  "tokenizers>=0.23.3",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.3,<10", "ruff>=0.11,<1"]
+notebook = [
+    "ipykernel>=7.4.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+
+[tool.ruff]
+extend-exclude = ["data/models"]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+

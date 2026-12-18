@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+              <defs>
+                <radialGradient id="sadGrad" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#BFDBFE"></stop>
+                  <stop offset="55%" stop-color="#3B82F6"></stop>
+                  <stop offset="100%" stop-color="#1E3A8A"></stop>
+                </radialGradient>
+              </defs>
+              <path d="M22 7C22 7 33 19.5 33 26.5C33 32.575 28.075 37.5 22 37.5C15.925 37.5 11 32.575 11 26.5C11 19.5 22 7 22 7Z" fill="url(#sadGrad)"></path>
+              <ellipse cx="18" cy="21" rx="2.8" ry="4.5" transform="rotate(15 18 21)" fill="#EFF6FF" opacity="0.45"></ellipse>
+            </svg>

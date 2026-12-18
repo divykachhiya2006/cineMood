@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+              <defs>
+                <radialGradient id="boredGrad" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#DDD6FE"></stop>
+                  <stop offset="55%" stop-color="#8B5CF6"></stop>
+                  <stop offset="100%" stop-color="#4C1D95"></stop>
+                </radialGradient>
+              </defs>
+              <rect x="9" y="9" width="26" height="26" rx="8" fill="url(#boredGrad)"></rect>
+              <line x1="15" y1="19" x2="19.5" y2="19" stroke="#2E1065" stroke-width="2.2" stroke-linecap="round"></line>
+              <line x1="24.5" y1="19" x2="29" y2="19" stroke="#2E1065" stroke-width="2.2" stroke-linecap="round"></line>
+              <line x1="17" y1="27" x2="27" y2="27" stroke="#2E1065" stroke-width="2.2" stroke-linecap="round"></line>
+            </svg>

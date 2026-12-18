@@ -1,0 +1,243 @@
+{
+  "generated_at": "2026-12-17T06:39:03.427516+00:00",
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "logical_cpus": 16,
+    "physical_cpus": 10
+  },
+  "automatic_semantic": {
+    "load_seconds": 7.810978299999988,
+    "queries": [
+      {
+        "query": "I am sad and want to laugh",
+        "seconds": 0.658768800000189,
+        "cpu_seconds": 1.078125,
+        "returned": 8,
+        "mode": "semantic",
+        "eligible": 20000,
+        "identifiers": [
+          "movie:529414",
+          "movie:20870",
+          "movie:772879",
+          "movie:714842",
+          "movie:1190352",
+          "movie:416477",
+          "movie:389780",
+          "movie:682384"
+        ]
+      },
+      {
+        "query": "Hindi comedy under 120 minutes",
+        "seconds": 0.140403299999889,
+        "cpu_seconds": 0.21875,
+        "returned": 8,
+        "mode": "semantic",
+        "eligible": 18,
+        "identifiers": [
+          "movie:1759264",
+          "movie:460503",
+          "movie:646302",
+          "movie:1222724",
+          "movie:743382",
+          "movie:439128",
+          "movie:418235",
+          "movie:468469"
+        ]
+      },
+      {
+        "query": "Something like Interstellar",
+        "seconds": 0.6077961999999388,
+        "cpu_seconds": 1.125,
+        "returned": 8,
+        "mode": "semantic",
+        "eligible": 20000,
+        "identifiers": [
+          "movie:539835",
+          "movie:55420",
+          "movie:769234",
+          "movie:9663",
+          "movie:23452",
+          "movie:330418",
+          "movie:11049",
+          "movie:718789"
+        ]
+      },
+      {
+        "query": "Something romantic but nothing sad",
+        "seconds": 0.3943083999999999,
+        "cpu_seconds": 0.625,
+        "returned": 8,
+        "mode": "semantic",
+        "eligible": 3067,
+        "identifiers": [
+          "movie:422014",
+          "movie:554908",
+          "movie:162528",
+          "movie:194",
+          "movie:11104",
+          "movie:140054",
+          "movie:152601",
+          "movie:415613"
+        ]
+      },
+      {
+        "query": "Surprise me",
+        "seconds": 0.3233087000000978,
+        "cpu_seconds": 0.5,
+        "returned": 8,
+        "mode": "semantic",
+        "eligible": 20000,
+        "identifiers": [
+          "movie:1022102",
+          "movie:278",
+          "movie:129",
+          "movie:121",
+          "movie:346",
+          "movie:42229",
+          "movie:1010581",
+          "movie:429"
+        ]
+      },
+      {
+        "query": "A thriller for the weekend",
+        "seconds": 0.3610965000000306,
+        "cpu_seconds": 0.65625,
+        "returned": 8,
+        "mode": "semantic",
+        "eligible": 3311,
+        "identifiers": [
+          "movie:32160",
+          "movie:615173",
+          "movie:25670",
+          "movie:478160",
+          "movie:324668",
+          "movie:11412",
+          "movie:21325",
+          "movie:26331"
+        ]
+      }
+    ],
+    "catalog_size": 20000,
+    "dataset_fingerprint": "fa5e9b6d25b424533921330f2b2486096619bb06cb570455024afd86ef0ae25c",
+    "load_python_peak_bytes": 466318462,
+    "process_rss_bytes": 393400320
+  },
+  "tfidf": {
+    "load_seconds": 11.65468009999995,
+    "queries": [
+      {
+        "query": "I am sad and want to laugh",
+        "seconds": 0.7488981000001331,
+        "cpu_seconds": 0.734375,
+        "returned": 8,
+        "mode": "tfidf",
+        "eligible": 20000,
+        "identifiers": [
+          "movie:901",
+          "movie:440472",
+          "movie:772879",
+          "movie:682384",
+          "movie:1555",
+          "movie:714842",
+          "movie:451925",
+          "movie:286387"
+        ]
+      },
+      {
+        "query": "Hindi comedy under 120 minutes",
+        "seconds": 0.09868959999994331,
+        "cpu_seconds": 0.109375,
+        "returned": 8,
+        "mode": "tfidf",
+        "eligible": 18,
+        "identifiers": [
+          "movie:1759264",
+          "movie:460503",
+          "movie:1222724",
+          "movie:646302",
+          "movie:468469",
+          "movie:471892",
+          "movie:714281",
+          "movie:439128"
+        ]
+      },
+      {
+        "query": "Something like Interstellar",
+        "seconds": 0.9221658999999818,
+        "cpu_seconds": 0.90625,
+        "returned": 8,
+        "mode": "tfidf",
+        "eligible": 20000,
+        "identifiers": [
+          "movie:11504",
+          "movie:37910",
+          "movie:563",
+          "movie:449575",
+          "movie:478845",
+          "movie:27623",
+          "movie:437368",
+          "movie:238"
+        ]
+      },
+      {
+        "query": "Something romantic but nothing sad",
+        "seconds": 0.34565889999998944,
+        "cpu_seconds": 0.328125,
+        "returned": 8,
+        "mode": "tfidf",
+        "eligible": 3067,
+        "identifiers": [
+          "movie:252067",
+          "movie:162528",
+          "movie:26935",
+          "movie:770",
+          "movie:11104",
+          "movie:194",
+          "movie:554908",
+          "movie:140054"
+        ]
+      },
+      {
+        "query": "Surprise me",
+        "seconds": 0.42900079999981244,
+        "cpu_seconds": 0.421875,
+        "returned": 8,
+        "mode": "tfidf",
+        "eligible": 20000,
+        "identifiers": [
+          "movie:1022102",
+          "movie:278",
+          "movie:346",
+          "movie:121",
+          "movie:539",
+          "movie:129",
+          "movie:497",
+          "movie:820067"
+        ]
+      },
+      {
+        "query": "A thriller for the weekend",
+        "seconds": 0.34181839999996555,
+        "cpu_seconds": 0.34375,
+        "returned": 8,
+        "mode": "tfidf",
+        "eligible": 3311,
+        "identifiers": [
+          "movie:615173",
+          "movie:984",
+          "movie:894762",
+          "movie:32160",
+          "movie:25670",
+          "movie:4597",
+          "movie:419430",
+          "movie:21325"
+        ]
+      }
+    ],
+    "catalog_size": 20000,
+    "dataset_fingerprint": "fa5e9b6d25b424533921330f2b2486096619bb06cb570455024afd86ef0ae25c",
+    "load_python_peak_bytes": 314489923,
+    "process_rss_bytes": 562253824
+  }
+}

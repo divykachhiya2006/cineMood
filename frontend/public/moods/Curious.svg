@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+              <defs>
+                <radialGradient id="curGrad" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#A7F3D0"></stop>
+                  <stop offset="55%" stop-color="#10B981"></stop>
+                  <stop offset="100%" stop-color="#065F46"></stop>
+                </radialGradient>
+              </defs>
+              <path d="M22 7L25.6 18.4L37 22L25.6 25.6L22 37L18.4 25.6L7 22L18.4 18.4L22 7Z" fill="url(#curGrad)"></path>
+              <circle cx="22" cy="22" r="3.5" fill="#ECFDF5" opacity="0.85"></circle>
+            </svg>

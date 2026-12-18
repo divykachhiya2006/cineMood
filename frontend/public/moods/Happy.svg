@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+              <defs>
+                <radialGradient id="happyGrad" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#FDE68A"></stop>
+                  <stop offset="55%" stop-color="#F59E0B"></stop>
+                  <stop offset="100%" stop-color="#B45309"></stop>
+                </radialGradient>
+              </defs>
+              <circle cx="22" cy="22" r="15" fill="url(#happyGrad)"></circle>
+              <ellipse cx="17" cy="15" rx="4" ry="2.2" transform="rotate(-25 17 15)" fill="#FEF3C7" opacity="0.55"></ellipse>
+              <circle cx="17" cy="20" r="1.6" fill="#451A03"></circle>
+              <circle cx="27" cy="20" r="1.6" fill="#451A03"></circle>
+              <path d="M16.5 25.5C18 28.5 26 28.5 27.5 25.5" stroke="#451A03" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
