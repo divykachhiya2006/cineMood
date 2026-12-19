@@ -6,7 +6,7 @@ from app.services.languages import language_display_name
 
 _MOOD_HEADINGS = {
     "happy": "Something bright to match your good mood.",
-    "sad": "Gentle comfort to lift a heavy day.",
+    "sad": "Stories that meet you in an emotional mood.",
     "romantic": "Stories to fall in love with tonight.",
     "stressed": "Stories to help you unwind.",
     "lonely": "Warm company for a quiet evening.",

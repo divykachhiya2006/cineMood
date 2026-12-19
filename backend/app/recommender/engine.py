@@ -566,6 +566,17 @@ class Engine:
                 & {"crime", "horror", "thriller", "war", "medical"}
             ):
                 penalty += 0.18
+            if intent.desired_emotions == ["emotional"] and not intent.preferred_genres:
+                row = self.rows[i]
+                # Drama is a useful catalog cue for an emotional story, but
+                # remains soft because genre metadata is not a tone label.
+                if "drama" not in genre_set(row["genres"]):
+                    penalty += config["emotional_non_drama_penalty"]
+                if row["media_type"] == "movie":
+                    if row["rating"] is None or row["rating"] < 6.5:
+                        penalty += config["emotional_weak_rating_penalty"]
+                    if (row.get("votes") or 0) < 50:
+                        penalty += config["emotional_low_vote_penalty"]
             details[i]["penalty"] = penalty
             retrieved[i] = base - penalty
             details[i]["weights"] = {k: weights[k] / active for k in values} if active else {}

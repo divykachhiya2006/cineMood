@@ -87,7 +87,7 @@ CASES = [
         {"situation": ["after exams"], "desired_emotions": ["relaxing"]},
     ],
     ["I feel bored", {"current_mood": "bored", "desired_emotions": ["exciting"]}],
-    ["sad", {"current_mood": "sad", "desired_emotions": ["comforting", "feel-good"]}],
+    ["sad", {"current_mood": "sad", "desired_emotions": ["emotional"]}],
     [
         "i don't want horror or action",
         {"excluded_genres": ["horror", "action"], "preferred_genres": []},
@@ -175,7 +175,7 @@ def test_api():
     with TestClient(app) as client:
         response = client.post("/api/v1/intent", json={"controls": {"current_mood": "Sad"}})
         assert response.status_code == 200
-        assert "comforting" in response.json()["desired_emotions"]
+        assert response.json()["desired_emotions"] == ["emotional"]
         assert (
             client.post("/api/v1/intent", json={"controls": {"maximum_runtime": -1}}).status_code
             == 422

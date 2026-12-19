@@ -27,8 +27,7 @@
   },
   "defaults": {
     "sad": [
-      "comforting",
-      "feel-good"
+      "emotional"
     ],
     "stressed": [
       "relaxing",

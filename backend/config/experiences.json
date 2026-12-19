@@ -23,7 +23,7 @@
   },
   "moods": {
     "happy": {"labels": ["feel-good"], "description": "A joyful, uplifting viewing experience with warmth and hope."},
-    "sad": {"labels": ["comforting", "feel-good"], "description": "A reassuring, gentle story that offers comfort and hope."},
+    "sad": {"labels": ["emotional"], "description": "A moving, emotionally resonant story with heartfelt relationships or poignant themes."},
     "stressed": {"labels": ["relaxing", "comforting"], "description": "Lighthearted humor, peaceful stories and warm friendships with low emotional intensity."},
     "romantic": {"labels": ["romantic"], "description": "A tender love story about connection and relationships."},
     "bored": {"labels": ["exciting"], "description": "An engaging, energetic story with momentum and surprising events."},

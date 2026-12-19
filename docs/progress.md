@@ -652,3 +652,26 @@ for the improved hybrid on 24 holdout queries, with fewer returned titles;
 independent relevance scores are still absent. Ranking weights and deployment
 settings remain unchanged. Durable feedback storage requires an external store
 because Render Free has no persistent local disk.
+
+## 2026-12-19 — Sad mood seeks emotional stories
+
+Changed the bare Sad preset from comforting/feel-good to emotional. Explicit
+requests to feel uplifted or to laugh still take precedence. The results heading
+now reflects the emotional request. For an emotional-only request without an
+explicit genre, v2 applies soft penalties to non-drama titles and movies with
+weak rating or vote evidence; user-selected genres and hard filters remain
+unchanged. This is a ranking experiment, not a verified emotional-content label.
+
+In the local 25,000-title release catalog with semantic artifacts, Sad + Hindi
+returned eight titles. Before the ranking adjustment the selection included
+*Housefull* and *Unpaused*. Afterward it returned *Lootera*, *Trapped*,
+*Bajirao Mastani*, *Dear Zindagi*, *Sanam Re*, *Masaan*, *The Sky Is Pink*, and
+*Mom*. Some choices, notably *Trapped* and *Sanam Re*, still warrant human
+relevance review. The current catalog's emotional keyword score is zero for
+many recognizable emotional films, so this change does not replace richer
+metadata or human evaluation.
+
+Verification: `python -m pytest -q` yielded 182 passed, 3 skipped in this
+checkout; `python -m ruff check .` passed; `python -m ruff format --check` on
+the four changed Python files passed. Whole-tree formatting still flags three
+pre-existing files outside this change. No production response was measured.

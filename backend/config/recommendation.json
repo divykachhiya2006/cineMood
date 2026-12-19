@@ -27,6 +27,9 @@
     "minimum_mood": 0.20,
     "maximum_relevance_drop": 0.12,
     "gentle_theme_penalty": 0.28,
+    "emotional_non_drama_penalty": 0.08,
+    "emotional_weak_rating_penalty": 0.05,
+    "emotional_low_vote_penalty": 0.04,
     "weights": {
       "contextual": 0.30,
       "mood": 0.30,

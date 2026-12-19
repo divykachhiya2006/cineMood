@@ -79,6 +79,27 @@ def test_gentle_viewing_downranks_distressing_overview(media):
     assert all(r["debug"]["penalty"] == 0 for r in intense["results"])
 
 
+def test_emotional_preset_prefers_credible_drama_without_hard_genre_filter():
+    drama = row(1, "A Moving Story", ["drama"], language="hi")
+    comedy = row(2, "A Broad Comedy", ["comedy"], language="hi")
+    for item in (drama, comedy):
+        item["semantic_text"] = "A moving emotional story about relationships and grief."
+        item["emotions"] = {"emotional": 0.7}
+    drama.update(rating=7.5, votes=200)
+    comedy.update(rating=5.8, votes=5)
+    engine = Engine(rows=[comedy, drama], force_lexical=True)
+
+    result = engine.recommend(RecommendationRequest(mood="sad", language="hi", limit=2))
+
+    assert result["results"][0]["title"] == "A Moving Story"
+    assert result["results"][0]["debug"]["penalty"] == 0
+    remaining = engine.recommend(
+        RecommendationRequest(mood="sad", language="hi", exclude_ids=["movie:1"])
+    )
+    assert remaining["results"][0]["title"] == "A Broad Comedy"
+    assert remaining["results"][0]["debug"]["penalty"] == pytest.approx(0.17)
+
+
 @pytest.mark.parametrize(
     "controls,expected",
     [
