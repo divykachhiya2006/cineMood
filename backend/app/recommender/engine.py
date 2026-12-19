@@ -49,8 +49,24 @@ def title_key(title):
     return re.sub(r"[^\w]+", " ", title.casefold()).strip()
 
 
+def normalize_review_media_type(value: str) -> str:
+    return "series" if value in {"tv", "series"} else "movie"
+
+
 REVIEW_SCORES = {
-    (r["mood"], r["media_type"], title_key(r["title"]), r["year"]): r["score"] for r in REVIEWED
+    (
+        r["mood"],
+        normalize_review_media_type(r["media_type"]),
+        title_key(r["title"]),
+        r["year"],
+    ): r["score"]
+    for r in REVIEWED
+}
+REVIEW_MOOD_ALIASES = {
+    "funny": ("funny", "happy"),
+    "feel-good": ("feel-good", "happy"),
+    "comforting": ("comforting", "happy", "stressed"),
+    "emotional": ("emotional", "sad"),
 }
 
 
@@ -332,23 +348,27 @@ class Engine:
             }
         scores = self.ranking_scores(scores, details, intent)
         reviewed = {}
-        # Scores describe a mood, so use them only for preset searches.
+        # Reviewed scores are also useful for explicit desired emotions. For
+        # example, the review set labels Panchayat and Gullak as happy titles,
+        # while a user naturally asks for them as funny Hindi series.
         if (
             request.use_reviewed_picks
             and not intent.surprise
-            and intent.current_mood
-            and not (request.query or request.text)
+            and not intent.reference_titles
         ):
+            review_moods = set()
+            for label in [intent.current_mood, *intent.desired_emotions]:
+                if label:
+                    review_moods.update(REVIEW_MOOD_ALIASES.get(label, (label,)))
             for i in list(scores):
                 row = rows[i]
-                key = (
-                    intent.current_mood,
-                    row["media_type"],
-                    self.title_keys[i],
-                    extract_release_year(row.get("release_date")),
-                )
-                if key in REVIEW_SCORES:
-                    score = REVIEW_SCORES[key]
+                year = extract_release_year(row.get("release_date"))
+                scores_for_title = [
+                    REVIEW_SCORES.get((mood, row["media_type"], self.title_keys[i], year), 0)
+                    for mood in review_moods
+                ]
+                score = max(scores_for_title, default=0)
+                if scores_for_title and score:
                     if score < 2:
                         del scores[i]
                         continue

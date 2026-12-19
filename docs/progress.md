@@ -721,3 +721,12 @@ Verification: backend feedback endpoint tests, the full backend suite, frontend
 lint, tests, and production build are required before publishing. The hosted
 database table and Render environment variables must be configured separately;
 Render Free local disk is not durable shared storage.
+
+## 2026-12-19 — Use reviewed candidates for explicit emotions
+
+Reviewed candidates are now eligible for explicit desired emotions as well as
+the eight preset moods. Common intent aliases connect funny and feel-good to
+the reviewed happy set, and emotional to the reviewed sad set. Hard language,
+media-type, runtime, exclusion, and displayed-title filters still run first;
+reference-title searches remain semantic so they are not overridden by the
+review set.

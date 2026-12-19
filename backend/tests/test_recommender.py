@@ -68,6 +68,27 @@ def test_reviewed_mood_priority_can_be_disabled(monkeypatch):
     assert result["results"]
 
 
+def test_funny_emotion_uses_happy_reviewed_series(monkeypatch):
+    from app.recommender import engine as engine_module
+
+    panchayat = row(1, "Panchayat", ["comedy"], language="hi")
+    panchayat["media_type"] = "series"
+    panchayat["key"] = "series:1"
+    panchayat["release_date"] = "2020-01-01"
+    monkeypatch.setitem(
+        engine_module.REVIEW_SCORES, ("happy", "series", "panchayat", 2020), 3
+    )
+
+    engine = Engine(rows=[panchayat], force_lexical=True)
+    result = engine.recommend(
+        RecommendationRequest(
+            text="funny Hindi series", desired_emotions=["funny"], language="hi"
+        )
+    )
+
+    assert result["results"][0]["title"] == "Panchayat"
+
+
 @pytest.mark.parametrize("media", ["movie", "series"])
 def test_gentle_viewing_downranks_distressing_overview(media):
     titles = [row(1, "Quiet Friends", ["drama"]), row(2, "Recovering", ["drama"])]
