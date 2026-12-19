@@ -53,6 +53,21 @@ def test_rank_and_debug(engine):
     assert sum(result["results"][0]["debug"]["weights"].values()) == pytest.approx(1)
 
 
+def test_reviewed_mood_priority_can_be_disabled(monkeypatch):
+    from app.recommender import engine as engine_module
+
+    first = row(1, "Reviewed Pick", ["drama"])
+    second = row(2, "Other Pick", ["drama"])
+    for item in (first, second):
+        item["release_date"] = "2020-01-01"
+    monkeypatch.setitem(engine_module.REVIEW_SCORES, ("sad", "movie", "reviewed pick", 2020), 3)
+    engine = Engine(rows=[second, first], force_lexical=True)
+    result = engine.recommend(RecommendationRequest(mood="sad"))
+    assert result["results"][0]["title"] == "Reviewed Pick"
+    result = engine.recommend(RecommendationRequest(mood="sad", use_reviewed_picks=False))
+    assert result["results"]
+
+
 @pytest.mark.parametrize("media", ["movie", "series"])
 def test_gentle_viewing_downranks_distressing_overview(media):
     titles = [row(1, "Quiet Friends", ["drama"]), row(2, "Recovering", ["drama"])]

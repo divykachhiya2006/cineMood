@@ -35,6 +35,7 @@ from app.services.presentation import (
 
 CONFIG = json.loads((BACKEND_ROOT / "config/recommendation.json").read_text())
 EMOTIONS_CONFIG = json.loads((BACKEND_ROOT / "config/emotions.json").read_text())
+REVIEWED = json.loads((BACKEND_ROOT / "config/reviewed_relevance.json").read_text(encoding="utf8"))
 DISTRESSING_THEMES = re.compile(
     r"\b(?:sexual assault|rape|abuse|suicide|torture|murder|bereavement|"
     r"grief|domestic violence|child abuse)\b",
@@ -46,6 +47,11 @@ _INITIALIZED_ENGINES: dict[tuple[str, str, str, str | None], "Engine"] = {}
 
 def title_key(title):
     return re.sub(r"[^\w]+", " ", title.casefold()).strip()
+
+
+REVIEW_SCORES = {
+    (r["mood"], r["media_type"], title_key(r["title"]), r["year"]): r["score"] for r in REVIEWED
+}
 
 
 def family_key(title):
@@ -325,10 +331,33 @@ class Engine:
                 "score": scores[i],
             }
         scores = self.ranking_scores(scores, details, intent)
+        reviewed = {}
+        # Scores describe a mood, so use them only for preset searches.
+        if (
+            request.use_reviewed_picks
+            and not intent.surprise
+            and intent.current_mood
+            and not (request.query or request.text)
+        ):
+            for i in list(scores):
+                row = rows[i]
+                key = (
+                    intent.current_mood,
+                    row["media_type"],
+                    self.title_keys[i],
+                    extract_release_year(row.get("release_date")),
+                )
+                if key in REVIEW_SCORES:
+                    score = REVIEW_SCORES[key]
+                    if score < 2:
+                        del scores[i]
+                        continue
+                    reviewed[i] = score
         v2 = CONFIG["v2"]
         if self.ranking_version == 2 and v2["enabled"]:
-            scores = self.rank_v2(scores, details, intent, query, warnings, mode)
-        pool = sorted(scores, key=lambda i: (-scores[i], rows[i]["key"]))
+            scores = self.rank_v2(scores, details, intent, query, warnings, mode, reviewed)
+        has_reviewed = any(reviewed.values())
+        pool = sorted(scores, key=lambda i: (-reviewed.get(i, 0), -scores[i], rows[i]["key"]))
         featured = None
         if intent.surprise:
             surprise_config = CONFIG["surprise"]
@@ -402,7 +431,11 @@ class Engine:
                 if intent.surprise and not selected and featured is not None and i != featured:
                     continue
                 if self.ranking_version == 2 and v2["enabled"] and selected:
-                    if scores[i] < max(scores[k] for k in selected) - v2["maximum_relevance_drop"]:
+                    if (
+                        not has_reviewed
+                        and scores[i]
+                        < max(scores[k] for k in selected) - v2["maximum_relevance_drop"]
+                    ):
                         continue
                 redundancy = 0.0
                 if diversify:
@@ -428,6 +461,7 @@ class Engine:
                     if any(rows[k]["media_type"] != rows[i]["media_type"] for k in pool):
                         if all(rows[k]["media_type"] == rows[i]["media_type"] for k in selected):
                             value -= 0.025
+                value += 10 * reviewed.get(i, 0)
                 if value > best_value:
                     best, best_value = i, value
             if best is None:
@@ -521,7 +555,7 @@ class Engine:
             "results": results,
         }
 
-    def rank_v2(self, scores, details, intent, query, warnings, mode):
+    def rank_v2(self, scores, details, intent, query, warnings, mode, reviewed=None):
         """Retrieve a bounded pool, then optionally score query/title pairs."""
         config = CONFIG["v2"]
         retrieved = {}
@@ -580,7 +614,10 @@ class Engine:
             details[i]["penalty"] = penalty
             retrieved[i] = base - penalty
             details[i]["weights"] = {k: weights[k] / active for k in values} if active else {}
-        pool = sorted(retrieved, key=lambda i: (-retrieved[i], self.rows[i]["key"]))
+        reviewed = reviewed or {}
+        pool = sorted(
+            retrieved, key=lambda i: (-reviewed.get(i, 0), -retrieved[i], self.rows[i]["key"])
+        )
         unique = []
         seen = set()
         for i in pool:

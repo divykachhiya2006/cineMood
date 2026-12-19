@@ -685,3 +685,12 @@ only enabled when reduced motion is not requested; timers clear on unmount.
 Frontend production build, lint, and all 12 existing tests passed. Formatted
 both changed frontend files with Prettier. Browser appearance and the hosted
 Vercel deployment have not been verified in this change.
+
+## 2026-12-19 — Prioritize scored CSV matches
+
+Initial preset searches prioritize reviewed CSV title, year, media type and mood
+matches with scores 3 then 2. Scores 0 and 1 receive no priority. Catalog filters
+still apply. Show different picks uses normal catalog ranking and excludes seen
+IDs. Free text and surprise searches retain normal ranking. Missing matches fall
+back to catalog ranking. The derived score file comes from the supplied CSV;
+its review_status field alone does not establish independent human review.

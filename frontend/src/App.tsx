@@ -390,6 +390,7 @@ export default function App() {
     const nextPayload: RecommendationRequestPayload = {
       ...basePayload,
       exclude_ids: excludeIds,
+      use_reviewed_picks: false,
       seed: basePayload.surprise
         ? Math.floor(Math.random() * 1_000_000)
         : basePayload.seed,
