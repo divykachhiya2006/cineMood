@@ -92,13 +92,11 @@ const defaultOptions: PreferencesOptionsResponse = {
   languages: [
     { value: 'en', label: 'English', count: 10184 },
     { value: 'hi', label: 'Hindi', count: 417 },
-    { value: 'gu', label: 'Gujarati', count: 235 },
-    { value: 'ko', label: 'Korean', count: 647 },
   ],
   runtime_options: [
     { value: null, label: 'Any length' },
-    { value: 45, label: 'Under 45 min' },
-    { value: 90, label: 'Under 90 min' },
+    { value: 45, label: 'Up to 45 min' },
+    { value: 90, label: 'Up to 90 min' },
     { value: 120, label: 'Up to 2 hours' },
     { value: 150, label: 'Up to 2.5 hours' },
   ],

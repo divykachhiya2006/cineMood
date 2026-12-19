@@ -582,3 +582,30 @@ Hidden the duplicate bottom Close button on mobile, retaining the pinned close
 icon and desktop button. Focus trapping now skips hidden controls. Verified
 with node .cache/cinemood-audit/results-polish.cjs at 360px, 390px and 1440px,
 including scrolling, keyboard focus and closing. npm run build passed.
+
+## 2026-12-18 — Preference and deployment follow-up
+
+Limited the preference language menu to English and Hindi while retaining the full
+read-only catalog and natural-language query parsing. Runtime choices now say
+"Up to 45 min" and "Up to 90 min", consistent with the backend's inclusive
+maximum-runtime filter. Replaced the Vercel SPA rewrite with the documented
+catch-all pattern. Vercel must build from `frontend/` so it reads
+`frontend/vercel.json`; a production redeploy and direct `/results` refresh are
+still required to verify the hosted fix.
+
+Reviewed the saved happy-series output in
+`backend/evaluation/final-v2/manual_labels.csv`: *The Confession* (#6) concerns
+a hit man and good versus evil; *EastEnders* (#7) describes hard-hitting issues
+and tragedies. Both merit low-confidence human review for a joyful request.
+Existing heuristic mood scores and the soft distressing-theme penalty did not
+prevent these appearances in the recorded list. No ranking weights or title
+exclusions were changed without comparative relevance labels. The saved
+`human_labels.csv` still has blank ratings, so no accuracy improvement is
+claimed. Next: grade a fresh, blind Hindi/English movie-and-series query pool,
+then compare Precision@8 and NDCG@8 before tuning happy-mode ranking.
+
+Checks: frontend lint, 12 tests and production build passed; backend API
+integration tests passed (21 passed, 1 skipped because the release catalog and
+embeddings are absent in this checkout). The frontend formatting check reports
+three pre-existing files (`Results.tsx`, `config.ts`, `vite.config.ts`). Hosted
+rewrite and real-catalog ranking were not verified in this checkout.

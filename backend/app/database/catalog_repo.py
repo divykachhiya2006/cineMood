@@ -32,32 +32,13 @@ WATCHING_WITH_OPTIONS = (
 
 RUNTIME_OPTIONS = (
     {"value": None, "label": "Any length"},
-    {"value": 45, "label": "Under 45 min"},
-    {"value": 90, "label": "Under 90 min"},
+    {"value": 45, "label": "Up to 45 min"},
+    {"value": 90, "label": "Up to 90 min"},
     {"value": 120, "label": "Up to 2 hours"},
     {"value": 150, "label": "Up to 2.5 hours"},
 )
 
-FEATURED_LANGUAGES = {
-    "en",
-    "hi",
-    "gu",
-    "ta",
-    "te",
-    "ml",
-    "kn",
-    "ko",
-    "ja",
-    "fr",
-    "es",
-    "it",
-    "de",
-    "zh",
-    "ru",
-    "pt",
-    "cn",
-    "ar",
-}
+PREFERENCE_LANGUAGES = ("en", "hi")
 
 
 def _connect_readonly(db_path: Path) -> sqlite3.Connection:
@@ -204,11 +185,11 @@ def _preference_options(db_path: Path, modified_ns: int, size: int) -> dict[str,
         {"value": "series", "label": "Series", "count": series_count},
     ]
 
-    min_lang_count = 15 if total_titles >= 100 else 1
+    language_counts = dict(language_rows)
     languages = [
-        {"value": code, "label": language_display_name(code), "count": count}
-        for code, count in language_rows
-        if code not in {"xx", "und"} and (count >= min_lang_count or code in FEATURED_LANGUAGES)
+        {"value": code, "label": language_display_name(code), "count": language_counts[code]}
+        for code in PREFERENCE_LANGUAGES
+        if code in language_counts
     ]
 
     genres = [

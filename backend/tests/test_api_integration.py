@@ -327,8 +327,9 @@ def test_preferences_options_from_sqlite(tmp_path):
         lang_map = {item["value"]: item["label"] for item in data["languages"]}
         assert lang_map["en"] == "English"
         assert lang_map["hi"] == "Hindi"
-        assert lang_map["gu"] == "Gujarati"
-        assert lang_map["ko"] == "Korean"
+        assert set(lang_map) == {"en", "hi"}
+        runtime_labels = {option["value"]: option["label"] for option in data["runtime_options"]}
+        assert runtime_labels[45] == "Up to 45 min"
         genre_values = {g["value"] for g in data["genres"]}
         assert {"comedy", "adventure", "drama", "thriller", "mystery", "family"} <= genre_values
 
