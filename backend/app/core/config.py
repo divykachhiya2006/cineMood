@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     model_path: Path = DEFAULT_MODEL_PATH
     image_base_url: str | None = DEFAULT_IMAGE_BASE_URL
     log_mood_queries: bool = False
+    feedback_api_url: str | None = None
+    feedback_api_key: str | None = None
 
     @field_validator("cors_origins")
     @classmethod

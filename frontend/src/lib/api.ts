@@ -8,6 +8,7 @@ import type {
   RecommendationRequestPayload,
   RecommendationResponse,
 } from './types'
+import type { FeedbackEvent } from './feedback'
 
 export type ApiErrorKind =
   | 'aborted'
@@ -338,4 +339,27 @@ export async function getContentDetail(
     )
   }
   return data as unknown as ContentDetailResponse
+}
+
+export async function postFeedback(event: FeedbackEvent): Promise<void> {
+  const response = await fetchWithTimeout(
+    `${API_BASE_URL}/feedback`,
+    {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(event),
+    },
+    undefined,
+    8000,
+  )
+  if (!response.ok) {
+    throw new ApiError(
+      'api_unavailable',
+      'Feedback was not stored.',
+      response.status,
+    )
+  }
 }

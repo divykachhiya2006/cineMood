@@ -707,3 +707,17 @@ The frontend build and all 12 frontend tests passed. The backend suite passed
 183 tests with three skipped because release assets were absent from the
 checkout. Feedback currently supports personalization within one browser.
 Shared feedback collection and model evaluation remain future work.
+
+## 2026-12-19 — Durable recommendation feedback storage
+
+Added an append-only feedback API and a Supabase-compatible `feedback_events`
+table contract. Each feedback action includes the anonymous browser session,
+title metadata, active query constraints, and whether the user set or cleared
+the choice. The frontend sends events without blocking recommendations, while
+the backend stores them only when the server-side feedback URL and key are
+configured. No provider credential is exposed to the browser.
+
+Verification: backend feedback endpoint tests, the full backend suite, frontend
+lint, tests, and production build are required before publishing. The hosted
+database table and Render environment variables must be configured separately;
+Render Free local disk is not durable shared storage.

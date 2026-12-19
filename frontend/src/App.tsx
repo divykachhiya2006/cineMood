@@ -11,14 +11,17 @@ import {
 import { ApiStatus, type ApiConnectionStatus } from './components/ApiStatus'
 import {
   feedbackPreferences,
+  feedbackSessionId,
   readFeedback,
   saveFeedback,
   updateFeedback,
+  type FeedbackChoice,
 } from './lib/feedback'
 import {
   ApiError,
   getPreferencesOptions,
   getReadiness,
+  postFeedback,
   postRecommendations,
 } from './lib/api'
 import {
@@ -29,6 +32,7 @@ import {
   type PreferencesOptionsResponse,
   type RecommendationRequestPayload,
   type RecommendationResponse,
+  type RecommendationItem,
 } from './lib/types'
 
 type ResultState =
@@ -242,7 +246,30 @@ export default function App() {
   useEffect(() => () => cancelInFlight(), [cancelInFlight])
 
   const [feedback, setFeedback] = useState(readFeedback)
+  const feedbackSession = useRef(feedbackSessionId())
   useEffect(() => saveFeedback(feedback), [feedback])
+
+  const handleFeedback = (item: RecommendationItem, choice: FeedbackChoice) => {
+    const current = feedback[item.id]?.choice
+    const action = current === choice ? 'clear' : 'set'
+    setFeedback((value) => updateFeedback(value, item, choice))
+    const requestPayload =
+      resultState.status === 'success' || resultState.status === 'empty'
+        ? resultState.requestPayload
+        : null
+    void postFeedback({
+      session_id: feedbackSession.current,
+      content_id: item.id,
+      title: item.title,
+      media_type: item.media_type,
+      choice,
+      action,
+      genres: item.genres,
+      mood: requestPayload?.mood ?? null,
+      language: requestPayload?.language ?? null,
+      query: requestPayload?.query ?? '',
+    }).catch(() => undefined)
+  }
 
   const buildPayload = (
     surprise: boolean,
@@ -579,12 +606,8 @@ export default function App() {
                 canResetSeen={resultState.excludeIds.length > 0}
                 onResetSeen={handleResetSeenPicks}
                 feedback={feedback}
-                onFeedback={(item, choice) =>
-                  setFeedback((current) =>
-                    updateFeedback(current, item, choice),
-                  )
-                }
                 clearFeedback={() => setFeedback({})}
+                onFeedback={handleFeedback}
               />
             )}
           </div>

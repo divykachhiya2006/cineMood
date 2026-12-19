@@ -11,8 +11,35 @@ export type Feedback = Record<
   string,
   { choice: FeedbackChoice; genres: string[] }
 >
+export type FeedbackAction = 'set' | 'clear'
+
+export interface FeedbackEvent {
+  session_id: string
+  content_id: string
+  title: string
+  media_type: 'movie' | 'series'
+  choice: FeedbackChoice
+  action: FeedbackAction
+  genres: string[]
+  mood: string | null
+  language: string | null
+  query: string
+}
 
 const storageKey = 'cinemood-feedback-v1'
+const sessionKey = 'cinemood-feedback-session-v1'
+
+export function feedbackSessionId(): string {
+  try {
+    const existing = localStorage.getItem(sessionKey)
+    if (existing) return existing
+    const value = crypto.randomUUID()
+    localStorage.setItem(sessionKey, value)
+    return value
+  } catch {
+    return crypto.randomUUID()
+  }
+}
 
 export function readFeedback(): Feedback {
   try {
