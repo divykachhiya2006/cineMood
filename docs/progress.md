@@ -730,3 +730,7 @@ the reviewed happy set, and emotional to the reviewed sad set. Hard language,
 media-type, runtime, exclusion, and displayed-title filters still run first;
 reference-title searches remain semantic so they are not overridden by the
 review set.
+
+Explicit `funny` requests now also require a Comedy catalog genre before
+ranking. This prevents a semantically similar but non-comedy series from being
+presented as the top match.

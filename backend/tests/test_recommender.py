@@ -89,6 +89,21 @@ def test_funny_emotion_uses_happy_reviewed_series(monkeypatch):
     assert result["results"][0]["title"] == "Panchayat"
 
 
+def test_funny_emotion_excludes_non_comedy_series():
+    airline = row(1, "Airlines", ["drama"], language="hi")
+    airline["media_type"] = "series"
+    airline["key"] = "series:1"
+    engine = Engine(rows=[airline], force_lexical=True)
+
+    result = engine.recommend(
+        RecommendationRequest(
+            text="funny Hindi series", desired_emotions=["funny"], language="hi"
+        )
+    )
+
+    assert result["results"] == []
+
+
 @pytest.mark.parametrize("media", ["movie", "series"])
 def test_gentle_viewing_downranks_distressing_overview(media):
     titles = [row(1, "Quiet Friends", ["drama"]), row(2, "Recovering", ["drama"])]

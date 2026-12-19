@@ -188,6 +188,8 @@ class Engine:
         reference_names = {title_key(name) for name in intent.reference_titles}
 
         preferred = genre_set(intent.preferred_genres)
+        if "funny" in intent.desired_emotions:
+            preferred.add("comedy")
         excluded = genre_set(intent.excluded_genres)
 
         def reason(row, index):
@@ -321,9 +323,9 @@ class Engine:
                     sum(row["situations"][s] for s in available_situations)
                     / len(available_situations)
                 )
-            if intent.preferred_genres:
+            if preferred:
                 components["genre"] = len(genre_set(row["genres"]) & preferred) / len(
-                    intent.preferred_genres
+                    preferred
                 )
             if row["media_type"] == "series" and not row.get("votes"):
                 # TVMaze supplies a rating without a vote count. Shrink toward
