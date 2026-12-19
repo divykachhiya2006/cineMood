@@ -7,6 +7,19 @@ from app.services import intent
 
 CASES = [
     [
+        "I want a happy movie",
+        {"current_mood": None, "desired_emotions": ["feel-good"], "media_type": "movie"},
+    ],
+    [
+        "I feel sad but want something uplifting",
+        {"current_mood": "sad", "desired_emotions": ["feel-good"]},
+    ],
+    [
+        "I want a serious emotional movie",
+        {"desired_emotions": ["emotional"], "media_type": "movie"},
+    ],
+    ["A family movie for tonight", {"preferred_genres": ["family"], "media_type": "movie"}],
+    [
         "I had a stressful day at college.",
         {"current_mood": "stressed", "situation": ["after a stressful day"]},
     ],

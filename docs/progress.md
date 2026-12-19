@@ -626,3 +626,29 @@ The local release catalog and embeddings are absent from this Git checkout, so
 real-catalog before/after accuracy and the photographed title's vote count were
 not measured. These thresholds need blind human relevance evaluation before any
 accuracy claim. No curated data or generated artifacts changed.
+
+## 2026-12-18 — Metadata and intent follow-up
+
+Added a read-only SQLite metadata audit (`python -m scripts.audit_metadata`)
+and tested it with a temporary catalog. Ran it on the local ignored 25,000-title
+release catalog. Movies: 894 missing/short overviews, 231 missing genres,
+3,133 missing keywords, 3,153 missing ratings, 146 missing runtimes, and 14,938
+with fewer than 100 votes or no vote count. Series: 244 missing/short overviews,
+438 missing genres, all 5,000 missing keywords, 2,341 missing ratings, four
+missing episode runtimes, and all 5,000 missing vote counts. "Short" means
+fewer than 20 words; these counts identify review targets, not verified errors.
+
+The intent parser now treats an explicit request for happy or cheerful content
+as a feel-good target. Added regression cases for happy, sad-to-uplifting,
+serious emotional, and family-movie requests. Family remains a genre preference;
+age suitability is not certified.
+Backend verification: 181 passed, 3 skipped (release assets are absent from this
+checkout); Ruff lint and format checks passed for changed Python files.
+
+The existing 140-query evaluation and 7,373 blank human-rating rows remain
+available. No human grades were invented. The previous cross-encoder trial on a
+30-title shortlist measured 2.493 seconds mean latency versus 0.641 seconds
+for the improved hybrid on 24 holdout queries, with fewer returned titles;
+independent relevance scores are still absent. Ranking weights and deployment
+settings remain unchanged. Durable feedback storage requires an external store
+because Render Free has no persistent local disk.
