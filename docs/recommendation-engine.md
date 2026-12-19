@@ -148,11 +148,18 @@ not authoritative collection metadata. Pool truncation trades global MMR
 optimality for bounded CPU latency. Debug records retain component weights,
 negative penalties, relevance score and each chosen MMR value.
 
-Surprise mode first keeps the best 1,000 eligible scored candidates, then blends
-0.85 relevance with 0.15 seeded exploration before deduplication and MMR. It is
-reproducible for a fixed catalog/request/seed and never bypasses constraints or
-draws unrelated titles from outside the eligible scored pool. Change the seed or
-send displayed IDs for fresh discovery. No popularity count directly drives it.
+Surprise mode keeps the best 1,000 eligible scored candidates. Its featured pick
+comes from within 0.10 relevance of the highest-scoring candidate and prefers
+credible rating evidence when present: for movies, at least 100 known votes and
+a Bayesian weighted rating of at least 6.8; for series, a source rating of at
+least 7.5 because TVMaze does not supply vote counts. When no nearby candidate
+meets that rule, the highest-relevance candidate is used. The remaining picks
+blend 0.95 relevance with 0.05 seeded exploration before deduplication and MMR.
+These configurable thresholds are product heuristics, not validated measures of
+quality or popularity. The mode is reproducible for a fixed catalog/request/seed,
+keeps hard constraints, and draws only from the eligible scored pool. Change the
+seed or send displayed IDs for fresh discovery. Vote count serves as confidence
+for the featured movie; it is not a direct popularity ranking.
 
 Explanations use actual matched genres/language and explicitly qualified heuristic
 emotion evidence. They do not invent plots, certifications, availability or

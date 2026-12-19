@@ -329,14 +329,42 @@ class Engine:
         if self.ranking_version == 2 and v2["enabled"]:
             scores = self.rank_v2(scores, details, intent, query, warnings, mode)
         pool = sorted(scores, key=lambda i: (-scores[i], rows[i]["key"]))
+        featured = None
         if intent.surprise:
-            rng = np.random.default_rng(request.seed)
+            surprise_config = CONFIG["surprise"]
             pool = pool[: CONFIG["discovery_pool"]]
-            # Seeded exploration is restricted to the best eligible scored candidates.
+            if pool:
+                best_relevance = scores[pool[0]]
+                credible = [
+                    i
+                    for i in pool
+                    if scores[i] >= best_relevance - surprise_config["first_pick_relevance_window"]
+                    and (
+                        (
+                            rows[i]["media_type"] == "movie"
+                            and (rows[i].get("votes") or 0) >= surprise_config["movie_min_votes"]
+                            and (rows[i].get("weighted_rating") or 0)
+                            >= surprise_config["movie_min_weighted_rating"]
+                        )
+                        or (
+                            rows[i]["media_type"] == "series"
+                            and (rows[i].get("rating") or 0) >= surprise_config["series_min_rating"]
+                        )
+                    )
+                ]
+                featured = credible[0] if credible else pool[0]
+            rng = np.random.default_rng(request.seed)
+            randomness = surprise_config["randomness"]
+            # Preserve relevance; vary secondary picks only within the eligible pool.
             for i in pool:
-                scores[i] = 0.85 * scores[i] + 0.15 * float(rng.random())
+                if i == featured:
+                    continue
+                scores[i] = (1 - randomness) * scores[i] + randomness * float(rng.random())
                 details[i]["discovery_score"] = scores[i]
             pool.sort(key=lambda i: (-scores[i], rows[i]["key"]))
+            if featured is not None:
+                pool.remove(featured)
+                pool.insert(0, featured)
         seen_titles = {self.title_keys[i] for i, r in enumerate(rows) if r["key"] in displayed}
         unique_pool = []
         pool_titles = set(seen_titles)
@@ -371,6 +399,8 @@ class Engine:
                     dots = self.vectors[selected] @ matrix[:, :, None]
                     similarities = np.maximum(0, dots.max(axis=1)[:, 0])
             for i in pool:
+                if intent.surprise and not selected and featured is not None and i != featured:
+                    continue
                 if self.ranking_version == 2 and v2["enabled"] and selected:
                     if scores[i] < max(scores[k] for k in selected) - v2["maximum_relevance_drop"]:
                         continue

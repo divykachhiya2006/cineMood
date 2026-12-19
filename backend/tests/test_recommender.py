@@ -132,6 +132,51 @@ def test_reproducible_diverse_discovery(engine):
     assert len({r["genres"][0] for r in result["results"]}) > 1
 
 
+def test_surprise_featured_pick_prefers_rating_evidence():
+    obscure = row(1, "Sparse Votes", ["comedy"])
+    obscure.update(weighted_rating=8.1, rating=9.8, votes=2)
+    established = row(2, "Established Pick", ["comedy"])
+    established.update(weighted_rating=7.5, rating=8.0, votes=1200)
+    engine = Engine(rows=[obscure, established], force_lexical=True)
+
+    result = engine.recommend(RecommendationRequest(surprise=True, seed=12, limit=2))
+    assert result["results"][0]["title"] == "Established Pick"
+    assert result == engine.recommend(RecommendationRequest(surprise=True, seed=12, limit=2))
+
+
+def test_surprise_respects_mood_and_hard_filters():
+    gentle = row(1, "Gentle Hindi", ["comedy"], language="hi")
+    gentle.update(weighted_rating=7.5, rating=8.0, votes=800)
+    wrong_language = row(2, "Popular English", ["comedy"])
+    wrong_language.update(weighted_rating=9.0, rating=9.5, votes=10000)
+    engine = Engine(rows=[gentle, wrong_language], force_lexical=True)
+
+    result = engine.recommend(
+        RecommendationRequest(
+            surprise=True,
+            seed=12,
+            mood="happy",
+            controls=Controls(original_language="hi"),
+        )
+    )
+    assert [item["title"] for item in result["results"]] == ["Gentle Hindi"]
+
+
+def test_surprise_series_uses_rating_without_vote_count():
+    weak = row(1, "Unrated Series", ["drama"])
+    trusted = row(2, "Rated Series", ["drama"])
+    for item in (weak, trusted):
+        item.update(media_type="series", key=f"series:{item['source_id']}", votes=None)
+    weak.update(rating=7.2)
+    trusted.update(rating=8.1)
+    engine = Engine(rows=[weak, trusted], force_lexical=True)
+
+    result = engine.recommend(
+        RecommendationRequest(surprise=True, seed=12, controls=Controls(media_type="series"))
+    )
+    assert result["results"][0]["title"] == "Rated Series"
+
+
 def test_episode_runtime(engine):
     engine.rows[4].update(media_type="series", key="series:5", episode_runtime=22)
     result = engine.recommend(

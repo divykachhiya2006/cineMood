@@ -609,3 +609,20 @@ integration tests passed (21 passed, 1 skipped because the release catalog and
 embeddings are absent in this checkout). The frontend formatting check reports
 three pre-existing files (`Results.tsx`, `config.ts`, `vite.config.ts`). Hosted
 rewrite and real-catalog ranking were not verified in this checkout.
+
+## 2026-12-18 — Quality-aware Surprise selection
+
+Protected the featured Surprise result from random exploration and selected it
+from nearby relevant candidates with credible rating evidence when possible.
+Reduced random exploration for the other results from 15% to 5%. Movies use
+weighted rating and known vote count; series use source rating because their
+vote counts are absent. All hard filters and the existing mood/semantic scoring
+still run before this selection. Added tests for weak movie rating evidence,
+series without vote counts, reproducibility and Hindi language constraints.
+Full backend suite: 176 passed, 3 skipped (release data/model unavailable in
+this checkout). Ruff check and formatting passed for changed Python files.
+
+The local release catalog and embeddings are absent from this Git checkout, so
+real-catalog before/after accuracy and the photographed title's vote count were
+not measured. These thresholds need blind human relevance evaluation before any
+accuracy claim. No curated data or generated artifacts changed.

@@ -11,6 +11,13 @@
   "franchise_repetition_penalty": 0.16,
   "negative_penalty": 0.12,
   "discovery_pool": 1000,
+  "surprise": {
+    "randomness": 0.05,
+    "first_pick_relevance_window": 0.10,
+    "movie_min_votes": 100,
+    "movie_min_weighted_rating": 6.8,
+    "series_min_rating": 7.5
+  },
   "v2": {
     "enabled": true,
     "retrieval_candidates": 150,
