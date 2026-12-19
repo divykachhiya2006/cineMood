@@ -1214,3 +1214,28 @@ dialog .dismiss:hover {
     opacity: 1;
   }
 }
+
+.pick-feedback {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.pick-feedback button {
+  padding: 5px 9px;
+  border: 1px solid #3b3b43;
+  border-radius: 8px;
+  color: #dedee4;
+  font-size: 0.75rem;
+}
+
+.pick-feedback button:hover,
+.pick-feedback button[aria-pressed='true'] {
+  border-color: #ff7548;
+}
+
+.pick-feedback button[aria-pressed='true'] {
+  background: #473128;
+  color: #ffb298;
+}

@@ -10,6 +10,12 @@ import {
 } from './components/Results'
 import { ApiStatus, type ApiConnectionStatus } from './components/ApiStatus'
 import {
+  feedbackPreferences,
+  readFeedback,
+  saveFeedback,
+  updateFeedback,
+} from './lib/feedback'
+import {
   ApiError,
   getPreferencesOptions,
   getReadiness,
@@ -235,6 +241,9 @@ export default function App() {
 
   useEffect(() => () => cancelInFlight(), [cancelInFlight])
 
+  const [feedback, setFeedback] = useState(readFeedback)
+  useEffect(() => saveFeedback(feedback), [feedback])
+
   const buildPayload = (
     surprise: boolean,
     excludeIds: string[],
@@ -277,7 +286,19 @@ export default function App() {
       })
 
       try {
-        const data = await postRecommendations(payload, controller.signal)
+        const { excluded, liked } = feedbackPreferences(feedback)
+        const data = await postRecommendations(
+          {
+            ...payload,
+            exclude_ids: [
+              ...new Set([...excluded, ...payload.exclude_ids]),
+            ].slice(-500),
+            ...(liked.length && !payload.surprise
+              ? { liked_genres: liked }
+              : {}),
+          },
+          controller.signal,
+        )
         if (seq !== requestSeqRef.current || controller.signal.aborted) {
           return
         }
@@ -331,7 +352,7 @@ export default function App() {
         }
       }
     },
-    [],
+    [feedback],
   )
 
   const hasValidInputSignal = (): boolean => {
@@ -557,6 +578,13 @@ export default function App() {
                 refreshing={false}
                 canResetSeen={resultState.excludeIds.length > 0}
                 onResetSeen={handleResetSeenPicks}
+                feedback={feedback}
+                onFeedback={(item, choice) =>
+                  setFeedback((current) =>
+                    updateFeedback(current, item, choice),
+                  )
+                }
+                clearFeedback={() => setFeedback({})}
               />
             )}
           </div>

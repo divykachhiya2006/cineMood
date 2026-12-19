@@ -166,6 +166,7 @@ function setupDefaultDialogMocks() {
 }
 
 beforeEach(() => {
+  localStorage.clear()
   setupDefaultDialogMocks()
 })
 
@@ -344,11 +345,17 @@ describe('CineMood full-stack UI integration', () => {
     fireEvent.click(modal.getByRole('button', { name: 'Close' }))
     expect(screen.queryByRole('dialog')).toBeNull()
 
+    const feedback = within(screen.getByRole('group', { name: 'Feedback for First Pick 1' }))
+    const loved = feedback.getByRole('button', { name: 'Loved it' })
+    fireEvent.click(loved)
+    expect(loved).toHaveAttribute('aria-pressed', 'true')
+
     // Request different picks and verify compound exclude_ids are sent
     fireEvent.click(
       screen.getByRole('button', { name: /Show different picks/ }),
     )
     await screen.findByText('Second Pick 1')
+    expect(sentPayloads[1]).toMatchObject({ liked_genres: ['comedy', 'drama'] })
     expect(sentPayloads[1].exclude_ids).toEqual(
       firstBatch.map((item) => item.id),
     )

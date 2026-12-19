@@ -12,6 +12,11 @@ import {
   X,
 } from 'lucide-react'
 import { ApiError, getContentDetail, type ApiErrorKind } from '../lib/api'
+import {
+  feedbackOptions,
+  type Feedback,
+  type FeedbackChoice,
+} from '../lib/feedback'
 import type {
   ContentDetailResponse,
   ImageAsset,
@@ -150,14 +155,45 @@ function PosterImage({
   )
 }
 
+function PickFeedback({
+  movie,
+  feedback,
+  onFeedback,
+}: {
+  movie: RecommendationItem
+  feedback: Feedback
+  onFeedback: (movie: RecommendationItem, choice: FeedbackChoice) => void
+}) {
+  return (
+    <div
+      role="group"
+      aria-label={`Feedback for ${movie.title}`}
+      className="pick-feedback"
+    >
+      {feedbackOptions.map((choice) => (
+        <button
+          key={choice}
+          type="button"
+          aria-pressed={feedback[movie.id]?.choice === choice}
+          onClick={() => onFeedback(movie, choice)}
+        >
+          {choice}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export function FeaturedRecommendation({
   movie: m,
   surprise,
   open,
+  children,
 }: {
   movie: RecommendationItem
   surprise: boolean
   open: () => void
+  children?: React.ReactNode
 }) {
   const details = [
     formatMediaType(m.media_type),
@@ -184,6 +220,7 @@ export function FeaturedRecommendation({
         <button type="button" className="primary" onClick={open}>
           View details
         </button>
+        {children}
       </div>
     </article>
   )
@@ -219,9 +256,13 @@ export function MovieCard({
 export function MovieGrid({
   movies,
   select,
+  feedback,
+  onFeedback,
 }: {
   movies: RecommendationItem[]
   select: (m: RecommendationItem) => void
+  feedback: Feedback
+  onFeedback: (movie: RecommendationItem, choice: FeedbackChoice) => void
 }) {
   if (movies.length === 0) return null
   return (
@@ -229,7 +270,14 @@ export function MovieGrid({
       <h2>More picks for your mood</h2>
       <div className="grid grid-cols-2 sm:grid-cols-3 min-[56.25rem]:grid-cols-4 gap-x-4 gap-y-7 min-[56.25rem]:gap-6">
         {movies.map((movie) => (
-          <MovieCard key={movie.id} movie={movie} open={() => select(movie)} />
+          <div key={movie.id}>
+            <MovieCard movie={movie} open={() => select(movie)} />
+            <PickFeedback
+              movie={movie}
+              feedback={feedback}
+              onFeedback={onFeedback}
+            />
+          </div>
         ))}
       </div>
     </section>
@@ -569,6 +617,9 @@ export function Results({
   refreshing,
   canResetSeen,
   onResetSeen,
+  feedback,
+  onFeedback,
+  clearFeedback,
 }: {
   movies: RecommendationItem[]
   surprise: boolean
@@ -576,11 +627,24 @@ export function Results({
   refreshing: boolean
   canResetSeen: boolean
   onResetSeen: () => void
+  feedback: Feedback
+  onFeedback: (movie: RecommendationItem, choice: FeedbackChoice) => void
+  clearFeedback: () => void
 }) {
   const [selected, select] = useState<RecommendationItem | null>(null)
+  const clear = Object.keys(feedback).length > 0 && (
+    <button type="button" className="secondary" onClick={clearFeedback}>
+      Clear my feedback
+    </button>
+  )
 
   if (movies.length === 0) {
-    return <EmptyState canResetSeen={canResetSeen} onResetSeen={onResetSeen} />
+    return (
+      <>
+        <EmptyState canResetSeen={canResetSeen} onResetSeen={onResetSeen} />
+        {clear}
+      </>
+    )
   }
 
   return (
@@ -589,8 +653,19 @@ export function Results({
         movie={movies[0]}
         surprise={surprise}
         open={() => select(movies[0])}
+      >
+        <PickFeedback
+          movie={movies[0]}
+          feedback={feedback}
+          onFeedback={onFeedback}
+        />
+      </FeaturedRecommendation>
+      <MovieGrid
+        movies={movies.slice(1)}
+        select={select}
+        feedback={feedback}
+        onFeedback={onFeedback}
       />
-      <MovieGrid movies={movies.slice(1)} select={select} />
       {movies.some((movie) => movie.media_type === 'series') && (
         <p className="detail-note">
           Series metadata adapted from{' '}
@@ -612,7 +687,7 @@ export function Results({
           .
         </p>
       )}
-      <div className="flex justify-center">
+      <div className="flex flex-wrap justify-center gap-3">
         <button
           type="button"
           className="secondary"
@@ -626,6 +701,7 @@ export function Results({
           />
           {refreshing ? 'Loading new picks...' : 'Show different picks'}
         </button>
+        {clear}
       </div>
       {selected && (
         <MovieDetailsModal

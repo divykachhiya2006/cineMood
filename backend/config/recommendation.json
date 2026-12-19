@@ -10,6 +10,7 @@
   "genre_repetition_penalty": 0.06,
   "franchise_repetition_penalty": 0.16,
   "negative_penalty": 0.12,
+  "liked_genre_bonus": 0.025,
   "discovery_pool": 1000,
   "surprise": {
     "randomness": 0.05,

@@ -356,6 +356,13 @@ class Engine:
         v2 = CONFIG["v2"]
         if self.ranking_version == 2 and v2["enabled"]:
             scores = self.rank_v2(scores, details, intent, query, warnings, mode, reviewed)
+        liked_genres = genre_set(request.liked_genres)
+        if liked_genres and not intent.surprise:
+            # A small lift preserves mood relevance and reviewed-score priority.
+            for i in scores:
+                if liked_genres & genre_set(rows[i]["genres"]):
+                    scores[i] += CONFIG["liked_genre_bonus"]
+                    details[i]["score"] = scores[i]
         has_reviewed = any(reviewed.values())
         pool = sorted(scores, key=lambda i: (-reviewed.get(i, 0), -scores[i], rows[i]["key"]))
         featured = None

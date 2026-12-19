@@ -76,6 +76,7 @@ class RecommendationRequest(BaseModel):
     limit: StrictInt = Field(default=8, ge=1, le=8)
     surprise: bool = False
     use_reviewed_picks: bool = True
+    liked_genres: Tags = Field(default_factory=list)
     seed: StrictInt = Field(default=42, ge=0, le=2**31 - 1)
 
     # Compatibility fields for existing CLI, benchmark, and tests

@@ -694,3 +694,16 @@ still apply. Show different picks uses normal catalog ranking and excludes seen
 IDs. Free text and surprise searches retain normal ranking. Missing matches fall
 back to catalog ranking. The derived score file comes from the supplied CSV;
 its review_status field alone does not establish independent human review.
+
+## Recommendation feedback
+
+The results page accepts Good match, Poor match, Already watched, and Loved it
+for each title. Viewers can change or clear their feedback. The browser stores
+feedback locally. Future requests exclude watched and poorly matched titles and
+send up to three genres from positive feedback. The engine gives those genres a
+small ranking bonus, with reviewed picks and explicit filters taking precedence.
+
+The frontend build and all 12 frontend tests passed. The backend suite passed
+183 tests with three skipped because release assets were absent from the
+checkout. Feedback currently supports personalization within one browser.
+Shared feedback collection and model evaluation remain future work.
