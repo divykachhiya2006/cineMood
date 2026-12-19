@@ -166,7 +166,7 @@ export function FeaturedRecommendation({
   ].filter((value) => value != null)
 
   return (
-    <article className="feature">
+    <article className="feature result-reveal">
       <div className="feature-art">
         <PosterImage
           asset={m.poster}
@@ -405,6 +405,11 @@ export function MovieDetailsModal({
 }
 
 export function LoadingSkeleton() {
+  const [slow, setSlow] = useState(false)
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSlow(true), 8000)
+    return () => window.clearTimeout(timer)
+  }, [])
   return (
     <div
       role="status"
@@ -412,7 +417,17 @@ export function LoadingSkeleton() {
       className="space-y-8"
       data-testid="loading-skeleton"
     >
-      <div className="feature motion-safe:animate-pulse" aria-hidden="true">
+      <p className="loading-caption">
+        <span className="film-frames" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </span>
+        {slow
+          ? 'Still finding matches… Thanks for waiting.'
+          : 'Finding your next story…'}
+      </p>
+      <div className="feature cinema-shimmer" aria-hidden="true">
         <div className="feature-art aspect-[2/3] rounded-[14px] bg-zinc-800" />
         <div className="feature-copy space-y-3">
           <div className="h-4 w-20 rounded bg-zinc-800" />
@@ -424,13 +439,15 @@ export function LoadingSkeleton() {
       <div className="grid grid-cols-2 sm:grid-cols-3 min-[56.25rem]:grid-cols-4 gap-4 min-[56.25rem]:gap-6">
         {Array.from({ length: 4 }).map((_, index) => (
           <div key={index} className="space-y-3">
-            <div className="aspect-[2/3] rounded-2xl bg-zinc-900/90 border border-zinc-800 motion-safe:animate-pulse" />
-            <div className="h-4 w-3/4 rounded bg-zinc-900 motion-safe:animate-pulse" />
-            <div className="h-3 w-1/2 rounded bg-zinc-900 motion-safe:animate-pulse" />
+            <div className="aspect-[2/3] rounded-2xl bg-zinc-900/90 border border-zinc-800 cinema-shimmer" />
+            <div className="h-4 w-3/4 rounded bg-zinc-900" />
+            <div className="h-3 w-1/2 rounded bg-zinc-900" />
           </div>
         ))}
       </div>
-      <p className="text-sm text-zinc-400">Finding recommendations. The first request may take up to two minutes.</p>
+      <p className="text-sm text-zinc-400">
+        Finding recommendations. The first request may take up to two minutes.
+      </p>
     </div>
   )
 }

@@ -1143,3 +1143,74 @@ dialog .dismiss:hover {
     gap: 6px;
   }
 }
+.loading-caption {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #c9c9d1;
+  font-size: 14px;
+}
+.film-frames {
+  display: inline-flex;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.film-frames i {
+  width: 10px;
+  height: 13px;
+  border: 1px solid #ff7548;
+  border-block-width: 3px;
+  border-radius: 2px;
+  opacity: 0.55;
+}
+.cinema-shimmer {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cinema-shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      105deg,
+      transparent 25%,
+      rgb(255 117 72 / 7%) 48%,
+      transparent 72%
+    );
+    transform: translateX(-100%);
+    animation: cinema-sweep 2.2s ease-in-out infinite;
+  }
+  .film-frames i {
+    animation: film-pulse 1.4s ease-in-out infinite;
+  }
+  .film-frames i:nth-child(2) {
+    animation-delay: 0.16s;
+  }
+  .film-frames i:nth-child(3) {
+    animation-delay: 0.32s;
+  }
+  .result-reveal {
+    animation: result-reveal 0.25s ease-out both;
+  }
+}
+@keyframes cinema-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes film-pulse {
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes result-reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

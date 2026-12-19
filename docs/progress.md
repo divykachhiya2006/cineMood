@@ -675,3 +675,13 @@ Verification: `python -m pytest -q` yielded 182 passed, 3 skipped in this
 checkout; `python -m ruff check .` passed; `python -m ruff format --check` on
 the four changed Python files passed. Whole-tree formatting still flags three
 pre-existing files outside this change. No production response was measured.
+
+## 2026-12-19 — Cinematic loading feedback
+
+Added a subtle orange shimmer to recommendation placeholders, three animated
+film-frame dots, and a gentle fade when the featured result appears. After
+eight seconds the status says that matching is still in progress. Motion is
+only enabled when reduced motion is not requested; timers clear on unmount.
+Frontend production build, lint, and all 12 existing tests passed. Formatted
+both changed frontend files with Prettier. Browser appearance and the hosted
+Vercel deployment have not been verified in this change.
