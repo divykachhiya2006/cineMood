@@ -1,5 +1,35 @@
 # Development progress
 
+## IMDb shortlist expansion and release preparation
+
+Resolved 501 further imported rows against the complete local TMDB v1121 source
+using unique normalized title/original-title and exact release year. Added 454
+movies with normal source IDs, language, runtime, images and source rating fields;
+47 resolved rows already existed by ID. The catalog now contains 20,454 movies
+and 5,000 series. IMDb snapshot values remain attributed supplemental metadata;
+runtime ranking consumes the verified TMDB records through its existing loader.
+143 imported rows remain unresolved, including ambiguous names and invalid years.
+
+Generated heuristic features and rebuilt semantic artifacts: 454 encoded, 25,000
+reused. Catalog validation and SQLite integrity checks passed; 17 preparation and
+catalog tests passed; Ruff passed for both new scripts. A real English science
+fiction request ran in semantic mode and returned eight results. This verifies
+execution, not a measured relevance improvement.
+
+Prepared .cache/cinemood-imdb-expanded.zip (outside Git). SHA256:
+8f563759efb7155ce25c5f335fc15df512ec9d9a5b679226a9b3a965e8ef821d
+Production data upload and Render checksum update remain blocked on authenticated
+deployment access. No live deployment is claimed.
+
+## IMDb supplemental metadata import
+
+Added scripts/merge_imdb_metadata.py and executed it against the local catalog
+in CineMood/backend/data. Imported 1,000 attributed rows: 356 matched, 642
+unmatched, one ambiguous, one invalid year. Created a database backup and passed
+SQLite integrity_check. This adds a supplemental table, not new recommendable
+titles. Identity/language resolution, ranking integration, reuse-term validation,
+and production artifact publication remain pending. No deployment performed.
+
 ## 2026-12-14 — Stitch frontend
 
 Implemented the responsive homepage, results and native details dialog. The
