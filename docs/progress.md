@@ -797,17 +797,3 @@ In frontend, npm test passed all 18 tests. npm run build, npm run lint
 and Prettier on the changed files passed. npm run format:check still
 flags the unchanged App.test.tsx, lib/config.ts and vite.config.ts.
 Physical-device frame pacing remains unverified.
-
-## Desktop intro performance
-
-Moved the reveal, lighting, flight and homepage transition to CSS. The SVG
-loop stops at 1.2 seconds. ResizeObserver updates the landing coordinates
-when layout changes. The page and poster layers paint separately behind
-the curtain.
-
-In frontend, npm test (19 tests), npm run lint, npm run build and Prettier
-on src/components/intro passed. Headless Edge checked the logo landing,
-refresh, Escape and reduced motion at 1440, 768 and 390 pixels. Two fresh
-1440×900 comparisons recorded 139 and 150 animation callbacks on the prior
-site and 159 and 149 on the preview. Network and machine conditions vary.
-These samples cannot establish a guaranteed frame rate on physical devices.

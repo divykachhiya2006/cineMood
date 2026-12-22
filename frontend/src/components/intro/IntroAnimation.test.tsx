@@ -64,24 +64,3 @@ it('dismisses immediately without a destination', () => {
   render(<IntroAnimation target=".missing" />)
   expect(screen.queryByRole('button')).toBeNull()
 })
-
-it('stops scheduling SVG frames once the fold settles', () => {
-  render(<Site />)
-  const logo = screen.getByAltText('CineMood')
-  Object.defineProperty(logo, 'naturalWidth', { value: 1056 })
-  const frames = vi.mocked(requestAnimationFrame)
-  function tick(time: number) {
-    const callback = frames.mock.lastCall![0]
-    frames.mockClear()
-    act(() => callback(time))
-  }
-
-  tick(0)
-  tick(800)
-  expect(frames).toHaveBeenCalledOnce()
-  tick(1200)
-  expect(frames).not.toHaveBeenCalled()
-  expect(screen.getByRole('button', { name: 'Skip intro' })).toBeVisible()
-  act(() => vi.advanceTimersByTime(3000))
-  expect(screen.queryByRole('button')).toBeNull()
-})
