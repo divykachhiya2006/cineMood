@@ -17,9 +17,11 @@ import type {
   WatchingWithOption,
 } from '../lib/types'
 
+const rockstarPoster = '/rockstar-catalog-poster.png'
+
 const art = [
   'https://images.justwatch.com/poster/309896363/s332/the-holdovers.jpg',
-  'https://images.justwatch.com/poster/305210032/s332/past-lives.jpg',
+  rockstarPoster,
   'https://images.justwatch.com/poster/176292253/s332/midnight-in-paris.jpg',
   'https://images.justwatch.com/poster/195048302/s332/miss-sunshine.jpg',
   'https://images.justwatch.com/poster/346903971/s332/the-bear.jpg',
@@ -327,6 +329,7 @@ const PosterEdges = memo(function PosterEdges() {
               key={url}
               alt=""
               src={url}
+              className={url === rockstarPoster ? 'rockstar-poster' : undefined}
               loading="lazy"
               fetchPriority="low"
               decoding="async"

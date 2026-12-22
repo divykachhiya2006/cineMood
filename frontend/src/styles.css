@@ -182,6 +182,11 @@ main:has(.home) {
 .edges img:nth-child(even) {
   translate: 0 24%;
 }
+.edges .rockstar-poster {
+  /* Crop the catalog screenshot to the 296 × 444 artwork. */
+  object-view-box: inset(12px 14px 11px 13px);
+  border-radius: max(14px, 6.2%) / max(14px, 4.15%);
+}
 .home {
   --action-width: 21rem;
   width: min(776px, 92%);
