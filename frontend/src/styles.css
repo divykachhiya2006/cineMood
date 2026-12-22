@@ -300,9 +300,6 @@ textarea::placeholder {
 .primary:hover {
   background: #ff916e;
 }
-.composer .primary {
-  padding-inline: 26px;
-}
 .secondary:hover,
 .tile:hover,
 button.chip:hover {
@@ -1051,7 +1048,7 @@ dialog .dismiss:hover {
     .secondary:enabled:hover {
       transform: translateY(-2px);
     }
-    .composer button:hover svg {
+    .find-picks-action:enabled:hover svg {
       transform: translateX(3px);
     }
   }
@@ -1069,23 +1066,32 @@ dialog .dismiss:hover {
   background: #69c996;
 }
 
-.preference-actions {
+.search-actions {
   display: flex;
-  justify-content: center;
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
+  margin-top: 22px;
 }
-.preference-actions .preference-action,
-.preference-actions .surprise-action {
-  min-height: 48px;
-  padding: 0 18px;
-  border: 1px solid #55555e;
-  border-radius: 14px;
+.find-picks-action {
+  min-height: 54px;
+  min-width: min(210px, 100%);
+  justify-content: space-between;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 750;
 }
-.preference-actions .preference-action {
+.search-actions .surprise-action {
+  min-height: 46px;
+  background: transparent;
+  border-color: #77717d;
+  color: #e6e1eb;
+}
+.preference-action {
+  min-height: 48px;
+  margin-inline: auto;
+  padding: 0 18px;
+  border-color: #55555e;
+  font-size: 15px;
   background: #25252b;
   color: #fafafa;
 }
@@ -1107,36 +1113,31 @@ dialog .dismiss:hover {
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
-.preference-actions .preference-action[aria-expanded='true'] {
+.preference-action[aria-expanded='true'] {
   border-color: #a5a5af;
 }
-.preference-actions .surprise-action {
-  background: #30201c;
-  border-color: #794633;
-  color: #ff9b79;
-}
 @media (hover: hover) {
-  .preference-actions .preference-action:hover {
+  .preference-action:hover {
     background: #303038;
     border-color: #85858f;
   }
-  .preference-actions .surprise-action:enabled:hover {
-    background: #42281f;
-    border-color: #ff7548;
-    color: #ffb298;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .preference-actions button:enabled:active {
-    transform: scale(0.97);
+  .search-actions .surprise-action:enabled:hover {
+    background: #303038;
+    border-color: #a5a5af;
   }
 }
 @media (max-width: 479px) {
-  .preference-actions {
-    gap: 8px;
+  .search-actions > button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 8px;
+    gap: 6px;
+    font-size: 14px;
   }
-  .preference-actions .preference-action,
-  .preference-actions .surprise-action {
+  .search-actions .find-picks-action {
+    justify-content: center;
+  }
+  .preference-action {
     padding-inline: 12px;
   }
   .preference-action:has(.preference-count) {

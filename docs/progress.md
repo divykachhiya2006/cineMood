@@ -764,3 +764,14 @@ review set.
 Explicit `funny` requests now also require a Comedy catalog genre before
 ranking. This prevents a semantically similar but non-comedy series from being
 presented as the top match.
+
+## 2026-12-22 — Recommendation form actions
+
+Moved Find my picks below Preferences and placed Surprise me beside it at the
+end of the form. The prompt still supports Ctrl+Enter or Command+Enter to submit.
+
+`npm run lint`, `npm test` (12 tests), and `npm run build` passed. Prettier
+passed for both edited frontend files. The full formatting check flagged three
+existing files. Headless Edge verified action placement with Preferences open,
+keyboard focus order with it closed, and no horizontal overflow at 320, 390,
+and 1440 pixels.

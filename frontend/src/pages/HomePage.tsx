@@ -175,10 +175,6 @@ export function SituationInput({
             }
           }}
         />
-        <button type="submit" className="primary" disabled={submitting}>
-          {submitting ? 'Finding picks...' : 'Find my picks'}
-          <ArrowRight size={18} />
-        </button>
       </div>
       {inputError && (
         <p id="situation-error" className="input-error" role="alert">
@@ -206,15 +202,11 @@ export function PreferencePanel({
   prefs,
   update,
   resetPrefs,
-  surprise,
-  submitting,
   options,
 }: {
   prefs: Preferences
   update: (p: Preferences) => void
   resetPrefs: () => void
-  surprise: () => void
-  submitting: boolean
   options: PreferencesOptionsResponse
 }) {
   const [open, toggle] = useState(false)
@@ -228,38 +220,27 @@ export function PreferencePanel({
 
   return (
     <section className="prefs">
-      <div className="preference-actions">
-        <button
-          className="secondary preference-action"
-          type="button"
-          aria-expanded={open}
-          aria-controls="options"
-          onClick={() => toggle(!open)}
-        >
-          <SlidersHorizontal size={18} aria-hidden="true" />
-          Preferences
-          {activeCount > 0 && (
-            <span className="preference-count">
-              {activeCount}
-              <span className="sr-only"> active</span>
-            </span>
-          )}
-          <ChevronDown
-            size={16}
-            aria-hidden="true"
-            className={open ? 'rotate-180' : ''}
-          />
-        </button>
-        <button
-          type="button"
-          className="link surprise-action"
-          onClick={surprise}
-          disabled={submitting}
-        >
-          <Shuffle size={19} aria-hidden="true" />
-          Surprise me
-        </button>
-      </div>
+      <button
+        className="secondary preference-action"
+        type="button"
+        aria-expanded={open}
+        aria-controls="options"
+        onClick={() => toggle(!open)}
+      >
+        <SlidersHorizontal size={18} aria-hidden="true" />
+        Preferences
+        {activeCount > 0 && (
+          <span className="preference-count">
+            {activeCount}
+            <span className="sr-only"> active</span>
+          </span>
+        )}
+        <ChevronDown
+          size={16}
+          aria-hidden="true"
+          className={open ? 'rotate-180' : ''}
+        />
+      </button>
       <div className="expansion" inert={!open} aria-hidden={!open}>
         <div className="clip-panel">
           <div id="options">
@@ -456,10 +437,27 @@ export function HomePage({
           prefs={prefs}
           update={update}
           resetPrefs={resetPrefs}
-          surprise={surprise}
-          submitting={submitting}
           options={options}
         />
+        <div className="search-actions">
+          <button
+            type="submit"
+            className="primary find-picks-action"
+            disabled={submitting}
+          >
+            {submitting ? 'Finding picks...' : 'Find my picks'}
+            <ArrowRight size={18} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="secondary surprise-action"
+            onClick={surprise}
+            disabled={submitting}
+          >
+            <Shuffle size={19} aria-hidden="true" />
+            Surprise me
+          </button>
+        </div>
       </form>
     </>
   )
