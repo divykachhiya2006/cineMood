@@ -786,3 +786,14 @@ Expanded filters still appear before the primary action.
 edited frontend files passed. Headless Edge verified centered placement,
 keyboard order, and no horizontal overflow with an active preference at 320,
 390, and 1528 pixels.
+
+## 2026-12-22 — From Film to Feeling
+
+Added the three-second SVG film intro alongside the router. It uses the
+existing navbar artwork, bypasses reduced motion, supports skipping and
+keeps the homepage and API requests active during playback.
+
+In frontend, npm test passed all 18 tests. npm run build, npm run lint
+and Prettier on the changed files passed. npm run format:check still
+flags the unchanged App.test.tsx, lib/config.ts and vite.config.ts.
+Physical-device frame pacing remains unverified.

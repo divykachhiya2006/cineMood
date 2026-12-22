@@ -3,11 +3,13 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import App from './App'
 import './styles.css'
+import { IntroAnimation } from './components/intro/IntroAnimation'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <App />
     </BrowserRouter>
+    <IntroAnimation target="header .brand-logo" />
   </StrictMode>,
 )

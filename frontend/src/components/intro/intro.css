@@ -1,0 +1,133 @@
+html:has(.cinemood-intro) {
+  overflow: hidden;
+}
+html:has(.cinemood-intro[data-gutter]) {
+  scrollbar-gutter: stable;
+}
+[data-intro-target] {
+  opacity: 0;
+}
+/* Keep layout, image loading and data fetching live. Paint the covered
+   poster layers during the still logo hold, clear of the SVG fold. */
+#root:has(.cinemood-intro:not([data-hold])) main {
+  opacity: 0;
+}
+#root:has(.cinemood-intro) :is(.home, .results) {
+  translate: 0 var(--intro-rise, 10px);
+}
+button.cinemood-intro,
+button.cinemood-intro:enabled:active {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  transform: none;
+  transition: none;
+  outline-offset: -6px;
+}
+.cinemood-intro::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: #050505 var(--grain, none);
+  opacity: var(--curtain, 1);
+  will-change: opacity;
+}
+.intro-projector {
+  will-change: transform, opacity;
+  position: absolute;
+  width: min(750px, 120vw);
+  aspect-ratio: 2;
+  opacity: 0;
+  background:
+    radial-gradient(
+      circle,
+      #fff7db 0.3%,
+      #ffb15c 1%,
+      #fd623187 2%,
+      transparent 9%
+    ),
+    radial-gradient(ellipse 50% 1% at center, #ffb264ab, transparent 90%),
+    radial-gradient(ellipse closest-side, #fa602b5c, #e4420c17 48%, transparent);
+}
+.intro-projector span {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #ffd5a5;
+  animation: dust 2.6s ease-in-out infinite alternate;
+}
+@keyframes dust {
+  from {
+    opacity: 0.12;
+    transform: translate(-7px, 11px);
+  }
+  to {
+    opacity: 0.66;
+    transform: translate(12px, -12px);
+  }
+}
+.intro-lockup {
+  will-change: transform;
+  position: relative;
+  width: min(81vw, clamp(480px, 44vw, 620px), 114vh);
+  aspect-ratio: 1056 / 174;
+}
+.intro-lockup::before {
+  content: '';
+  position: absolute;
+  inset: -190% -45%;
+  opacity: var(--ambient, 0);
+  background: radial-gradient(ellipse closest-side, #fd62311a, transparent);
+}
+.intro-film,
+.intro-art,
+.intro-wordmark,
+.intro-light {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.intro-film {
+  overflow: visible;
+}
+.intro-art {
+  clip-path: inset(0 66% 0 0);
+}
+.intro-wordmark {
+  clip-path: inset(0 66% 0 34%);
+}
+.intro-art,
+.intro-light {
+  opacity: 0;
+}
+.intro-light {
+  mask-size: 100% 100%;
+  background: linear-gradient(
+      104deg,
+      transparent 46%,
+      #fd6231a8 49%,
+      white 50%,
+      transparent 54%
+    )
+    0 0 / 240% 100%;
+}
+.intro-tagline {
+  position: absolute;
+  top: calc(100% + clamp(18px, 2vw, 28px));
+  left: 0;
+  width: 100%;
+  color: #f0e4db;
+  font-size: clamp(10px, 3.15vw, 16px);
+  letter-spacing: 0.21em;
+  text-align: center;
+  opacity: 0;
+}
