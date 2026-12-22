@@ -7,13 +7,22 @@ html:has(.cinemood-intro[data-gutter]) {
 [data-intro-target] {
   opacity: 0;
 }
-/* Keep layout, image loading and data fetching live. Paint the covered
-   poster layers during the still logo hold, clear of the SVG fold. */
-#root:has(.cinemood-intro:not([data-hold])) main {
-  opacity: 0;
+/* Stagger the first paints behind the opaque curtain. Layout, images and
+   API requests are active throughout. All effects disappear on skip. */
+#root:has(.cinemood-intro:not([data-page])) main,
+#root:has(.cinemood-intro:not([data-posters])) .edges {
+  visibility: hidden;
 }
-#root:has(.cinemood-intro) :is(.home, .results) {
-  translate: 0 var(--intro-rise, 10px);
+#root:has(.cinemood-intro[data-page]) :is(.home, .results) {
+  animation: intro-page 300ms 760ms ease-out backwards;
+}
+@keyframes intro-page {
+  from {
+    translate: 0 10px;
+  }
+  to {
+    translate: 0 0;
+  }
 }
 button.cinemood-intro,
 button.cinemood-intro:enabled:active {
@@ -36,12 +45,15 @@ button.cinemood-intro:enabled:active {
   inset: 0;
   pointer-events: none;
   background: #050505 var(--grain, none);
-  opacity: var(--curtain, 1);
+  animation: intro-out 260ms 2600ms ease-in-out forwards;
   will-change: opacity;
 }
 .intro-projector {
   will-change: transform, opacity;
   position: absolute;
+  animation:
+    intro-ignite 1000ms both,
+    intro-expand 700ms ease-in-out both;
   width: min(750px, 120vw);
   aspect-ratio: 2;
   opacity: 0;
@@ -77,6 +89,7 @@ button.cinemood-intro:enabled:active {
 .intro-lockup {
   will-change: transform;
   position: relative;
+  animation: intro-move 2800ms both;
   width: min(81vw, clamp(480px, 44vw, 620px), 114vh);
   aspect-ratio: 1056 / 174;
 }
@@ -84,7 +97,9 @@ button.cinemood-intro:enabled:active {
   content: '';
   position: absolute;
   inset: -190% -45%;
-  opacity: var(--ambient, 0);
+  animation:
+    intro-in 620ms 1390ms backwards,
+    intro-out 280ms 2300ms forwards;
   background: radial-gradient(ellipse closest-side, #fd62311a, transparent);
 }
 .intro-film,
@@ -98,19 +113,30 @@ button.cinemood-intro:enabled:active {
 }
 .intro-film {
   overflow: visible;
+  animation: intro-out 40ms 1160ms forwards;
 }
 .intro-art {
   clip-path: inset(0 66% 0 0);
+  animation: intro-in 70ms 1110ms both;
 }
 .intro-wordmark {
-  clip-path: inset(0 66% 0 34%);
+  clip-path: inset(0 0 0 34%);
+  animation:
+    intro-reveal 510ms 1220ms ease-in-out backwards,
+    intro-focus 430ms 1280ms ease-out;
 }
-.intro-art,
 .intro-light {
-  opacity: 0;
-}
-.intro-light {
+  visibility: hidden;
   mask-size: 100% 100%;
+  overflow: hidden;
+  clip-path: inset(0 0 0 34%);
+  animation: intro-reveal 510ms 1220ms ease-in-out backwards;
+}
+.intro-light span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: intro-sweep 490ms 1310ms ease-in-out both;
   background: linear-gradient(
       104deg,
       transparent 46%,
@@ -118,7 +144,7 @@ button.cinemood-intro:enabled:active {
       white 50%,
       transparent 54%
     )
-    0 0 / 240% 100%;
+    center / 240% 100%;
 }
 .intro-tagline {
   position: absolute;
@@ -129,5 +155,101 @@ button.cinemood-intro:enabled:active {
   font-size: clamp(10px, 3.15vw, 16px);
   letter-spacing: 0.21em;
   text-align: center;
-  opacity: 0;
+  animation:
+    intro-lift 280ms 1800ms ease-out backwards,
+    intro-out 200ms 2300ms forwards;
+}
+@keyframes intro-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes intro-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes intro-ignite {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  40%,
+  54% {
+    opacity: 1;
+  }
+}
+@keyframes intro-expand {
+  from {
+    transform: scale(0.24);
+  }
+  to {
+    transform: scale(1.16);
+  }
+}
+/* 1200ms centered on the CM, 1780ms full lockup, 2300ms start flight.
+   Offsets use the artwork's 1056 × 174 coordinate space. */
+@keyframes intro-move {
+  0%,
+  42.857% {
+    transform: translate3d(43.515%, 0, 0) scale(1.28);
+    animation-timing-function: ease-in-out;
+  }
+  63.571%,
+  82.143% {
+    transform: translate3d(0, -21.24%, 0) scale(1);
+    animation-timing-function: cubic-bezier(0.32, 0, 0.22, 1);
+  }
+  100% {
+    transform: var(--landing);
+  }
+}
+@keyframes intro-reveal {
+  from {
+    clip-path: inset(0 66% 0 34%);
+  }
+  to {
+    clip-path: inset(0 0 0 34%);
+  }
+}
+@keyframes intro-focus {
+  from {
+    filter: blur(0);
+  }
+  15% {
+    filter: blur(2px);
+  }
+  to {
+    filter: blur(0);
+  }
+}
+@keyframes intro-sweep {
+  from {
+    transform: translateX(-18%);
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 0.62;
+  }
+  to {
+    transform: translateX(60%);
+    opacity: 0;
+  }
+}
+@keyframes intro-lift {
+  from {
+    transform: translateY(9px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }

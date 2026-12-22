@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { FilmRibbon } from './FilmRibbon'
-import { ease, ribbonAnimator } from './ribbon'
+import { ribbonAnimator } from './ribbon'
 import './intro.css'
 
 const reducedMotion = '(prefers-reduced-motion: reduce)'
@@ -20,74 +20,52 @@ function grainTile() {
   return `url(${tile.toDataURL()})`
 }
 
-function createSequence(stage: HTMLElement, target: HTMLImageElement) {
-  const projector = stage.querySelector<HTMLElement>('.intro-projector')!
+// The browser runs the projector, reveal and flight. Only the changing SVG
+// outline needs frame callbacks. Re-measure the landing on layout changes.
+function prepareStage(stage: HTMLElement, target: HTMLImageElement) {
   const lockup = stage.querySelector<HTMLElement>('.intro-lockup')!
-  const logo = stage.querySelector<HTMLImageElement>('.intro-art')!
-  const wordmark = stage.querySelector<HTMLImageElement>('.intro-wordmark')!
+  const source = target.currentSrc || target.src
+  for (const image of stage.querySelectorAll('img')) image.src = source
   const light = stage.querySelector<HTMLElement>('.intro-light')!
-  const tagline = stage.querySelector<HTMLElement>('.intro-tagline')!
-  const film = stage.querySelector('svg')!
-  const draw = ribbonAnimator(film)
   const root = document.documentElement
   if (root.scrollHeight > root.clientHeight) stage.dataset.gutter = ''
-  const grain = grainTile()
-  logo.src = target.currentSrc || target.src
-  wordmark.src = logo.src
-  light.style.maskImage = `url("${logo.src}")`
 
-  return (time: number) => {
-    const reveal = ease(time, 1200, 1780)
-    // Ease out early enough to clear the heading before the page brightens.
-    const fly = 1 - (1 - ease(time, 2300, 2950)) ** 2
-    const fade = ease(time, 2690, 2980)
-    const glow = ease(time, 0, 400) * (1 - ease(time, 540, 1010))
-    const ambient = ease(time, 1320, 2000) * (1 - ease(time, 2300, 2640))
-    const resolve = ease(time, 1110, 1180)
-
-    // Measure in viewport coordinates, without transforming the destination.
-    // Recheck during flight for font swaps, status changes and screen rotation.
+  const draw = ribbonAnimator(stage.querySelector('svg')!)
+  let reach = 0
+  function measure() {
+    const box = stage.getBoundingClientRect()
+    const nav = target.getBoundingClientRect()
     const width = lockup.offsetWidth
-    const scale = 1 + 0.28 * (1 - reveal)
-    let x = ((528 - 169) / 1056) * width * scale * (1 - reveal)
-    let y = -width * 0.035 * reveal
-    let size = scale
-    if (time >= 2300) {
-      const rect = target.getBoundingClientRect()
-      x = (rect.left + rect.width / 2 - stage.clientWidth / 2) * fly
-      y += (rect.top + rect.height / 2 - stage.clientHeight / 2 - y) * fly
-      size += (rect.width / width - size) * fly
-      root.style.setProperty('--intro-rise', `${10 * (1 - fade)}px`)
-    }
-    lockup.style.transform = `translate3d(${x}px,${y}px,0) scale(${size})`
-    stage.style.setProperty('--curtain', String(1 - fade))
-    stage.style.setProperty('--ambient', String(ambient))
-    if (time >= 160 && !stage.style.getPropertyValue('--grain')) {
-      stage.style.setProperty('--grain', grain)
-    }
-    if (time >= 2050 && !stage.hasAttribute('data-hold')) {
-      stage.dataset.hold = ''
-    }
-    projector.style.opacity = String(glow)
-    projector.style.transform = `scale(${0.24 + 0.92 * ease(time, 0, 700)})`
-
-    if (time >= 400 && time < 1200) {
-      draw(time, ((stage.clientWidth / 2) * 1056) / (width * scale) + 35)
-    }
-    film.style.opacity = String(1 - ease(time, 1170, 1200))
-    logo.style.opacity = String(resolve)
-    const crop = `inset(0 ${66 * (1 - ease(time, 1220, 1730))}% 0 34%)`
-    wordmark.style.clipPath = crop
-    const blur = ease(time, 1220, 1340) * (1 - ease(time, 1350, 1710))
-    wordmark.style.filter = blur ? `blur(${blur * 2}px)` : 'none'
-    light.style.clipPath = crop
-    light.style.backgroundPosition = `${63 - 55 * ease(time, 1310, 1800)}% 0`
-    light.style.opacity = String(
-      0.62 * ease(time, 1310, 1390) * (1 - ease(time, 1730, 1800)),
+    reach = ((box.width / 2) * 1056) / (width * 1.28) + 35
+    const x = nav.left + nav.width / 2 - box.left - box.width / 2
+    const y = nav.top + nav.height / 2 - box.top - box.height / 2
+    lockup.style.setProperty(
+      '--landing',
+      `translate3d(${x}px,${y}px,0) scale(${nav.width / width})`,
     )
-    const lift = ease(time, 1800, 2080)
-    tagline.style.opacity = String(lift * (1 - ease(time, 2300, 2500)))
-    tagline.style.transform = `translateY(${(1 - lift) * 9}px)`
+  }
+  measure()
+  const observer =
+    typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null
+  observer?.observe(stage)
+  observer?.observe(target)
+  const header = target.closest('header')
+  if (header) observer?.observe(header)
+  const move = lockup.getAnimations?.()[0]
+
+  return {
+    move,
+    render(time: number) {
+      // Avoid allocating the wordmark mask during the projector's first paint.
+      if (time >= 1100 && !light.style.maskImage) {
+        light.style.maskImage = `url("${source}")`
+        light.style.visibility = 'visible'
+      }
+      draw(time, reach)
+    },
+    dispose() {
+      observer?.disconnect()
+    },
   }
 }
 
@@ -107,21 +85,34 @@ export function IntroAnimation({ target }: { target: string }) {
       if (event.key === 'Escape' || event.key === 'Tab') finish()
     }
     const timeout = window.setTimeout(finish, duration)
+    const element = stage.current
+    const page = window.setTimeout(() => {
+      element.dataset.page = ''
+    }, 1840)
+    const posters = window.setTimeout(() => {
+      element.dataset.posters = ''
+    }, 2070)
     let frame = 0
+    let sequence: ReturnType<typeof prepareStage> | undefined
     window.addEventListener('keydown', skip)
     motion.addEventListener('change', finish)
     function play(element: HTMLButtonElement, destination: HTMLImageElement) {
       destination.dataset.introTarget = ''
-      const start = performance.now()
-      const render = createSequence(element, destination)
+      sequence = prepareStage(element, destination)
+      let start: number | undefined
       const tick = (now: number) => {
-        const time = now - start
-        if (time >= duration || (time >= 1100 && !destination.naturalWidth)) {
+        start ??= now
+        const clock = sequence?.move?.currentTime
+        const time = typeof clock === 'number' ? clock : now - start
+        if (time >= 1100 && !destination.naturalWidth) {
           finish()
           return
         }
-        render(time)
-        frame = requestAnimationFrame(tick)
+        if (time >= 150 && !element.style.getPropertyValue('--grain')) {
+          element.style.setProperty('--grain', grainTile())
+        }
+        if (time >= 400) sequence?.render(Math.min(time, 1200))
+        if (time < 1200) frame = requestAnimationFrame(tick)
       }
       frame = requestAnimationFrame(tick)
     }
@@ -136,9 +127,13 @@ export function IntroAnimation({ target }: { target: string }) {
       destination?.removeAttribute('data-intro-target')
       cancelAnimationFrame(frame)
       window.clearTimeout(timeout)
+      window.clearTimeout(page)
+      window.clearTimeout(posters)
       window.removeEventListener('keydown', skip)
       motion.removeEventListener('change', finish)
-      document.documentElement.style.removeProperty('--intro-rise')
+      sequence?.dispose()
+      element.removeAttribute('data-page')
+      element.removeAttribute('data-posters')
     }
   }, [active, target])
 
@@ -151,7 +146,7 @@ export function IntroAnimation({ target }: { target: string }) {
       onClick={() => setActive(false)}
     >
       <span className="intro-projector">
-        {Array.from({ length: 22 }, (_, i) => (
+        {Array.from({ length: 14 }, (_, i) => (
           <span
             key={i}
             style={{
@@ -166,7 +161,9 @@ export function IntroAnimation({ target }: { target: string }) {
         <FilmRibbon />
         <img className="intro-art" alt="" width="1056" height="174" />
         <img className="intro-wordmark" alt="" width="1056" height="174" />
-        <span className="intro-light" />
+        <span className="intro-light">
+          <span />
+        </span>
         <span className="intro-tagline">Every Mood Deserves a Story</span>
       </span>
     </button>
