@@ -775,3 +775,14 @@ passed for both edited frontend files. The full formatting check flagged three
 existing files. Headless Edge verified action placement with Preferences open,
 keyboard focus order with it closed, and no horizontal overflow at 320, 390,
 and 1440 pixels.
+
+## 2026-12-22 — Center the primary recommendation action
+
+Centered Find my picks under the mood grid and gave it the full width of the
+action group. Preferences and Surprise me share a quieter row above it.
+Expanded filters still appear before the primary action.
+
+`npm run lint`, `npm test` (12 tests), `npm run build`, and Prettier on both
+edited frontend files passed. Headless Edge verified centered placement,
+keyboard order, and no horizontal overflow with an active preference at 320,
+390, and 1528 pixels.

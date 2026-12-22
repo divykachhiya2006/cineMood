@@ -184,6 +184,7 @@ main:has(.home) {
   translate: 0 24%;
 }
 .home {
+  --action-width: 21rem;
   width: min(776px, 92%);
   margin: auto;
   text-align: center;
@@ -354,7 +355,7 @@ button.chip:hover {
   padding: 3px;
 }
 .prefs {
-  margin-top: 30px;
+  margin-top: 24px;
 }
 #options {
   background: var(--panel);
@@ -1066,39 +1067,35 @@ dialog .dismiss:hover {
   background: #69c996;
 }
 
-.search-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 22px;
+.preference-actions {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 8px;
 }
-.find-picks-action {
-  min-height: 54px;
-  min-width: min(210px, 100%);
-  justify-content: space-between;
-  font-size: 15px;
+.preference-actions,
+.home .find-picks-action {
+  width: min(var(--action-width), 100%);
+  margin-inline: auto;
+}
+.home .find-picks-action {
+  min-height: 56px;
+  margin-top: 12px;
+  border-radius: 16px;
+  font-size: 16px;
   font-weight: 750;
+  box-shadow: 0 6px 24px rgb(255 117 72 / 16%);
 }
-.search-actions .surprise-action {
-  min-height: 46px;
-  background: transparent;
-  border-color: #77717d;
+.preference-actions > button {
+  min-height: 44px;
+  padding-inline: 8px;
+  gap: 6px;
+  font-size: 14px;
+  background: var(--surface);
+  border-color: #55555e;
   color: #e6e1eb;
 }
-.preference-action {
-  min-height: 48px;
-  margin-inline: auto;
-  padding: 0 18px;
-  border-color: #55555e;
-  font-size: 15px;
-  background: #25252b;
-  color: #fafafa;
-}
-.preference-action > svg:first-child {
-  color: #d4d4db;
-}
-.preference-action > svg:last-child {
+.preference-actions svg {
+  flex-shrink: 0;
   color: #b2b2bb;
 }
 .preference-count {
@@ -1117,31 +1114,14 @@ dialog .dismiss:hover {
   border-color: #a5a5af;
 }
 @media (hover: hover) {
-  .preference-action:hover {
+  .preference-actions > button:enabled:hover {
     background: #303038;
     border-color: #85858f;
   }
-  .search-actions .surprise-action:enabled:hover {
-    background: #303038;
-    border-color: #a5a5af;
-  }
 }
-@media (max-width: 479px) {
-  .search-actions > button {
-    flex: 1 1 0;
-    min-width: 0;
-    padding-inline: 8px;
-    gap: 6px;
-    font-size: 14px;
-  }
-  .search-actions .find-picks-action {
-    justify-content: center;
-  }
-  .preference-action {
-    padding-inline: 12px;
-  }
-  .preference-action:has(.preference-count) {
-    gap: 6px;
+@media (max-width: 359px) {
+  .preference-actions > button {
+    font-size: 13px;
   }
 }
 .loading-caption {
