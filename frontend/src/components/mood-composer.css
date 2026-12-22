@@ -1,0 +1,328 @@
+.mood-composer {
+  --gap: 16px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  min-height: 80px;
+  padding: 14px 22px 14px 24px;
+  background: linear-gradient(155deg, rgb(28 28 33 / 97%), rgb(19 19 22 / 95%));
+  backdrop-filter: blur(12px);
+  border: 1px solid #ffffff30;
+  border-radius: 22px;
+  box-shadow:
+    inset 0 1px #ffffff08,
+    0 8px 22px #0003;
+  transition:
+    border-color 250ms,
+    box-shadow 300ms;
+}
+.mood-composer:hover {
+  border-color: #ffffff50;
+}
+.mood-composer:focus-within {
+  border-color: var(--accent);
+  box-shadow:
+    inset 0 1px #ffffff0a,
+    0 0 16px #ff75481a,
+    0 8px 40px #fa602b14;
+}
+.mood-composer .mood-entry {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  cursor: text;
+  font:
+    400 18px/1.45 'Inter Variable',
+    sans-serif;
+}
+.mood-spark {
+  color: var(--accent);
+  flex: none;
+  transition:
+    rotate 300ms var(--ease),
+    color 240ms,
+    filter 300ms;
+}
+.mood-entry:focus-within .mood-spark {
+  rotate: 10deg;
+  color: #ff986c;
+  filter: drop-shadow(0 0 5px #ff754855);
+}
+.mood-writing {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+.mood-measure,
+.mood-writing textarea {
+  display: block;
+  width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  letter-spacing: inherit;
+}
+.mood-measure {
+  visibility: hidden;
+  max-height: 3lh;
+  overflow: hidden;
+}
+.mood-writing textarea {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  background: transparent;
+  padding: 0;
+  border: 0;
+  resize: none;
+  caret-color: var(--accent);
+}
+.mood-writing textarea:focus-visible {
+  outline: none;
+}
+.mood-example {
+  position: absolute;
+  pointer-events: none;
+  left: 0;
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
+  color: #b4b4be;
+  line-height: 1.28;
+  text-wrap: pretty;
+}
+.mood-send {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #2a2a31;
+  color: #bcbcc5;
+  box-shadow: inset 0 0 0 1px #ffffff0d;
+  transition:
+    background-color 260ms,
+    color 260ms,
+    scale 220ms var(--ease),
+    box-shadow 250ms;
+}
+.mood-composer[data-filled='true'] .mood-send {
+  background: var(--accent);
+  color: #1a0c06;
+  box-shadow:
+    0 4px 16px #ff754824,
+    inset 0 1px #ffffff30;
+}
+.mood-send:focus-visible {
+  outline: 2px solid #ffd2ba;
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .mood-send:enabled:hover {
+    scale: 1.06;
+  }
+}
+.mood-send:enabled:active {
+  scale: 0.94;
+}
+
+/* The highlight travels at constant speed along the actual rounded perimeter.
+   Mask the broad reflection down to one pixel and keep its halo separate. */
+.mood-trace {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  transition: opacity 250ms;
+}
+.mood-composer:focus-within .mood-trace {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (offset-path: inset(0 round 22px)) and (mask-composite: exclude) {
+    .mood-trace > span {
+      position: absolute;
+      inset: 0;
+      overflow: clip;
+      border-radius: inherit;
+      padding: 1px;
+      mask:
+        linear-gradient(black 0 0) content-box,
+        linear-gradient(black 0 0);
+      mask-composite: exclude;
+    }
+    .mood-trace > span::before,
+    .mood-trace::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      offset-path: inset(0.5px round 21.5px);
+      animation: mood-travel 8s linear -1s infinite;
+    }
+    .mood-trace > span::before {
+      width: 144px;
+      height: 144px;
+      background: radial-gradient(
+        closest-side,
+        #ffdfba,
+        var(--accent) 26%,
+        transparent
+      );
+    }
+    .mood-trace::after {
+      width: 5px;
+      height: 2px;
+      border-radius: 50%;
+      background: #ffd8b9;
+      box-shadow: 0 0 7px 2px #ff754885;
+    }
+  }
+  .mood-entry:not(:focus-within) .mood-spark {
+    animation: mood-twinkle 4.8s ease-in-out infinite;
+  }
+  .mood-example[data-paused='false'] {
+    animation: mood-example 4s ease-in-out;
+  }
+  .mood-send[aria-busy='true'] svg {
+    animation: mood-spin 0.9s linear infinite;
+  }
+}
+@keyframes mood-travel {
+  to {
+    offset-distance: 100%;
+  }
+}
+@keyframes mood-twinkle {
+  0%,
+  78%,
+  100% {
+    scale: 1;
+    opacity: 1;
+  }
+  84% {
+    scale: 0.95;
+    opacity: 0.8;
+  }
+  91% {
+    scale: 1.08;
+    opacity: 1;
+  }
+}
+@keyframes mood-example {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  7%,
+  93% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@keyframes mood-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@media (min-width: 900px) {
+  .mood-composer::before,
+  .mood-composer::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    background: center / contain no-repeat;
+    filter: drop-shadow(0 5px 5px #0009);
+    transition: transform 320ms var(--ease);
+  }
+  .mood-composer::before {
+    width: clamp(52px, 5.8vw, 80px);
+    aspect-ratio: 3;
+    background-image: url('/cinema-glasses.webp');
+    right: calc(100% - 8px);
+    top: calc(100% + 7px);
+    rotate: -12deg;
+  }
+  .mood-composer::after {
+    width: clamp(35px, 3.3vw, 46px);
+    aspect-ratio: 155/220;
+    background-image: url('../assets/cinema-popcorn.webp');
+    left: calc(100% + 5px);
+    top: calc(100% - 17px);
+    rotate: 11deg;
+  }
+  .mood-composer:hover::before {
+    transform: translateY(-2px) rotate(3deg);
+  }
+  .mood-composer:hover::after {
+    transform: translateY(-2px) rotate(-3deg);
+  }
+}
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .mood-composer::before,
+  .mood-composer::after {
+    animation: mood-float 4.6s ease-in-out infinite;
+  }
+  .mood-composer::after {
+    animation-delay: -2s;
+  }
+}
+@keyframes mood-float {
+  50% {
+    translate: 0 -3px;
+  }
+}
+@media (max-width: 639px) {
+  .mood-composer {
+    --gap: 10px;
+    padding: 10px 14px;
+    min-height: 82px;
+  }
+  .mood-composer .mood-entry {
+    font-size: 16px;
+  }
+  .mood-send {
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (max-width: 374px) {
+  .mood-composer {
+    --gap: 8px;
+    padding-inline: 10px;
+  }
+  .mood-spark {
+    width: 20px;
+  }
+  .mood-example {
+    line-height: 1.2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mood-composer:hover::before,
+  .mood-composer:hover::after {
+    transform: none;
+  }
+  .mood-send:enabled:is(:hover, :active) {
+    scale: 1;
+  }
+}
+@media (forced-colors: active) {
+  .mood-composer:focus-within {
+    outline: 2px solid Highlight;
+  }
+  .mood-trace {
+    display: none;
+  }
+}

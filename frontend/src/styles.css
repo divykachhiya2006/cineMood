@@ -140,7 +140,6 @@ h2,
 h1 span,
 .link,
 header a:hover,
-.composer > svg,
 aside svg {
   color: var(--accent);
 }
@@ -202,7 +201,6 @@ main:has(.home) {
   line-height: 1.5;
   text-wrap: balance;
 }
-.composer,
 .tile,
 .secondary,
 select,
@@ -213,70 +211,10 @@ aside {
   border: 1px solid var(--line);
   border-radius: 14px;
 }
-.composer {
-  display: flex;
-  align-items: center;
-  padding: 10px 10px 10px 20px;
-  gap: 14px;
-  border-radius: 23px;
-  border-color: var(--field-border);
-}
-.composer::before {
-  content: '';
-  inline-size: 24px;
-  aspect-ratio: 155 / 220;
-  flex-shrink: 0;
-  background: url('./assets/cinema-popcorn.webp') center / contain no-repeat;
-  transform: rotate(-10deg);
-  opacity: 0.88;
-  pointer-events: none;
-}
-@media (width < 900px) {
-  .composer > svg {
-    display: none;
-  }
-}
-@media (min-width: 900px) {
-  .composer {
-    position: relative;
-  }
-  .composer::before {
-    position: absolute;
-    inset-inline-start: calc(100% - 20px);
-    top: calc(100% - 28px);
-    inline-size: clamp(48px, 4.5vw, 63px);
-    transform: rotate(-12deg);
-    opacity: 0.82;
-  }
-  .composer::after {
-    content: '';
-    position: absolute;
-    inset-inline-end: calc(100% - 44px);
-    top: calc(100% - 7px);
-    inline-size: clamp(72px, 8vw, 110px);
-    aspect-ratio: 3 / 1;
-    background: url('/cinema-glasses.webp') center / contain no-repeat;
-    transform: rotate(-14deg);
-    filter: brightness(1.15) drop-shadow(0 1px 1px rgb(235 222 214 / 32%));
-    opacity: 0.92;
-    pointer-events: none;
-  }
-}
 .tile[aria-pressed='true'],
 button.chip[aria-pressed='true'] {
   border-color: var(--accent);
   box-shadow: 0 0 0 1px #ff754844;
-}
-textarea {
-  resize: none;
-  flex: 1;
-  outline: none;
-  min-width: 0;
-  line-height: 1.5;
-  font-size: 16px;
-}
-textarea::placeholder {
-  color: var(--muted);
 }
 .primary,
 .secondary,
@@ -719,22 +657,6 @@ dialog::backdrop {
   .edges {
     display: none;
   }
-  .composer {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 12px;
-    padding: 14px 10px 10px;
-    align-items: start;
-    border-radius: 19px;
-  }
-  .composer svg {
-    width: 19px;
-    margin-left: 4px;
-  }
-  .composer textarea {
-    width: 100%;
-    height: 56px;
-  }
   .primary {
     grid-column: 1/-1;
     min-height: 46px;
@@ -879,18 +801,6 @@ select {
 .poster-meta {
   font-variant-numeric: tabular-nums;
 }
-.composer:focus-within {
-  border-color: #92929c;
-}
-.composer:has(textarea:focus-visible) {
-  outline: 2px solid #a5a5af;
-  outline-offset: 3px;
-}
-.composer textarea:focus,
-.composer textarea:focus-visible {
-  outline: none;
-  box-shadow: none;
-}
 button.chip[aria-pressed='true'] {
   background-color: #39221b;
   border-color: var(--accent);
@@ -984,30 +894,6 @@ dialog .dismiss:hover {
   }
   to {
     opacity: 1;
-  }
-}
-@keyframes sticker-swing {
-  0% {
-    rotate: -5deg;
-  }
-  45% {
-    rotate: 3deg;
-  }
-  75% {
-    rotate: -1deg;
-  }
-  100% {
-    rotate: 0deg;
-  }
-}
-@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
-  .composer::before,
-  .composer::after {
-    animation: sticker-swing 650ms ease-in-out;
-  }
-  .composer::after {
-    animation-delay: 70ms;
-    animation-fill-mode: backwards;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

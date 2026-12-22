@@ -797,3 +797,20 @@ In frontend, npm test passed all 18 tests. npm run build, npm run lint
 and Prettier on the changed files passed. npm run format:check still
 flags the unchanged App.test.tsx, lib/config.ts and vite.config.ts.
 Physical-device frame pacing remains unverified.
+
+## Mood text input redesign
+
+Updated only the homepage composer and its submit wiring. Both native
+submit buttons use the existing form. Added a three-line field, a perimeter
+light, seven examples, a sparkle, a loading state for the route transition
+and smaller floating cinema decorations. The results route keeps its
+loading state for the rest of the request. No new dependencies.
+
+In both frontend directories, npm test, npm run lint and npm run build
+passed (22 tests in the publishing checkout and 23 in development).
+Local headless Edge scripts mood.cjs and mood-check.cjs covered both layouts
+at 320, 360, 390, 768, 900, 1024 and 1440 pixels. Clipping the reflection
+eliminated the mobile horizontal overflow. Checked reduced motion, keyboard
+submission and both buttons with intercepted requests. mood-real.cjs verified
+one real local request with the new arrow button, HTTP 200 and one result.
+Physical phones and Safari remain untested. No public deployment performed.

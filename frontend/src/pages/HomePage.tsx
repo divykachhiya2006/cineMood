@@ -1,4 +1,4 @@
-import { memo, useEffect, useState } from 'react'
+import { memo, useState, useTransition } from 'react'
 import {
   AlertCircle,
   ArrowRight,
@@ -7,8 +7,8 @@ import {
   RotateCcw,
   Shuffle,
   SlidersHorizontal,
-  Sparkles,
 } from 'lucide-react'
+import { MoodComposer, type PromptProps } from '../components/MoodComposer'
 import type {
   MediaTypeOption,
   OptionItem,
@@ -109,73 +109,11 @@ export const MoodSelector = memo(function MoodSelector({
   )
 })
 
-const examples = [
-  'A feel-good movie after a long day…',
-  'A Hindi comedy for family night…',
-  'A space adventure like Interstellar…',
-  'A comforting series about friendship…',
-  'A mystery under 90 minutes…',
-]
-
-type PromptProps = {
-  prompt: string
-  edit: (s: string) => void
-  submitting: boolean
-  inputError: string | null
-}
-
-export function SituationInput({
-  prompt,
-  edit,
-  submitting,
-  inputError,
-}: PromptProps) {
-  const [example, setExample] = useState(0)
-  const [focused, setFocused] = useState(false)
-
-  useEffect(() => {
-    if (prompt || focused || submitting || inputError) return
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    let timer: number | undefined
-    function syncRotation() {
-      window.clearInterval(timer)
-      if (motion.matches || document.hidden) return
-      timer = window.setInterval(() => {
-        setExample((current) => (current + 1) % examples.length)
-      }, 6000)
-    }
-    syncRotation()
-    motion.addEventListener('change', syncRotation)
-    document.addEventListener('visibilitychange', syncRotation)
-    return () => {
-      window.clearInterval(timer)
-      motion.removeEventListener('change', syncRotation)
-      document.removeEventListener('visibilitychange', syncRotation)
-    }
-  }, [focused, prompt, submitting, inputError])
-
+export function SituationInput(props: PromptProps) {
+  const { inputError } = props
   return (
     <>
-      <div className="composer">
-        <Sparkles aria-hidden="true" />
-        <textarea
-          rows={2}
-          maxLength={2000}
-          aria-label="Describe your situation"
-          aria-invalid={Boolean(inputError)}
-          aria-describedby={inputError ? 'situation-error' : undefined}
-          placeholder={examples[example]}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          value={prompt}
-          onChange={(e) => edit(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !submitting) {
-              e.currentTarget.form?.requestSubmit()
-            }
-          }}
-        />
-      </div>
+      <MoodComposer {...props} />
       {inputError && (
         <p id="situation-error" className="input-error" role="alert">
           <AlertCircle size={16} aria-hidden="true" />
@@ -430,6 +368,7 @@ export function HomePage({
   submitting: boolean
   inputError: string | null
 }) {
+  const [pending, startTransition] = useTransition()
   return (
     <>
       <PosterEdges />
@@ -437,14 +376,14 @@ export function HomePage({
         className="home"
         onSubmit={(e) => {
           e.preventDefault()
-          submit()
+          startTransition(submit)
         }}
         noValidate
       >
         <HeroSection
           prompt={prompt}
           edit={edit}
-          submitting={submitting}
+          submitting={submitting || pending}
           inputError={inputError}
         />
         <MoodSelector mood={mood} choose={choose} moodOptions={options.moods} />
