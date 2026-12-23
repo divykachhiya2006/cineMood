@@ -264,7 +264,7 @@ describe('CineMood full-stack UI integration', () => {
     )
     expect(screen.getByText('Save something for later')).toBeVisible()
   })
-  it('sends the chosen mood goal and refines the next request without dropping exclusions', async () => {
+  it('sends the chosen mood goal and exclusions without a results refinement panel', async () => {
     const sent: RecommendationRequestPayload[] = []
     vi.stubGlobal(
       'fetch',
@@ -301,15 +301,9 @@ describe('CineMood full-stack UI integration', () => {
     expect(sent[0].mood).toBe('sad')
     expect(sent[0].desired_emotions).toEqual(['funny'])
     expect(sent[0].excluded_genres).toEqual(['horror'])
-    fireEvent.click(screen.getByRole('button', { name: 'Shorter picks' }))
-    await screen.findByText('Pick 2')
-    expect(sent[1].desired_emotions).toEqual(['funny'])
-    expect(sent[1].max_runtime).toBe(90)
-    fireEvent.click(screen.getByRole('button', { name: 'Something lighter' }))
-    await screen.findByText('Pick 3')
-    expect(sent[2].desired_emotions).toEqual(['feel-good'])
-    expect(sent[2].max_runtime).toBe(90)
-    expect(sent[2].excluded_genres).toEqual(['horror'])
+    expect(
+      screen.queryByRole('group', { name: 'Refine these picks' }),
+    ).toBeNull()
   })
   it('validates empty input before sending a request', async () => {
     const recSpy = vi.fn()

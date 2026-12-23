@@ -7,7 +7,6 @@ import { DiscoveryContext } from './lib/discovery'
 import { Gem } from 'lucide-react'
 import './discovery.css'
 import { HomePage } from './pages/HomePage'
-import { refinementGoals } from './lib/moodGoals'
 import {
   ErrorState,
   InitialResultsState,
@@ -589,30 +588,6 @@ export default function App() {
     void executeRecommendationRequest(nextPayload, excludeIds, true)
   }
 
-  const handleRefine = (emotion: string | null, shorter: boolean) => {
-    if (inFlightRef.current || resultState.status !== 'success') return
-    const current = resultState.requestPayload
-    const nextRuntime = shorter
-      ? Math.min(
-          current.max_runtime ?? 120,
-          current.media_type === 'series' ? 45 : 90,
-        )
-      : current.max_runtime
-    const nextPayload: RecommendationRequestPayload = {
-      ...current,
-      ...(emotion ? { desired_emotions: [emotion] } : {}),
-      max_runtime: nextRuntime,
-      exclude_ids: [],
-      surprise: false,
-      seed: 42,
-    }
-    if (emotion) setDesiredEmotion(emotion)
-    if (shorter && nextRuntime != null) {
-      setPrefs((previous) => ({ ...previous, maxRuntime: String(nextRuntime) }))
-    }
-    void executeRecommendationRequest(nextPayload, [], false)
-  }
-
   const handleResetSeenPicks = () => {
     if (inFlightRef.current || resultState.status !== 'empty') return
     const nextPayload: RecommendationRequestPayload = {
@@ -700,42 +675,6 @@ export default function App() {
               </>
             )}
           </div>
-          {resultState.status === 'success' &&
-            !resultState.requestPayload.surprise && (
-              <fieldset className="results-refine">
-                <legend>Refine these picks</legend>
-                <div className="flex flex-wrap gap-2">
-                  {refinementGoals.map((goal) => (
-                    <button
-                      key={goal.label}
-                      type="button"
-                      className="chip"
-                      aria-pressed={
-                        resultState.requestPayload.desired_emotions?.[0] ===
-                        goal.emotions[0]
-                      }
-                      onClick={() => handleRefine(goal.emotions[0], false)}
-                    >
-                      {goal.label}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    className="chip"
-                    disabled={
-                      resultState.requestPayload.max_runtime != null &&
-                      resultState.requestPayload.max_runtime <=
-                        (resultState.requestPayload.media_type === 'series'
-                          ? 45
-                          : 90)
-                    }
-                    onClick={() => handleRefine(null, true)}
-                  >
-                    Shorter picks
-                  </button>
-                </div>
-              </fieldset>
-            )}
           {isModelFallback && (
             <p className="fallback-banner" role="status">
               <AlertTriangle size={16} aria-hidden="true" />

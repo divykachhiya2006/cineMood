@@ -44,10 +44,3 @@ export const moodGoals: Record<
     { label: 'Discover something', emotions: ['discovery'] },
   ],
 }
-
-export const refinementGoals = [
-  { label: 'Something lighter', emotions: ['feel-good'] },
-  { label: 'Make me laugh', emotions: ['funny'] },
-  { label: 'More suspense', emotions: ['suspenseful'] },
-  { label: 'Help me unwind', emotions: ['relaxing'] },
-]
