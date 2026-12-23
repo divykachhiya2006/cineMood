@@ -1,3 +1,22 @@
+.mood-ambient {
+  position: relative;
+  isolation: isolate;
+}
+.mood-ambient::before {
+  content: '';
+  position: absolute;
+  inset: -72px 0;
+  z-index: -1;
+  pointer-events: none;
+  color: var(--mood-glow, var(--accent));
+  background: radial-gradient(
+    ellipse closest-side,
+    currentColor 30%,
+    transparent
+  );
+  opacity: 0.07;
+  filter: blur(38px);
+}
 .mood-composer {
   --gap: 16px;
   position: relative;
@@ -145,6 +164,9 @@
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .mood-ambient::before {
+    transition: color 600ms ease-in-out;
+  }
   @supports (offset-path: inset(0 round 22px)) and (mask-composite: exclude) {
     .mood-trace > span {
       position: absolute;
@@ -236,53 +258,6 @@
   }
 }
 
-@media (min-width: 900px) {
-  .mood-composer::before,
-  .mood-composer::after {
-    content: '';
-    position: absolute;
-    pointer-events: none;
-    background: center / contain no-repeat;
-    filter: drop-shadow(0 5px 5px #0009);
-    transition: transform 320ms var(--ease);
-  }
-  .mood-composer::before {
-    width: clamp(52px, 5.8vw, 80px);
-    aspect-ratio: 3;
-    background-image: url('/cinema-glasses.webp');
-    right: calc(100% - 8px);
-    top: calc(100% + 7px);
-    rotate: -12deg;
-  }
-  .mood-composer::after {
-    width: clamp(35px, 3.3vw, 46px);
-    aspect-ratio: 155/220;
-    background-image: url('../assets/cinema-popcorn.webp');
-    left: calc(100% + 5px);
-    top: calc(100% - 17px);
-    rotate: 11deg;
-  }
-  .mood-composer:hover::before {
-    transform: translateY(-2px) rotate(3deg);
-  }
-  .mood-composer:hover::after {
-    transform: translateY(-2px) rotate(-3deg);
-  }
-}
-@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
-  .mood-composer::before,
-  .mood-composer::after {
-    animation: mood-float 4.6s ease-in-out infinite;
-  }
-  .mood-composer::after {
-    animation-delay: -2s;
-  }
-}
-@keyframes mood-float {
-  50% {
-    translate: 0 -3px;
-  }
-}
 @media (max-width: 639px) {
   .mood-composer {
     --gap: 10px;
@@ -310,15 +285,14 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mood-composer:hover::before,
-  .mood-composer:hover::after {
-    transform: none;
-  }
   .mood-send:enabled:is(:hover, :active) {
     scale: 1;
   }
 }
 @media (forced-colors: active) {
+  .mood-ambient::before {
+    display: none;
+  }
   .mood-composer:focus-within {
     outline: 2px solid Highlight;
   }

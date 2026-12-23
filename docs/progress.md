@@ -814,3 +814,23 @@ eliminated the mobile horizontal overflow. Checked reduced motion, keyboard
 submission and both buttons with intercepted requests. mood-real.cjs verified
 one real local request with the new arrow button, HTTP 200 and one result.
 Physical phones and Safari remain untested. No public deployment performed.
+
+## Homepage lighting and poster motion
+
+Removed the glasses and popcorn assets, hover rules and floating animation.
+The input now has a 7% radial glow with a 38px blur. Its color transitions
+from the default orange to the selected card's accent over 600ms. The
+existing border shine is unchanged. Mouse movement shifts the poster
+grids by at most 5px. Reduced motion disables parallax and color transitions.
+
+In the publishing frontend, `npm run lint`, `npm test` (22 tests) and
+`npm run build` passed. Prettier passed on all three changed source files.
+`npm run format:check` flagged six unchanged files in the intro, App tests,
+API configuration and Vite configuration. The local API health check passed.
+
+The local Edge audit (`node hero-verify.cjs before` and `node hero-verify.cjs`
+in the workspace audit cache) found unchanged layout and font measurements
+at 320, 360, 390, 640, 768, 900, 1024 and 1440px with no horizontal overflow.
+It verified all eight accents, clearing a selection, the border shine,
+the 5px diagonal limit, pointer exit, touch events and live reduced-motion
+changes. Safari and physical mobile devices remain untested. No deployment.

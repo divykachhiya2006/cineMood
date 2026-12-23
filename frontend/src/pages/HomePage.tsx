@@ -1,4 +1,11 @@
-import { memo, useState, useTransition } from 'react'
+import {
+  memo,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+  type CSSProperties,
+} from 'react'
 import {
   AlertCircle,
   ArrowRight,
@@ -41,6 +48,10 @@ const tones = [
   '#66cdff',
 ]
 
+function moodTone(index: number) {
+  return index < 0 ? undefined : tones[index % tones.length]
+}
+
 type MoodProps = {
   mood: string
   choose: (m: string) => void
@@ -58,7 +69,7 @@ export function MoodCard({
   mood: string
   choose: (m: string) => void
 }) {
-  const tone = tones[index % tones.length]
+  const tone = moodTone(index)
   const selected = item.value === mood
   return (
     <button
@@ -115,7 +126,9 @@ export function SituationInput(props: PromptProps) {
   const { inputError } = props
   return (
     <>
-      <MoodComposer {...props} />
+      <div className="mood-ambient">
+        <MoodComposer {...props} />
+      </div>
       {inputError && (
         <p id="situation-error" className="input-error" role="alert">
           <AlertCircle size={16} aria-hidden="true" />
@@ -320,8 +333,49 @@ export function PreferencePanel({
 }
 
 const PosterEdges = memo(function PosterEdges() {
+  const edges = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const layer = edges.current
+    if (!layer) return
+    const motion = window.matchMedia(
+      '(min-width: 640px) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)',
+    )
+
+    const move = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return
+      const x = 1 - (2 * event.clientX) / window.innerWidth
+      const y = 1 - (2 * event.clientY) / window.innerHeight
+      // Cap the total displacement at 5px, including at the corners.
+      const scale = 5 / Math.max(1, Math.hypot(x, y))
+      layer.style.setProperty(
+        '--poster-offset',
+        `${x * scale}px ${y * scale}px`,
+      )
+    }
+    const reset = () => layer.style.removeProperty('--poster-offset')
+    const stop = () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('blur', reset)
+      document.removeEventListener('pointerleave', reset)
+      reset()
+    }
+    const sync = () => {
+      if (!motion.matches) return stop()
+      window.addEventListener('pointermove', move, { passive: true })
+      window.addEventListener('blur', reset)
+      document.addEventListener('pointerleave', reset)
+    }
+    sync()
+    motion.addEventListener('change', sync)
+    return () => {
+      motion.removeEventListener('change', sync)
+      stop()
+    }
+  }, [])
+
   return (
-    <div className="edges" aria-hidden="true">
+    <div ref={edges} className="edges" aria-hidden="true">
       {[0, 4].map((n) => (
         <div key={n}>
           {art.slice(n, n + 4).map((url) => (
@@ -372,11 +426,13 @@ export function HomePage({
   inputError: string | null
 }) {
   const [pending, startTransition] = useTransition()
+  const moodIndex = options.moods.findIndex((item) => item.value === mood)
   return (
     <>
       <PosterEdges />
       <form
         className="home"
+        style={{ '--mood-glow': moodTone(moodIndex) } as CSSProperties}
         onSubmit={(e) => {
           e.preventDefault()
           startTransition(submit)

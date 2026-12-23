@@ -163,6 +163,8 @@ main:has(.home) {
   gap: 16px;
   opacity: 0.42;
   transform: rotate(-6deg);
+  translate: var(--poster-offset, 0px 0px);
+  transition: translate 320ms ease-out;
   left: -6%;
   mask-image: linear-gradient(to right, black, transparent);
 }
