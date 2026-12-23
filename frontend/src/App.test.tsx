@@ -483,17 +483,14 @@ describe('CineMood full-stack UI integration', () => {
       limit: 8,
     })
 
-    // Supporting reasons are available inline without opening the movie.
-    const why = screen.getByText('for First Pick 2')
-    const audio = screen.getByText('Original English audio')
-    expect(audio).not.toBeVisible()
-    fireEvent.click(why)
-    expect(audio).toBeVisible()
+    expect(screen.queryByText('Why this pick')).toBeNull()
+    expect(screen.queryByText('Original English audio')).toBeNull()
+    const topMatch = screen.getByText('First Pick 1').closest('article')
+    expect(topMatch).not.toBeNull()
     expect(
-      screen.getByText('Matches your comedy genre preference.'),
+      within(topMatch!).getByRole('heading', { name: 'Why this fits' }),
     ).toBeVisible()
-    expect(screen.queryByText('for First Pick 3')).toBeNull()
-    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(within(topMatch!).getByText(firstBatch[0].reason)).toBeVisible()
 
     // Open details modal and verify /content/{media_type}/{source_id} enrichment
     fireEvent.click(

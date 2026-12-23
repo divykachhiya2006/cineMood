@@ -388,16 +388,6 @@ export function MovieGrid({
               <SaveButton movie={movie} />
             </div>
             {!saved && <DiscoveryActions movie={movie} />}
-            {movie.reason && (
-              <details className="pick-reason">
-                <summary>
-                  Why this pick
-                  <span className="sr-only"> for {movie.title}</span>
-                  <ChevronDown size={14} aria-hidden="true" />
-                </summary>
-                <MatchReasons reason={movie.reason} />
-              </details>
-            )}
             <PickFeedback
               movie={movie}
               feedback={feedback}

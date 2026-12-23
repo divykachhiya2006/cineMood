@@ -577,8 +577,7 @@ button:disabled {
   font-size: 13px;
   line-height: 1.5;
 }
-.match-reason,
-.pick-reason {
+.match-reason {
   color: #c9c9d1;
   font-size: 14px;
   line-height: 1.55;
@@ -592,36 +591,12 @@ button:disabled {
   color: #fafafa;
   margin-bottom: 4px;
 }
-:is(.match-reason, .pick-reason) ul {
+.match-reason ul {
   list-style: disc;
   padding-inline-start: 1.1em;
 }
-:is(.match-reason, .pick-reason) li::marker {
+.match-reason li::marker {
   color: #b98a77;
-}
-.pick-reason {
-  font-size: 13px;
-}
-.pick-reason summary {
-  cursor: pointer;
-  display: flex;
-  gap: 5px;
-  align-items: center;
-  width: fit-content;
-  color: #ffae91;
-  min-height: 36px;
-}
-.pick-reason summary::-webkit-details-marker {
-  display: none;
-}
-.pick-reason[open] svg {
-  rotate: 180deg;
-}
-.pick-reason + .pick-feedback {
-  margin-top: 4px;
-}
-.pick-reason[open] + .pick-feedback {
-  margin-top: 12px;
 }
 .metadata {
   display: grid;
