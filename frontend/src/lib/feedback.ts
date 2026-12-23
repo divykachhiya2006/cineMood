@@ -1,24 +1,46 @@
 import type { RecommendationItem } from './types'
 
-export const feedbackOptions = [
-  'Good match',
-  'Poor match',
-  'Already watched',
-  'Loved it',
-] as const
-export type FeedbackChoice = (typeof feedbackOptions)[number]
+export const feedbackOptions = {
+  good_fit: {
+    label: 'Good fit',
+    description: 'Favor these genres in mood picks',
+  },
+  not_for_me: {
+    label: 'Not for me',
+    description: 'Skip this title in future picks',
+  },
+  already_seen: {
+    label: 'Already seen',
+    description: 'Leave this title out of future picks',
+  },
+} as const
+export type FeedbackChoice = keyof typeof feedbackOptions
 export type Feedback = Record<
   string,
   { choice: FeedbackChoice; genres: string[] }
 >
 export type FeedbackAction = 'set' | 'clear'
 
+// Keep the existing event contract compatible with deployed APIs.
+export const feedbackEventChoices = {
+  good_fit: 'Good match',
+  not_for_me: 'Poor match',
+  already_seen: 'Already watched',
+} as const satisfies Record<FeedbackChoice, string>
+
+const legacyChoices = new Map<unknown, FeedbackChoice>([
+  ['Good match', 'good_fit'],
+  ['Loved it', 'good_fit'],
+  ['Poor match', 'not_for_me'],
+  ['Already watched', 'already_seen'],
+])
+
 export interface FeedbackEvent {
   session_id: string
   content_id: string
   title: string
   media_type: 'movie' | 'series'
-  choice: FeedbackChoice
+  choice: (typeof feedbackEventChoices)[FeedbackChoice]
   action: FeedbackAction
   genres: string[]
   mood: string | null
@@ -45,19 +67,33 @@ export function readFeedback(): Feedback {
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '{}')
     if (!saved || typeof saved !== 'object') return {}
-    return Object.fromEntries(
-      Object.entries(saved).filter(
-        ([id, item]) =>
-          /^(movie|series):[1-9][0-9]*$/.test(id) &&
-          item &&
-          feedbackOptions.includes(item.choice) &&
-          Array.isArray(item.genres) &&
-          item.genres.every((genre: unknown) => typeof genre === 'string'),
-      ),
-    )
+    const feedback: Feedback = {}
+    for (const [id, item] of Object.entries(saved)) {
+      if (
+        !/^(movie|series):[1-9][0-9]*$/.test(id) ||
+        !item ||
+        !Array.isArray(item.genres) ||
+        !item.genres.every((genre: unknown) => typeof genre === 'string')
+      )
+        continue
+
+      const choice: unknown = item.choice
+      if (isFeedbackChoice(choice)) {
+        feedback[id] = { choice, genres: item.genres }
+        continue
+      }
+      const legacyChoice = legacyChoices.get(choice)
+      if (legacyChoice)
+        feedback[id] = { choice: legacyChoice, genres: item.genres }
+    }
+    return feedback
   } catch {
     return {}
   }
+}
+
+export function isFeedbackChoice(value: unknown): value is FeedbackChoice {
+  return typeof value === 'string' && Object.hasOwn(feedbackOptions, value)
 }
 
 export function saveFeedback(feedback: Feedback) {
@@ -71,10 +107,10 @@ export function saveFeedback(feedback: Feedback) {
 export function updateFeedback(
   feedback: Feedback,
   item: RecommendationItem,
-  choice: FeedbackChoice,
+  choice: FeedbackChoice | null,
 ): Feedback {
   const next = { ...feedback }
-  if (next[item.id]?.choice === choice) {
+  if (choice === null) {
     delete next[item.id]
   } else {
     next[item.id] = { choice, genres: item.genres }
@@ -86,15 +122,12 @@ export function feedbackPreferences(feedback: Feedback) {
   const excluded: string[] = []
   const weights = new Map<string, number>()
   for (const [id, { choice, genres }] of Object.entries(feedback)) {
-    if (choice === 'Already watched' || choice === 'Poor match') {
+    if (choice !== 'good_fit') {
       excluded.push(id)
       continue
     }
     for (const genre of new Set(genres)) {
-      weights.set(
-        genre,
-        (weights.get(genre) ?? 0) + (choice === 'Loved it' ? 2 : 1),
-      )
+      weights.set(genre, (weights.get(genre) ?? 0) + 1)
     }
   }
   const liked = [...weights]

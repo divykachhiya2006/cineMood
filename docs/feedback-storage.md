@@ -19,5 +19,17 @@ is temporarily unavailable.
 
 Each event records the anonymous browser session, recommendation ID, title,
 choice, set or clear action, genres, mood, language, query text, and timestamp.
-The latest `set` event per session and title can be used for personalization.
-Aggregate counts can be used for ranking evaluation and catalog review.
+The generated `reaction` column provides three stable categories for reporting.
+For an existing database, apply the
+[add feedback reaction migration](../backend/database/migrations/20261223072255_add_feedback_reaction.sql)
+once. The migration derives the category for every historical event.
+
+| Results control | Stored reaction | Incoming choice values |
+| --- | --- | --- |
+| Good fit | `good_fit` | `Good match`, legacy `Loved it` |
+| Not for me | `not_for_me` | `Poor match` |
+| Already seen | `already_seen` | `Already watched` |
+
+For event-based analysis of active individual reactions, take the latest event
+per session and title, then keep the rows with a `set` action. Reset browser
+feedback clears this browser's personalization. Supabase holds the event history.

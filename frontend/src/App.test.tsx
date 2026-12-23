@@ -228,6 +228,11 @@ describe('CineMood full-stack UI integration', () => {
       makeItem(200 + idx, `Second Pick ${idx + 1}`),
     )
     const sentPayloads: RecommendationRequestPayload[] = []
+    const feedbackEvents: unknown[] = []
+    localStorage.setItem(
+      'cinemood-feedback-v1',
+      JSON.stringify({ 'movie:99': { choice: 'Already watched', genres: [] } }),
+    )
     let recCalls = 0
 
     vi.stubGlobal(
@@ -281,6 +286,13 @@ describe('CineMood full-stack UI integration', () => {
             ),
           )
         }
+        if (url.endsWith('/feedback')) {
+          feedbackEvents.push(JSON.parse(String(init?.body)))
+          return new Response(
+            JSON.stringify({ accepted: true, stored: true }),
+            { status: 202 },
+          )
+        }
         if (url.includes('/content/movie/101')) {
           const detail: ContentDetailResponse = {
             ...firstBatch[1],
@@ -332,7 +344,7 @@ describe('CineMood full-stack UI integration', () => {
       language: 'hi',
       max_runtime: 90,
       excluded_genres: ['horror'],
-      exclude_ids: [],
+      exclude_ids: ['movie:99'],
       surprise: false,
       limit: 8,
     })
@@ -360,10 +372,45 @@ describe('CineMood full-stack UI integration', () => {
     fireEvent.click(modal.getByRole('button', { name: 'Close' }))
     expect(screen.queryByRole('dialog')).toBeNull()
 
-    const feedback = within(screen.getByRole('group', { name: 'Feedback for First Pick 1' }))
-    const loved = feedback.getByRole('button', { name: 'Loved it' })
-    fireEvent.click(loved)
-    expect(loved).toHaveAttribute('aria-pressed', 'true')
+    const feedbackTrigger = screen.getByLabelText(
+      'Give feedback for First Pick 1',
+    )
+    expect(feedbackTrigger.closest('details')).not.toHaveAttribute('open')
+    fireEvent.click(feedbackTrigger)
+    expect(feedbackTrigger.closest('details')).toHaveAttribute('open')
+    const feedback = within(
+      screen.getByRole('group', { name: 'Feedback for First Pick 1' }),
+    )
+    expect(feedback.getAllByRole('button')).toHaveLength(3)
+    fireEvent.click(feedback.getByRole('button', { name: /Already seen/ }))
+    expect(feedbackTrigger).toHaveAccessibleName(
+      'Already seen for First Pick 1',
+    )
+    expect(feedbackTrigger).toHaveFocus()
+    fireEvent.click(feedbackTrigger)
+    expect(
+      feedback.getByRole('button', { name: /Already seen/ }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(feedback.getByRole('button', { name: 'Remove feedback' }))
+    expect(feedbackTrigger).toHaveAccessibleName(
+      'Give feedback for First Pick 1',
+    )
+    fireEvent.click(feedbackTrigger)
+    fireEvent.click(feedback.getByRole('button', { name: /Good fit/ }))
+    expect(feedbackTrigger).toHaveAccessibleName('Good fit for First Pick 1')
+    expect(feedbackEvents).toMatchObject([
+      {
+        content_id: firstBatch[0].id,
+        choice: 'Already watched',
+        action: 'set',
+      },
+      {
+        content_id: firstBatch[0].id,
+        choice: 'Already watched',
+        action: 'clear',
+      },
+      { content_id: firstBatch[0].id, choice: 'Good match', action: 'set' },
+    ])
 
     // Request different picks and verify compound exclude_ids are sent
     fireEvent.click(
@@ -371,9 +418,10 @@ describe('CineMood full-stack UI integration', () => {
     )
     await screen.findByText('Second Pick 1')
     expect(sentPayloads[1]).toMatchObject({ liked_genres: ['comedy', 'drama'] })
-    expect(sentPayloads[1].exclude_ids).toEqual(
-      firstBatch.map((item) => item.id),
-    )
+    expect(sentPayloads[1].exclude_ids).toEqual([
+      'movie:99',
+      ...firstBatch.map((item) => item.id),
+    ])
     expect(screen.queryByText('First Pick 1')).not.toBeInTheDocument()
 
     // Navigate back and confirm preferences and situation are preserved

@@ -1200,40 +1200,83 @@ dialog .dismiss:hover {
 }
 
 .pick-feedback {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 12px;
+  width: fit-content;
+  max-width: 100%;
+  font-size: 0.8125rem;
 }
 
-.pick-feedback button {
-  padding: 5px 9px;
-  border: 1px solid #3b3b43;
-  border-radius: 8px;
-  color: #dedee4;
+.pick-feedback summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  min-height: 44px;
+  cursor: pointer;
+  color: #b7b7c3;
+}
+
+.pick-feedback summary::-webkit-details-marker {
+  display: none;
+}
+
+.pick-feedback[open] .feedback-chevron {
+  rotate: 180deg;
+}
+
+.pick-feedback summary:hover,
+.pick-feedback summary[data-selected='true'] {
+  color: #ffae91;
+}
+
+.feedback-choices {
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  max-width: 100%;
+  border: 1px solid #34343d;
+  border-radius: 12px;
+  padding: 5px;
+  background: #18181b;
+}
+
+.feedback-choices button {
+  display: grid;
+  gap: 2px;
+  min-height: 44px;
+  padding: 7px 9px;
+  border-radius: 7px;
+  text-align: start;
+  line-height: 1.35;
+}
+
+.feedback-description {
+  color: #b7b7c3;
   font-size: 0.75rem;
 }
 
-.pick-feedback button:hover,
-.pick-feedback button[aria-pressed='true'] {
-  border-color: #ff7548;
+.feedback-choices button:hover {
+  background: #252529;
 }
 
-.pick-feedback button[aria-pressed='true'] {
-  background: #473128;
-  color: #ffb298;
+.feedback-choices button[aria-pressed='true'] {
+  background: #34241f;
+  color: #ffae91;
 }
 
-@media (max-width: 639px) {
-  .pick-feedback {
-    display: grid;
-    grid-template-columns: 1fr;
-  }
-  .feature-actions .pick-feedback {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .pick-feedback button {
-    min-height: 36px;
-    padding-inline: 4px;
-  }
+.feedback-choices .feedback-remove,
+.feedback-reset {
+  color: #b7b7c3;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.feedback-reset {
+  min-height: 44px;
+  padding-inline: 10px;
+  font-size: 0.8125rem;
+}
+
+.feedback-reset:hover,
+.feedback-choices .feedback-remove:hover {
+  color: #fafafa;
 }

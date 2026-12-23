@@ -856,3 +856,25 @@ to capture loading screenshots. Checked the 2px hover lift, 300ms panel,
 button reflection, inline reasons, reduced motion and overflow at eight
 widths between 320 and 1440px. Physical phones and Safari remain untested.
 Screenshots are ready for review before any push or deployment.
+
+## 2026-12-23 — Simpler recommendation feedback
+
+The featured pick and grid cards each show one feedback disclosure. Good fit
+leans future mood-based picks toward the title's genres. Not for me and Already
+seen exclude that title from future picks. Viewers can change or remove a
+response. Old browser choices carry over, with Good match and Loved it merged
+into Good fit. Reset browser feedback clears this browser's personalization.
+
+Applied Supabase migration `20261223072255_add_feedback_reaction`. A readback
+query found all 26 original events categorized and row-level security enabled.
+The generated `reaction` column supports reporting while the API can keep
+writing the original `choice` field.
+
+In the publishing frontend, `npm test` passed all 22 tests. `npm run lint`,
+`npm run build`, Prettier on the edited files, and `git diff --check` passed.
+The two backend feedback tests and the live local API health check passed.
+The local Playwright audit `node .cache/cinemood-audit/feedback-preview.cjs`
+verified keyboard dismissal, focus return, a single open disclosure, set and
+clear responses from FastAPI, and layout at 320, 390, 768, and 1440 pixels.
+The audit used local feedback storage settings with Supabase writes disabled.
+The frontend change is local to the publishing checkout.

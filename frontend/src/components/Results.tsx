@@ -3,9 +3,11 @@ import { Link } from 'react-router'
 import {
   AlertTriangle,
   ArrowLeft,
+  Check,
   ChevronDown,
   Clock,
   Film,
+  MessageSquare,
   RefreshCw,
   RotateCcw,
   Star,
@@ -15,6 +17,7 @@ import {
 import { ApiError, getContentDetail, type ApiErrorKind } from '../lib/api'
 import {
   feedbackOptions,
+  isFeedbackChoice,
   type Feedback,
   type FeedbackChoice,
 } from '../lib/feedback'
@@ -163,25 +166,82 @@ function PickFeedback({
 }: {
   movie: RecommendationItem
   feedback: Feedback
-  onFeedback: (movie: RecommendationItem, choice: FeedbackChoice) => void
+  onFeedback: (movie: RecommendationItem, choice: FeedbackChoice | null) => void
 }) {
+  const disclosure = useRef<HTMLDetailsElement>(null)
+  const summary = useRef<HTMLElement>(null)
+  const choice = feedback[movie.id]?.choice
+  const label = choice ? feedbackOptions[choice].label : 'Give feedback'
+
+  const close = () => {
+    if (disclosure.current) disclosure.current.open = false
+    summary.current?.focus()
+  }
+  const select = (value: FeedbackChoice | null) => {
+    onFeedback(movie, value)
+    close()
+  }
+
   return (
-    <div
-      role="group"
-      aria-label={`Feedback for ${movie.title}`}
+    <details
+      ref={disclosure}
+      name="pick-feedback"
       className="pick-feedback"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && disclosure.current?.open) {
+          event.preventDefault()
+          close()
+        }
+      }}
     >
-      {feedbackOptions.map((choice) => (
-        <button
-          key={choice}
-          type="button"
-          aria-pressed={feedback[movie.id]?.choice === choice}
-          onClick={() => onFeedback(movie, choice)}
-        >
-          {choice}
-        </button>
-      ))}
-    </div>
+      <summary
+        ref={summary}
+        aria-label={`${label} for ${movie.title}`}
+        data-selected={Boolean(choice)}
+      >
+        {choice ? (
+          <Check size={15} aria-hidden="true" />
+        ) : (
+          <MessageSquare size={15} aria-hidden="true" />
+        )}
+        {label}
+        <ChevronDown
+          size={14}
+          className="feedback-chevron"
+          aria-hidden="true"
+        />
+      </summary>
+      <div
+        className="feedback-choices"
+        role="group"
+        aria-label={`Feedback for ${movie.title}`}
+      >
+        {Object.keys(feedbackOptions)
+          .filter(isFeedbackChoice)
+          .map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={choice === value}
+              onClick={() => select(value)}
+            >
+              <span>{feedbackOptions[value].label}</span>
+              <span className="feedback-description">
+                {feedbackOptions[value].description}
+              </span>
+            </button>
+          ))}
+        {choice && (
+          <button
+            type="button"
+            className="feedback-remove"
+            onClick={() => select(null)}
+          >
+            Remove feedback
+          </button>
+        )}
+      </div>
+    </details>
   )
 }
 
@@ -287,7 +347,7 @@ export function MovieGrid({
   movies: RecommendationItem[]
   select: (m: RecommendationItem) => void
   feedback: Feedback
-  onFeedback: (movie: RecommendationItem, choice: FeedbackChoice) => void
+  onFeedback: (movie: RecommendationItem, choice: FeedbackChoice | null) => void
 }) {
   if (movies.length === 0) return null
   return (
@@ -665,13 +725,13 @@ export function Results({
   canResetSeen: boolean
   onResetSeen: () => void
   feedback: Feedback
-  onFeedback: (movie: RecommendationItem, choice: FeedbackChoice) => void
+  onFeedback: (movie: RecommendationItem, choice: FeedbackChoice | null) => void
   clearFeedback: () => void
 }) {
   const [selected, select] = useState<RecommendationItem | null>(null)
   const clear = Object.keys(feedback).length > 0 && (
-    <button type="button" className="secondary" onClick={clearFeedback}>
-      Clear my feedback
+    <button type="button" className="feedback-reset" onClick={clearFeedback}>
+      Reset browser feedback
     </button>
   )
 

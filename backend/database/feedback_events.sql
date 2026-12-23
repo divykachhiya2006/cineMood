@@ -7,6 +7,14 @@ create table if not exists public.feedback_events (
   choice text not null check (
     choice in ('Good match', 'Poor match', 'Already watched', 'Loved it')
   ),
+  reaction text generated always as (
+    case choice
+      when 'Good match' then 'good_fit'
+      when 'Loved it' then 'good_fit'
+      when 'Poor match' then 'not_for_me'
+      when 'Already watched' then 'already_seen'
+    end
+  ) stored not null,
   action text not null check (action in ('set', 'clear')),
   genres jsonb not null default '[]'::jsonb,
   mood text,

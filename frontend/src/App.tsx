@@ -10,6 +10,7 @@ import {
 } from './components/Results'
 import { ApiStatus, type ApiConnectionStatus } from './components/ApiStatus'
 import {
+  feedbackEventChoices,
   feedbackPreferences,
   feedbackSessionId,
   readFeedback,
@@ -246,24 +247,28 @@ export default function App() {
   useEffect(() => () => cancelInFlight(), [cancelInFlight])
 
   const [feedback, setFeedback] = useState(readFeedback)
-  const feedbackSession = useRef(feedbackSessionId())
+  const [feedbackSession] = useState(feedbackSessionId)
   useEffect(() => saveFeedback(feedback), [feedback])
 
-  const handleFeedback = (item: RecommendationItem, choice: FeedbackChoice) => {
+  const handleFeedback = (
+    item: RecommendationItem,
+    choice: FeedbackChoice | null,
+  ) => {
     const current = feedback[item.id]?.choice
-    const action = current === choice ? 'clear' : 'set'
+    const eventChoice = choice ?? current
+    if (!eventChoice || choice === current) return
     setFeedback((value) => updateFeedback(value, item, choice))
     const requestPayload =
       resultState.status === 'success' || resultState.status === 'empty'
         ? resultState.requestPayload
         : null
     void postFeedback({
-      session_id: feedbackSession.current,
+      session_id: feedbackSession,
       content_id: item.id,
       title: item.title,
       media_type: item.media_type,
-      choice,
-      action,
+      choice: feedbackEventChoices[eventChoice],
+      action: choice === null ? 'clear' : 'set',
       genres: item.genres,
       mood: requestPayload?.mood ?? null,
       language: requestPayload?.language ?? null,
