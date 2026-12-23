@@ -44,22 +44,15 @@ header,
   width: min(1136px, 92%);
   margin: auto;
 }
-.mood-goals,
 .results-refine {
   border: 1px solid #3a3438;
   border-radius: 16px;
   padding: 16px;
   background: #1b191c;
 }
-.mood-goals legend,
 .results-refine legend {
   padding: 0 6px;
   font-weight: 700;
-}
-.mood-goals p {
-  color: var(--muted);
-  margin: 0 0 12px;
-  font-size: 14px;
 }
 .results-refine {
   margin-top: 20px;
@@ -240,6 +233,43 @@ main:has(.home) {
   margin: 14px auto 26px;
   line-height: 1.5;
   text-wrap: balance;
+}
+.mood-goals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-inline-start: 2px solid var(--mood-glow, var(--accent));
+  border-radius: 10px;
+  background: color-mix(
+    in srgb,
+    var(--mood-glow, var(--accent)) 6%,
+    var(--panel)
+  );
+  text-align: start;
+}
+.mood-goals-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+.mood-goals-heading h3 {
+  font-size: 14px;
+  font-weight: 700;
+}
+.mood-goals-heading span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.mood-goals button.chip[aria-pressed='true'] {
+  --accent: var(--mood-glow, #ff7548);
+  color: #fafafa;
+  background: color-mix(in srgb, var(--accent) 20%, var(--panel));
+  border-color: var(--accent);
 }
 .tile,
 .secondary,

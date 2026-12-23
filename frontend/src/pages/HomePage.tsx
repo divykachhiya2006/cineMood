@@ -57,6 +57,8 @@ type MoodProps = {
   mood: string
   choose: (m: string) => void
   moodOptions: OptionItem[]
+  desiredEmotion: string | null
+  chooseEmotion: (value: string | null) => void
 }
 
 export function MoodCard({
@@ -99,7 +101,10 @@ export const MoodSelector = memo(function MoodSelector({
   mood,
   choose,
   moodOptions,
+  desiredEmotion,
+  chooseEmotion,
 }: MoodProps) {
+  const goals = mood ? moodGoals[mood] : undefined
   return (
     <section>
       <h2 className="divider">Or choose your mood</h2>
@@ -114,6 +119,33 @@ export const MoodSelector = memo(function MoodSelector({
           />
         ))}
       </div>
+      {goals && (
+        <div
+          className="mood-goals"
+          role="group"
+          aria-labelledby="mood-goals-title"
+        >
+          <div className="mood-goals-heading">
+            <h3 id="mood-goals-title">How would you like to feel?</h3>
+            <span>Optional</span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {goals.map(({ label, emotions: [emotion] }) => (
+              <button
+                key={label}
+                type="button"
+                className="chip"
+                aria-pressed={desiredEmotion === emotion}
+                onClick={() =>
+                  chooseEmotion(desiredEmotion === emotion ? null : emotion)
+                }
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </section>
   )
 })
@@ -445,32 +477,13 @@ export function HomePage({
           submitting={submitting || pending}
           inputError={inputError}
         />
-        <MoodSelector mood={mood} choose={choose} moodOptions={options.moods} />
-        {mood && moodGoals[mood] && (
-          <fieldset className="mood-goals">
-            <legend>How would you like to feel?</legend>
-            <p>Optional. Choose the experience you want from your picks.</p>
-            <div className="flex flex-wrap gap-2">
-              {moodGoals[mood].map((goal) => (
-                <button
-                  key={goal.label}
-                  type="button"
-                  className="chip"
-                  aria-pressed={desiredEmotion === goal.emotions[0]}
-                  onClick={() =>
-                    chooseEmotion(
-                      desiredEmotion === goal.emotions[0]
-                        ? null
-                        : goal.emotions[0],
-                    )
-                  }
-                >
-                  {goal.label}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-        )}
+        <MoodSelector
+          mood={mood}
+          choose={choose}
+          moodOptions={options.moods}
+          desiredEmotion={desiredEmotion}
+          chooseEmotion={chooseEmotion}
+        />
         <PreferencePanel
           prefs={prefs}
           update={update}
