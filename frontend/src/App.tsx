@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { AlertTriangle, ArrowLeft } from 'lucide-react'
+import { WatchlistContext, useWatchlistState } from './lib/watchlist'
+import { LibraryLinks, LibraryPage } from './pages/LibraryPage'
 import { HomePage } from './pages/HomePage'
 import { refinementGoals } from './lib/moodGoals'
 import {
@@ -167,7 +169,10 @@ export function Navbar({
           </Link>
         )}
       </div>
-      {apiStatus && <ApiStatus status={apiStatus} onRetry={onRetryApi} />}
+      <div className="library-nav">
+        <LibraryLinks />
+        {apiStatus && <ApiStatus status={apiStatus} onRetry={onRetryApi} />}
+      </div>
     </header>
   )
 }
@@ -189,6 +194,14 @@ export default function App() {
   const location = useLocation()
   const navigate = useNavigate()
   const resultsRoute = location.pathname === '/results'
+  const library =
+    location.pathname === '/watchlist' || location.pathname === '/profile'
+  const resultMood =
+    resultsRoute &&
+    (resultState.status === 'success' || resultState.status === 'empty')
+      ? resultState.data.parsed_preferences.mood
+      : null
+  const watchlist = useWatchlistState(resultMood)
   const mainRef = useRef<HTMLElement>(null)
 
   const requestSeqRef = useRef(0)
@@ -209,10 +222,10 @@ export default function App() {
   }, [location.key])
 
   useEffect(() => {
-    if (!resultsRoute) {
+    if (!resultsRoute && !library) {
       cancelInFlight()
     }
-  }, [resultsRoute, cancelInFlight])
+  }, [resultsRoute, library, cancelInFlight])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -259,9 +272,13 @@ export default function App() {
     const current = feedback[item.id]?.choice
     const eventChoice = choice ?? current
     if (!eventChoice || choice === current) return
-    setFeedback((value) => updateFeedback(value, item, choice))
+    const contextMood = library
+      ? watchlist.items.find((saved) => saved.id === item.id)?.savedMood
+      : resultMood
+    setFeedback((value) => updateFeedback(value, item, choice, contextMood))
     const requestPayload =
-      resultState.status === 'success' || resultState.status === 'empty'
+      !library &&
+      (resultState.status === 'success' || resultState.status === 'empty')
         ? resultState.requestPayload
         : null
     void postFeedback({
@@ -272,7 +289,7 @@ export default function App() {
       choice: feedbackEventChoices[eventChoice],
       action: choice === null ? 'clear' : 'set',
       genres: item.genres,
-      mood: requestPayload?.mood ?? null,
+      mood: contextMood ?? requestPayload?.mood ?? null,
       language: requestPayload?.language ?? null,
       query: requestPayload?.query ?? '',
     }).catch(() => undefined)
@@ -630,7 +647,7 @@ export default function App() {
   }
 
   return (
-    <>
+    <WatchlistContext.Provider value={watchlist}>
       <Navbar
         results={resultsRoute}
         apiStatus={
@@ -653,7 +670,21 @@ export default function App() {
         }}
       />
       <main key={location.key} ref={mainRef} tabIndex={-1}>
-        {resultsRoute ? (
+        {watchlist.storageError && (
+          <p className="storage-note" role="alert">
+            Watchlist changes are available for this visit only. Browser storage
+            is unavailable.
+          </p>
+        )}
+        {library ? (
+          <LibraryPage
+            profile={location.pathname === '/profile'}
+            feedback={feedback}
+            onFeedback={handleFeedback}
+            reset={() => setFeedback({})}
+            hasResults={resultState.status !== 'idle'}
+          />
+        ) : resultsRoute ? (
           <div className="results" data-state={resultState.status}>
             {renderResultsHeader()}
             {resultState.status === 'idle' && <InitialResultsState />}
@@ -708,6 +739,6 @@ export default function App() {
           />
         )}
       </main>
-    </>
+    </WatchlistContext.Provider>
   )
 }

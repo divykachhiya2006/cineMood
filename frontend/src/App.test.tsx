@@ -171,6 +171,55 @@ beforeEach(() => {
 })
 
 describe('CineMood full-stack UI integration', () => {
+  it('keeps saved titles independent from legacy feedback and browser resets', async () => {
+    localStorage.setItem(
+      'cinemood-feedback-v1',
+      JSON.stringify({
+        'movie:21': { choice: 'Loved it', genres: ['comedy'] },
+        'series:21': { choice: 'Already watched', genres: ['drama'] },
+      }),
+    )
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input)
+        if (url.endsWith('/ready')) return Response.json(readyHealthy)
+        if (url.endsWith('/preferences/options'))
+          return Response.json(defaultOptions)
+        return Response.json(makeRecResponse([makeItem(23, 'Saved movie')]))
+      }),
+    )
+    const first = render(
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Curious' }))
+    fireEvent.click(screen.getAllByRole('button', { name: /Find my picks/ })[0])
+    fireEvent.click(
+      await screen.findByRole('button', { name: /Save to watchlist/ }),
+    )
+    first.unmount()
+    render(
+      <MemoryRouter initialEntries={['/profile']}>
+        <App />
+      </MemoryRouter>,
+    )
+    await screen.findByText('Ready')
+    expect(screen.getByText('comedy')).toBeVisible()
+    expect(screen.queryByText('drama')).toBeNull()
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Reset browser feedback' }),
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Clear feedback' }))
+    expect(screen.queryByText('comedy')).toBeNull()
+    fireEvent.click(screen.getByRole('link', { name: 'Watchlist' }))
+    expect(screen.getByText('Saved movie')).toBeVisible()
+    fireEvent.click(
+      screen.getByRole('button', { name: /Remove from watchlist/ }),
+    )
+    expect(screen.getByText('Save something for later')).toBeVisible()
+  })
   it('sends the chosen mood goal and refines the next request without dropping exclusions', async () => {
     const sent: RecommendationRequestPayload[] = []
     vi.stubGlobal(

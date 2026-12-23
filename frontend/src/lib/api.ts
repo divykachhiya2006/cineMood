@@ -7,6 +7,7 @@ import type {
   ReadinessResponse,
   RecommendationRequestPayload,
   RecommendationResponse,
+  RecommendationItem,
 } from './types'
 import type { FeedbackEvent } from './feedback'
 
@@ -140,7 +141,9 @@ function isValidImageAsset(value: unknown): boolean {
   )
 }
 
-function isValidRecommendationItem(value: unknown): boolean {
+export function isValidRecommendationItem(
+  value: unknown,
+): value is RecommendationItem {
   return (
     isObject(value) &&
     typeof value.id === 'string' &&

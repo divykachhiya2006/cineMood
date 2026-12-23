@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { SaveButton } from './SaveButton'
 import { Link } from 'react-router'
 import {
   AlertTriangle,
@@ -277,7 +278,8 @@ export function FeaturedRecommendation({
 
   return (
     <article className="feature result-reveal">
-      <div className="feature-art">
+      <div className="feature-art relative">
+        <SaveButton movie={m} />
         <PosterImage
           asset={m.poster}
           title={m.title}
@@ -312,7 +314,9 @@ export function FeaturedRecommendation({
 export function MovieCard({
   movie: m,
   open,
+  saved = false,
 }: {
+  saved?: boolean
   movie: RecommendationItem
   open: () => void
 }) {
@@ -333,7 +337,16 @@ export function MovieCard({
       <span className="poster-meta">
         {formatMediaType(m.media_type)}
         {m.release_year != null && <> · {m.release_year}</>}
+        {saved && m.runtime && <> · {formatRuntime(m.runtime, m.media_type)}</>}
       </span>
+      {saved && (
+        <>
+          <span className="saved-genres">
+            {formatGenres(m.genres.slice(0, 2))}
+          </span>
+          <span className="saved-summary">{m.overview}</span>
+        </>
+      )}
     </button>
   )
 }
@@ -341,10 +354,12 @@ export function MovieCard({
 export function MovieGrid({
   movies,
   select,
+  saved = false,
   feedback,
   onFeedback,
 }: {
   movies: RecommendationItem[]
+  saved?: boolean
   select: (m: RecommendationItem) => void
   feedback: Feedback
   onFeedback: (movie: RecommendationItem, choice: FeedbackChoice | null) => void
@@ -352,11 +367,24 @@ export function MovieGrid({
   if (movies.length === 0) return null
   return (
     <section>
-      <h2>More picks for your mood</h2>
-      <div className="grid grid-cols-2 sm:grid-cols-3 min-[56.25rem]:grid-cols-4 gap-x-4 gap-y-7 min-[56.25rem]:gap-6">
+      {!saved && <h2>More picks for your mood</h2>}
+      <div
+        className={
+          saved
+            ? 'saved-grid'
+            : 'grid grid-cols-2 sm:grid-cols-3 min-[56.25rem]:grid-cols-4 gap-x-4 gap-y-7 min-[56.25rem]:gap-6'
+        }
+      >
         {movies.map((movie) => (
           <div key={movie.id}>
-            <MovieCard movie={movie} open={() => select(movie)} />
+            <div className="relative">
+              <MovieCard
+                saved={saved}
+                movie={movie}
+                open={() => select(movie)}
+              />
+              <SaveButton movie={movie} />
+            </div>
             {movie.reason && (
               <details className="pick-reason">
                 <summary>
@@ -479,6 +507,7 @@ export function MovieDetailsModal({
           <div className="detail-title">
             <h2 id="movie-title">{m.title}</h2>
             <Metadata movie={m} />
+            <SaveButton movie={m} labeled />
           </div>
           <div className="detail-content">
             <h3>Synopsis</h3>

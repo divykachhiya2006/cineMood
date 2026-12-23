@@ -17,7 +17,7 @@ export const feedbackOptions = {
 export type FeedbackChoice = keyof typeof feedbackOptions
 export type Feedback = Record<
   string,
-  { choice: FeedbackChoice; genres: string[] }
+  { choice: FeedbackChoice; genres: string[]; mood?: string; language?: string }
 >
 export type FeedbackAction = 'set' | 'clear'
 
@@ -79,7 +79,13 @@ export function readFeedback(): Feedback {
 
       const choice: unknown = item.choice
       if (isFeedbackChoice(choice)) {
-        feedback[id] = { choice, genres: item.genres }
+        feedback[id] = {
+          choice,
+          genres: item.genres,
+          mood: typeof item.mood === 'string' ? item.mood : undefined,
+          language:
+            typeof item.language === 'string' ? item.language : undefined,
+        }
         continue
       }
       const legacyChoice = legacyChoices.get(choice)
@@ -108,17 +114,23 @@ export function updateFeedback(
   feedback: Feedback,
   item: RecommendationItem,
   choice: FeedbackChoice | null,
+  mood?: string | null,
 ): Feedback {
   const next = { ...feedback }
   if (choice === null) {
     delete next[item.id]
   } else {
-    next[item.id] = { choice, genres: item.genres }
+    next[item.id] = {
+      choice,
+      genres: item.genres,
+      mood: mood ?? undefined,
+      language: item.language_name,
+    }
   }
   return next
 }
 
-export function feedbackPreferences(feedback: Feedback) {
+export function summarizeFeedback(feedback: Feedback) {
   const excluded: string[] = []
   const weights = new Map<string, number>()
   for (const [id, { choice, genres }] of Object.entries(feedback)) {
@@ -130,9 +142,10 @@ export function feedbackPreferences(feedback: Feedback) {
       weights.set(genre, (weights.get(genre) ?? 0) + 1)
     }
   }
-  const liked = [...weights]
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 3)
-    .map(([genre]) => genre)
+  return { excluded, genres: [...weights].sort((a, b) => b[1] - a[1]) }
+}
+export function feedbackPreferences(feedback: Feedback) {
+  const { genres, excluded } = summarizeFeedback(feedback)
+  const liked = genres.slice(0, 3).map(([genre]) => genre)
   return { excluded, liked }
 }
