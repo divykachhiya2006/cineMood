@@ -412,7 +412,7 @@ legend {
   color: #ddd;
 }
 button.chip[aria-pressed='true'],
-.results > section:first-child .chip:first-child {
+.results > section:first-child span.chip:first-child {
   color: var(--accent);
   background: #34201b;
   border-color: #78412e;

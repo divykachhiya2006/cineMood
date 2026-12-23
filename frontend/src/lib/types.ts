@@ -62,6 +62,8 @@ export interface RecommendationRequestPayload {
   exclude_ids: string[]
   limit: number
   surprise: boolean
+  similar_to?: string
+  hidden_gems?: boolean
   use_reviewed_picks?: boolean
   liked_genres?: string[]
   seed?: number

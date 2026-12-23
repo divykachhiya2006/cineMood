@@ -75,15 +75,11 @@ def test_funny_emotion_uses_happy_reviewed_series(monkeypatch):
     panchayat["media_type"] = "series"
     panchayat["key"] = "series:1"
     panchayat["release_date"] = "2020-01-01"
-    monkeypatch.setitem(
-        engine_module.REVIEW_SCORES, ("happy", "series", "panchayat", 2020), 3
-    )
+    monkeypatch.setitem(engine_module.REVIEW_SCORES, ("happy", "series", "panchayat", 2020), 3)
 
     engine = Engine(rows=[panchayat], force_lexical=True)
     result = engine.recommend(
-        RecommendationRequest(
-            text="funny Hindi series", desired_emotions=["funny"], language="hi"
-        )
+        RecommendationRequest(text="funny Hindi series", desired_emotions=["funny"], language="hi")
     )
 
     assert result["results"][0]["title"] == "Panchayat"
@@ -96,9 +92,7 @@ def test_funny_emotion_excludes_non_comedy_series():
     engine = Engine(rows=[airline], force_lexical=True)
 
     result = engine.recommend(
-        RecommendationRequest(
-            text="funny Hindi series", desired_emotions=["funny"], language="hi"
-        )
+        RecommendationRequest(text="funny Hindi series", desired_emotions=["funny"], language="hi")
     )
 
     assert result["results"] == []
@@ -496,3 +490,31 @@ def test_refresh_reuses_vector_but_rechecks_exclusions(engine):
     assert engine.encoder.calls == calls_after_first
     assert other["results"]
     assert all(item["id"] != seen for item in other["results"])
+
+
+def test_similarity_uses_the_selected_edition_and_excludes_duplicate_names():
+    first = row(1, "Twin", ["comedy"])
+    other = row(2, "Twin", ["drama"])
+    match = row(3, "Laugh", ["comedy"])
+    wrong = row(4, "Classic", ["drama"])
+    engine = Engine(rows=[first, other, match, wrong], force_lexical=True)
+    for seed, expected in [("movie:1", "movie:3"), ("movie:2", "movie:4")]:
+        result = engine.recommend(RecommendationRequest(similar_to=seed))
+        assert [item["id"] for item in result["results"]] == [expected]
+    with pytest.raises(ValueError, match="unavailable"):
+        engine.recommend(RecommendationRequest(similar_to="movie:999"))
+
+
+def test_gems_require_vote_evidence_and_keep_constraints():
+    rows = [
+        dict(row(i, f"Film {i}", ["drama"]), votes=v)
+        for i, v in enumerate([None, 99, 100, 999, 1000, 200, 220], start=1)
+    ]
+    rows[-1]["rating"] = 6.9
+    rows[-2]["language"] = "hi"
+    engine = Engine(rows=rows, force_lexical=True)
+    result = engine.recommend(RecommendationRequest(hidden_gems=True, language="en"))
+    assert {item["vote_count"] for item in result["results"]} == {100, 999}
+    assert not engine.recommend(RecommendationRequest(hidden_gems=True, media_type="series"))[
+        "results"
+    ]

@@ -45,6 +45,10 @@ ENGINE_LOCK = Lock()
 _INITIALIZED_ENGINES: dict[tuple[str, str, str, str | None], "Engine"] = {}
 
 
+class MissingReferenceError(ValueError):
+    """The selected catalog entry cannot be used as a reference."""
+
+
 def title_key(title):
     return re.sub(r"[^\w]+", " ", title.casefold()).strip()
 
@@ -178,10 +182,29 @@ class Engine:
                 )
             else:
                 references.extend(found)
+        if request.similar_to:
+            seed = next(
+                (
+                    i
+                    for i, item in enumerate(self.rows)
+                    if item["key"] == request.similar_to and item["adult"] == 0
+                ),
+                None,
+            )
+            if seed is None:
+                raise MissingReferenceError("The selected title is unavailable in this catalog.")
+            # The card identifies one exact edition, even for ambiguous titles.
+            references = [seed]
+            intent = intent.model_copy(
+                update={"reference_titles": [self.rows[seed]["title"], *intent.reference_titles]}
+            )
+        gems = CONFIG["hidden_gems"]
         eligible = []
         removed = {}
         availability = set(request.available_ids) if request.available_ids is not None else None
         displayed = set(request.effective_exclude_ids())
+        if request.similar_to:
+            displayed.add(request.similar_to)
         displayed_titles = {
             self.title_keys[i] for i, row in enumerate(self.rows) if row["key"] in displayed
         }
@@ -195,6 +218,12 @@ class Engine:
         def reason(row, index):
             if row["adult"] != 0:
                 return "adult metadata"
+            if request.hidden_gems and (
+                row["media_type"] != "movie"
+                or not gems["min_votes"] <= (row.get("votes") or 0) <= gems["max_votes"]
+                or (row.get("rating") or 0) < gems["min_rating"]
+            ):
+                return "hidden gems"
             if availability is not None and row["key"] not in availability:
                 return "available content"
             if row["key"] in displayed or self.title_keys[index] in displayed_titles:
@@ -250,7 +279,7 @@ class Engine:
                 "Family age suitability is unknown. Review content guidance before watching."
             )
         mode = "semantic" if self.vectors is not None else "tfidf"
-        query = intent.semantic_query
+        query = "" if request.similar_to else intent.semantic_query
         semantic = None
         if query or references:
             if self.vectors is not None:
@@ -272,6 +301,8 @@ class Engine:
                         vector[term] = vector.get(term, 0) + weight
                 norm = sum(v * v for v in vector.values()) ** 0.5 or 1
                 semantic = self.lexical.similarities({k: v / norm for k, v in vector.items()})
+        if request.similar_to:
+            eligible = [i for i in eligible if semantic[i] >= CONFIG["v2"]["minimum_semantic"]]
         weights = CONFIG["weights"]
         rows = self.rows
         emotional_vectors = {}
@@ -324,9 +355,7 @@ class Engine:
                     / len(available_situations)
                 )
             if preferred:
-                components["genre"] = len(genre_set(row["genres"]) & preferred) / len(
-                    preferred
-                )
+                components["genre"] = len(genre_set(row["genres"]) & preferred) / len(preferred)
             if row["media_type"] == "series" and not row.get("votes"):
                 # TVMaze supplies a rating without a vote count. Shrink toward
                 # neutral to reflect unknown confidence.
@@ -356,6 +385,7 @@ class Engine:
         if (
             request.use_reviewed_picks
             and not intent.surprise
+            and not request.hidden_gems
             and not intent.reference_titles
         ):
             review_moods = set()
@@ -377,7 +407,16 @@ class Engine:
                     reviewed[i] = score
         v2 = CONFIG["v2"]
         if self.ranking_version == 2 and v2["enabled"]:
-            scores = self.rank_v2(scores, details, intent, query, warnings, mode, reviewed)
+            scores = self.rank_v2(
+                scores,
+                details,
+                intent,
+                query,
+                warnings,
+                mode,
+                reviewed,
+                similar=bool(request.similar_to),
+            )
         liked_genres = genre_set(request.liked_genres)
         if liked_genres and not intent.surprise:
             # A small lift preserves mood relevance and reviewed-score priority.
@@ -527,6 +566,9 @@ class Engine:
                 has_semantic_query=has_semantic_query,
                 reference_titles=intent.reference_titles,
             )
+            if request.hidden_gems:
+                evidence = f"Catalog rating {row['rating']:.1f}/10 from {row['votes']:,} votes"
+                explanation = "; ".join(filter(None, [evidence, explanation]))
             release_date = row.get("release_date")
             runtime = (
                 row["movie_runtime"] if row["media_type"] == "movie" else row["episode_runtime"]
@@ -575,7 +617,13 @@ class Engine:
             )
         return {
             "mode": mode,
-            "heading": build_heading(intent),
+            "heading": (
+                f"More like {intent.reference_titles[0]}"
+                if request.similar_to
+                else "Hidden gems"
+                if request.hidden_gems
+                else build_heading(intent)
+            ),
             "parsed_preferences": build_parsed_preferences(intent).model_dump(),
             "intent": intent.model_dump(),
             "eligible": len(eligible),
@@ -584,7 +632,9 @@ class Engine:
             "results": results,
         }
 
-    def rank_v2(self, scores, details, intent, query, warnings, mode, reviewed=None):
+    def rank_v2(
+        self, scores, details, intent, query, warnings, mode, reviewed=None, *, similar=False
+    ):
         """Retrieve a bounded pool, then optionally score query/title pairs."""
         config = CONFIG["v2"]
         retrieved = {}
@@ -594,6 +644,8 @@ class Engine:
                 if self.rows[i]["media_type"] == "series"
                 else config["weights"]
             )
+            if similar:
+                weights = config["similar_weights"]
             c = details[i]["components"]
             if mode == "semantic" and query and c.get("semantic", 0) < config["minimum_semantic"]:
                 if c.get("mood", 0) < config["minimum_mood"]:

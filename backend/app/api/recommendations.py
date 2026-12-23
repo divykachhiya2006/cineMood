@@ -7,7 +7,7 @@ from fastapi.concurrency import run_in_threadpool
 
 from app.core.config import Settings
 from app.models.recommendations import RecommendationRequest, RecommendationResponse
-from app.recommender.engine import get_engine, get_engine_for_settings
+from app.recommender.engine import MissingReferenceError, get_engine, get_engine_for_settings
 
 router = APIRouter(tags=["recommendations"])
 LOGGER = logging.getLogger(__name__)
@@ -31,7 +31,10 @@ def _execute_recommendations(settings: Settings, request_data: RecommendationReq
         )
     if settings.environment == "production" and engine.vectors is None:
         raise HTTPException(status_code=503, detail="Semantic recommendation engine unavailable")
-    result = engine.recommend(request_data)
+    try:
+        result = engine.recommend(request_data)
+    except MissingReferenceError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     if settings.environment == "production" and result["mode"] != "semantic":
         raise HTTPException(status_code=503, detail="Semantic inference unavailable")
     return result

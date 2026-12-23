@@ -3,6 +3,9 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { AlertTriangle, ArrowLeft } from 'lucide-react'
 import { WatchlistContext, useWatchlistState } from './lib/watchlist'
 import { LibraryLinks, LibraryPage } from './pages/LibraryPage'
+import { DiscoveryContext } from './lib/discovery'
+import { Gem } from 'lucide-react'
+import './discovery.css'
 import { HomePage } from './pages/HomePage'
 import { refinementGoals } from './lib/moodGoals'
 import {
@@ -79,7 +82,8 @@ function buildChipsFromPayload(
   if (payload.mood) chips.push(capitalize(payload.mood))
   else if (payload.query.trim()) chips.push('Your situation')
   if (payload.surprise) chips.push('Surprise me')
-  if (payload.media_type === 'both') chips.push('Movies & Series')
+  if (payload.hidden_gems) chips.push('Hidden gems · Movies')
+  else if (payload.media_type === 'both') chips.push('Movies & Series')
   else if (payload.media_type) chips.push(capitalize(payload.media_type))
   if (payload.watching_with) chips.push(`With ${payload.watching_with}`)
   if (payload.language) {
@@ -209,6 +213,14 @@ export default function App() {
   const inFlightRef = useRef(false)
   const surpriseSeenRef = useRef<string[]>([])
 
+  const [pending, setPending] = useState<string | null>(null)
+  const [message, setMessage] = useState<{ id: string; text: string } | null>(
+    null,
+  )
+  const [original, setOriginal] = useState<Extract<
+    ResultState,
+    { status: 'success' }
+  > | null>(null)
   const cancelInFlight = useCallback(() => {
     requestSeqRef.current += 1
     activeAbortRef.current?.abort()
@@ -319,6 +331,10 @@ export default function App() {
       payload: RecommendationRequestPayload,
       excludeHistory: string[],
       isRefresh: boolean,
+      swap?: {
+        id: string
+        previous: Extract<ResultState, { status: 'success' }>
+      },
     ) => {
       if (inFlightRef.current) return
       inFlightRef.current = true
@@ -327,24 +343,34 @@ export default function App() {
       const controller = new AbortController()
       activeAbortRef.current = controller
 
-      if (mainRef.current?.querySelector('.results')) {
-        mainRef.current.focus({ preventScroll: true })
-        document.documentElement.scrollTop = 0
+      setMessage(null)
+      if (swap) {
+        controller.signal.addEventListener('abort', () => setPending(null), {
+          once: true,
+        })
+        setPending(swap.id)
+      } else {
+        if (mainRef.current?.querySelector('.results')) {
+          mainRef.current.focus({ preventScroll: true })
+          document.documentElement.scrollTop = 0
+        }
+        setResultState({
+          status: 'loading',
+          requestPayload: payload,
+          isRefresh,
+        })
       }
-      setResultState({
-        status: 'loading',
-        requestPayload: payload,
-        isRefresh,
-      })
 
       try {
         const { excluded, liked } = feedbackPreferences(feedback)
+        const exclusions = [...new Set([...excluded, ...payload.exclude_ids])]
         const data = await postRecommendations(
           {
             ...payload,
-            exclude_ids: [
-              ...new Set([...excluded, ...payload.exclude_ids]),
-            ].slice(-500),
+            exclude_ids: exclusions.slice(0, 500),
+            ...(exclusions.length > 500
+              ? { displayed: exclusions.slice(500) }
+              : {}),
             ...(liked.length && !payload.surprise
               ? { liked_genres: liked }
               : {}),
@@ -365,6 +391,35 @@ export default function App() {
           ]),
         ).slice(-500)
 
+        if (swap) {
+          const next = data.results[0]
+          if (
+            !next ||
+            swap.previous.data.results.some((item) => item.id === next.id)
+          ) {
+            setMessage({
+              id: swap.id,
+              text: 'No other match fits these filters.',
+            })
+            return
+          }
+          setResultState({
+            ...swap.previous,
+            excludeIds: nextExcludeIds,
+            data: {
+              ...swap.previous.data,
+              mode: data.mode,
+              warnings: [
+                ...new Set([...swap.previous.data.warnings, ...data.warnings]),
+              ],
+              results: swap.previous.data.results.map((item) =>
+                item.id === swap.id ? next : item,
+              ),
+            },
+          })
+          setMessage({ id: next.id, text: 'Replaced with ' + next.title })
+          return
+        }
         setResultState({
           status: data.results.length > 0 ? 'success' : 'empty',
           data,
@@ -374,6 +429,13 @@ export default function App() {
       } catch (error) {
         if (seq !== requestSeqRef.current) return
         if (error instanceof ApiError && error.kind === 'aborted') {
+          return
+        }
+        if (swap) {
+          setMessage({
+            id: swap.id,
+            text: 'Couldn’t replace this pick. Try again.',
+          })
           return
         }
         const apiErr =
@@ -399,6 +461,7 @@ export default function App() {
         })
       } finally {
         if (seq === requestSeqRef.current) {
+          setPending(null)
           inFlightRef.current = false
           activeAbortRef.current = null
         }
@@ -438,6 +501,7 @@ export default function App() {
       return
     }
     setInputError(null)
+    setOriginal(null)
     const payload = buildPayload(false, [], 42)
     navigate('/results')
     void executeRecommendationRequest(payload, [], false)
@@ -447,9 +511,62 @@ export default function App() {
     if (inFlightRef.current) return
     setInputError(null)
     const seed = Math.floor(Math.random() * 1_000_000)
+    setOriginal(null)
     const payload = buildPayload(true, surpriseSeenRef.current, seed)
     navigate('/results')
     void executeRecommendationRequest(payload, surpriseSeenRef.current, false)
+  }
+
+  const replacePick = (movie: RecommendationItem) => {
+    if (resultState.status !== 'success' || inFlightRef.current) return
+    const currentIds = resultState.data.results.map((item) => item.id)
+    const ids = [
+      ...resultState.excludeIds.filter((id) => !currentIds.includes(id)),
+      ...currentIds,
+    ]
+    void executeRecommendationRequest(
+      {
+        ...resultState.requestPayload,
+        limit: 1,
+        exclude_ids: ids.slice(-500),
+        use_reviewed_picks: false,
+      },
+      ids,
+      true,
+      { id: movie.id, previous: resultState },
+    )
+  }
+
+  const showSimilar = (movie: RecommendationItem) => {
+    if (inFlightRef.current) return
+    const current =
+      resultsRoute && resultState.status === 'success' ? resultState : null
+    if (!current) setOriginal(null)
+    else if (!original) setOriginal(current)
+    const base = current?.requestPayload ?? {
+      query: '',
+      mood: null,
+      media_type: 'both',
+      language: null,
+      watching_with: null,
+      max_runtime: null,
+      excluded_genres: [],
+      limit: 8,
+      seed: 42,
+    }
+    const history = current?.excludeIds ?? []
+    if (!resultsRoute) navigate('/results')
+    void executeRecommendationRequest(
+      {
+        ...base,
+        similar_to: movie.id,
+        surprise: false,
+        exclude_ids: history,
+        use_reviewed_picks: false,
+      },
+      history,
+      false,
+    )
   }
 
   const handleShowDifferentPicks = () => {
@@ -522,7 +639,11 @@ export default function App() {
   const renderResultsHeader = () => {
     if (resultState.status === 'success' || resultState.status === 'empty') {
       const { data } = resultState
-      const chips = buildChipsFromParsed(data.parsed_preferences)
+      const chips = buildChipsFromParsed(
+        resultState.requestPayload.hidden_gems
+          ? { ...data.parsed_preferences, media_type: 'movie' }
+          : data.parsed_preferences,
+      )
       const isModelFallback =
         data.mode === 'tfidf' ||
         data.parsed_preferences.uncertainty.includes('model_unavailable')
@@ -549,6 +670,35 @@ export default function App() {
                 {c}
               </span>
             ))}
+          </div>
+          <div className="discovery-tools">
+            {(resultState.data.parsed_preferences.media_type !== 'series' ||
+              resultState.requestPayload.hidden_gems) && (
+              <>
+                <button
+                  type="button"
+                  className="chip"
+                  disabled={!!pending}
+                  aria-pressed={!!resultState.requestPayload.hidden_gems}
+                  onClick={() => {
+                    const current = resultState.requestPayload
+                    void executeRecommendationRequest(
+                      {
+                        ...current,
+                        hidden_gems: !current.hidden_gems,
+                        exclude_ids: [],
+                      },
+                      [],
+                      false,
+                    )
+                  }}
+                >
+                  <Gem size={16} aria-hidden="true" />
+                  Hidden gems
+                </button>
+                <span>Movies rated 7+ with 100–999 catalog votes</span>
+              </>
+            )}
           </div>
           {resultState.status === 'success' &&
             !resultState.requestPayload.surprise && (
@@ -669,76 +819,100 @@ export default function App() {
           )
         }}
       />
-      <main key={location.key} ref={mainRef} tabIndex={-1}>
-        {watchlist.storageError && (
-          <p className="storage-note" role="alert">
-            Watchlist changes are available for this visit only. Browser storage
-            is unavailable.
-          </p>
-        )}
-        {library ? (
-          <LibraryPage
-            profile={location.pathname === '/profile'}
-            feedback={feedback}
-            onFeedback={handleFeedback}
-            reset={() => setFeedback({})}
-            hasResults={resultState.status !== 'idle'}
-          />
-        ) : resultsRoute ? (
-          <div className="results" data-state={resultState.status}>
-            {renderResultsHeader()}
-            {resultState.status === 'idle' && <InitialResultsState />}
-            {resultState.status === 'loading' && <LoadingSkeleton />}
-            {resultState.status === 'error' && (
-              <ErrorState
-                kind={resultState.kind}
-                message={resultState.message}
-                retry={handleRetry}
-              />
-            )}
-            {(resultState.status === 'success' ||
-              resultState.status === 'empty') && (
-              <Results
-                movies={resultState.data.results}
-                surprise={resultState.data.parsed_preferences.surprise}
-                refresh={handleShowDifferentPicks}
-                refreshing={false}
-                canResetSeen={resultState.excludeIds.length > 0}
-                onResetSeen={handleResetSeenPicks}
-                feedback={feedback}
-                clearFeedback={() => setFeedback({})}
-                onFeedback={handleFeedback}
-              />
-            )}
-          </div>
-        ) : (
-          <HomePage
-            options={options}
-            prompt={prompt}
-            edit={(value) => {
-              setPrompt(value)
-              if (inputError) setInputError(null)
-            }}
-            mood={mood}
-            choose={chooseMood}
-            desiredEmotion={desiredEmotion}
-            chooseEmotion={setDesiredEmotion}
-            prefs={prefs}
-            update={(nextPrefs) => {
-              setPrefs(nextPrefs)
-              if (inputError) setInputError(null)
-            }}
-            resetPrefs={() => {
-              setPrefs(defaultPreferences)
-              setInputError(null)
-            }}
-            submit={handleFindPicks}
-            surprise={handleSurprise}
-            submitting={isSubmitting}
-            inputError={inputError}
-          />
-        )}
-      </main>
+      <DiscoveryContext.Provider
+        value={{
+          similar: showSimilar,
+          replace: resultsRoute ? replacePick : undefined,
+          pending,
+          message,
+        }}
+      >
+        <main key={location.key} ref={mainRef} tabIndex={-1}>
+          {watchlist.storageError && (
+            <p className="storage-note" role="alert">
+              Watchlist changes are available for this visit only. Browser
+              storage is unavailable.
+            </p>
+          )}
+          {library ? (
+            <LibraryPage
+              profile={location.pathname === '/profile'}
+              feedback={feedback}
+              onFeedback={handleFeedback}
+              reset={() => setFeedback({})}
+              hasResults={resultState.status !== 'idle'}
+            />
+          ) : resultsRoute ? (
+            <div className="results" data-state={resultState.status}>
+              {original && (
+                <button
+                  type="button"
+                  className="link justify-self-start"
+                  onClick={() => {
+                    cancelInFlight()
+                    setMessage(null)
+                    setResultState(original)
+                    setOriginal(null)
+                  }}
+                >
+                  <ArrowLeft size={16} />
+                  Back to original picks
+                </button>
+              )}
+              {renderResultsHeader()}
+              {resultState.status === 'idle' && <InitialResultsState />}
+              {resultState.status === 'loading' && <LoadingSkeleton />}
+              {resultState.status === 'error' && (
+                <ErrorState
+                  kind={resultState.kind}
+                  message={resultState.message}
+                  retry={handleRetry}
+                />
+              )}
+              {(resultState.status === 'success' ||
+                resultState.status === 'empty') && (
+                <Results
+                  movies={resultState.data.results}
+                  surprise={resultState.data.parsed_preferences.surprise}
+                  refresh={handleShowDifferentPicks}
+                  refreshing={false}
+                  canResetSeen={resultState.excludeIds.length > 0}
+                  onResetSeen={handleResetSeenPicks}
+                  feedback={feedback}
+                  clearFeedback={() => setFeedback({})}
+                  onFeedback={handleFeedback}
+                />
+              )}
+            </div>
+          ) : (
+            <HomePage
+              options={options}
+              prompt={prompt}
+              edit={(value) => {
+                setPrompt(value)
+                if (inputError) setInputError(null)
+              }}
+              mood={mood}
+              choose={chooseMood}
+              desiredEmotion={desiredEmotion}
+              chooseEmotion={setDesiredEmotion}
+              prefs={prefs}
+              update={(nextPrefs) => {
+                setPrefs(nextPrefs)
+                if (inputError) setInputError(null)
+              }}
+              resetPrefs={() => {
+                setPrefs(defaultPreferences)
+                setInputError(null)
+              }}
+              submit={handleFindPicks}
+              surprise={handleSurprise}
+              submitting={isSubmitting}
+              inputError={inputError}
+            />
+          )}
+        </main>
+      </DiscoveryContext.Provider>
     </WatchlistContext.Provider>
   )
 }

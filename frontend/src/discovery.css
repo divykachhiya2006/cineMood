@@ -1,0 +1,56 @@
+.discovery-actions,
+.discovery-tools,
+.discovery-actions button,
+.discovery-tools button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.discovery-actions,
+.discovery-tools {
+  flex-wrap: wrap;
+  gap: 0 14px;
+}
+.discovery-actions button {
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #d8d8e0;
+}
+.discovery-actions button:first-child,
+.discovery-actions button:hover {
+  color: #ff9875;
+}
+.discovery-actions button:disabled {
+  opacity: 0.55;
+}
+.discovery-actions span,
+.discovery-tools span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.discovery-actions span {
+  width: 100%;
+  padding-bottom: 8px;
+}
+.discovery-tools:not(:empty) {
+  margin-top: 16px;
+  row-gap: 8px;
+}
+.discovery-tools button {
+  font-weight: 600;
+}
+.saved-grid .discovery-actions {
+  margin-left: calc(var(--art) + var(--space));
+}
+@media (max-width: 639px) {
+  .discovery-actions {
+    gap: 0 10px;
+  }
+  .discovery-actions button {
+    font-size: 12px;
+  }
+  .discovery-tools span {
+    font-size: 12px;
+  }
+}

@@ -12,6 +12,7 @@
   "negative_penalty": 0.12,
   "liked_genre_bonus": 0.025,
   "discovery_pool": 1000,
+  "hidden_gems": {"min_votes": 100, "max_votes": 999, "min_rating": 7.0},
   "surprise": {
     "randomness": 0.05,
     "first_pick_relevance_window": 0.10,
@@ -21,6 +22,7 @@
   },
   "v2": {
     "enabled": true,
+    "similar_weights": {"semantic": 0.75, "mood": 0.10, "situation": 0.10, "quality": 0.05},
     "retrieval_candidates": 150,
     "rerank_candidates": 30,
     "cross_encoder": false,

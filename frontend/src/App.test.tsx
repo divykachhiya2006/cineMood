@@ -171,6 +171,50 @@ beforeEach(() => {
 })
 
 describe('CineMood full-stack UI integration', () => {
+  it('replaces just one pick and preserves the list when the next swap is empty', async () => {
+    const sent: RecommendationRequestPayload[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input)
+        if (url.endsWith('/ready')) return Response.json(readyHealthy)
+        if (url.endsWith('/preferences/options'))
+          return Response.json(defaultOptions)
+        sent.push(JSON.parse(String(init?.body)))
+        const batches = [
+          [makeItem(1, 'First'), makeItem(2, 'Second')],
+          [makeItem(3, 'Third')],
+          [],
+        ]
+        return Response.json(makeRecResponse(batches[sent.length - 1]))
+      }),
+    )
+    render(
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Happy' }))
+    fireEvent.click(screen.getAllByRole('button', { name: /Find my picks/ })[0])
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Replace Second' }),
+    )
+    await screen.findByText('Third')
+    expect(sent[1]).toMatchObject({
+      limit: 1,
+      exclude_ids: ['movie:1', 'movie:2'],
+      mood: 'happy',
+    })
+    expect(screen.queryByText('Second')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Replace First' }))
+    await screen.findByText(/No other match/)
+    expect(screen.getByText('First')).toBeVisible()
+    expect(screen.getByText('Third')).toBeVisible()
+    expect(sent[2].exclude_ids).toEqual(
+      expect.arrayContaining(['movie:1', 'movie:2', 'movie:3']),
+    )
+  })
+
   it('keeps saved titles independent from legacy feedback and browser resets', async () => {
     localStorage.setItem(
       'cinemood-feedback-v1',

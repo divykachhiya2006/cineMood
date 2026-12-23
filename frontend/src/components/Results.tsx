@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { DiscoveryActions } from './DiscoveryActions'
 import { SaveButton } from './SaveButton'
 import { Link } from 'react-router'
 import {
@@ -306,6 +307,7 @@ export function FeaturedRecommendation({
           </button>
           {children}
         </div>
+        <DiscoveryActions movie={m} />
       </div>
     </article>
   )
@@ -385,6 +387,7 @@ export function MovieGrid({
               />
               <SaveButton movie={movie} />
             </div>
+            {!saved && <DiscoveryActions movie={movie} />}
             {movie.reason && (
               <details className="pick-reason">
                 <summary>
@@ -400,6 +403,7 @@ export function MovieGrid({
               feedback={feedback}
               onFeedback={onFeedback}
             />
+            {saved && <DiscoveryActions movie={movie} />}
           </div>
         ))}
       </div>

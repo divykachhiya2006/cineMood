@@ -75,6 +75,8 @@ class RecommendationRequest(BaseModel):
     exclude_ids: list[CompoundId] = Field(default_factory=list, max_length=500)
     limit: StrictInt = Field(default=8, ge=1, le=8)
     surprise: bool = False
+    similar_to: CompoundId | None = None
+    hidden_gems: bool = False
     use_reviewed_picks: bool = True
     liked_genres: Tags = Field(default_factory=list)
     seed: StrictInt = Field(default=42, ge=0, le=2**31 - 1)
@@ -177,7 +179,9 @@ class RecommendationRequest(BaseModel):
             or ctrl.media_type in ("movie", "series")
             or self.available_ids is not None
         )
-        return bool(has_text or has_controls or self.surprise)
+        return bool(
+            has_text or has_controls or self.surprise or self.similar_to or self.hidden_gems
+        )
 
 
 class ParsedPreferences(BaseModel):
