@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { AlertTriangle, ArrowLeft } from 'lucide-react'
 import { HomePage } from './pages/HomePage'
+import { refinementGoals } from './lib/moodGoals'
 import {
   ErrorState,
   InitialResultsState,
@@ -173,6 +174,7 @@ export function Navbar({
 
 export default function App() {
   const [mood, setMood] = useState('')
+  const [desiredEmotion, setDesiredEmotion] = useState<string | null>(null)
   const [prompt, setPrompt] = useState('')
   const [prefs, setPrefs] = useState<Preferences>(defaultPreferences)
   const [options, setOptions] =
@@ -283,6 +285,7 @@ export default function App() {
   ): RecommendationRequestPayload => ({
     query: prompt.trim(),
     mood: mood || null,
+    ...(desiredEmotion ? { desired_emotions: [desiredEmotion] } : {}),
     watching_with: prefs.company || null,
     media_type: prefs.format,
     language: prefs.language || null,
@@ -401,6 +404,7 @@ export default function App() {
 
   const chooseMood = useCallback((value: string) => {
     setMood(value)
+    setDesiredEmotion(null)
     setInputError(null)
   }, [])
 
@@ -449,6 +453,30 @@ export default function App() {
         : basePayload.seed,
     }
     void executeRecommendationRequest(nextPayload, excludeIds, true)
+  }
+
+  const handleRefine = (emotion: string | null, shorter: boolean) => {
+    if (inFlightRef.current || resultState.status !== 'success') return
+    const current = resultState.requestPayload
+    const nextRuntime = shorter
+      ? Math.min(
+          current.max_runtime ?? 120,
+          current.media_type === 'series' ? 45 : 90,
+        )
+      : current.max_runtime
+    const nextPayload: RecommendationRequestPayload = {
+      ...current,
+      ...(emotion ? { desired_emotions: [emotion] } : {}),
+      max_runtime: nextRuntime,
+      exclude_ids: [],
+      surprise: false,
+      seed: 42,
+    }
+    if (emotion) setDesiredEmotion(emotion)
+    if (shorter && nextRuntime != null) {
+      setPrefs((previous) => ({ ...previous, maxRuntime: String(nextRuntime) }))
+    }
+    void executeRecommendationRequest(nextPayload, [], false)
   }
 
   const handleResetSeenPicks = () => {
@@ -505,6 +533,42 @@ export default function App() {
               </span>
             ))}
           </div>
+          {resultState.status === 'success' &&
+            !resultState.requestPayload.surprise && (
+              <fieldset className="results-refine">
+                <legend>Refine these picks</legend>
+                <div className="flex flex-wrap gap-2">
+                  {refinementGoals.map((goal) => (
+                    <button
+                      key={goal.label}
+                      type="button"
+                      className="chip"
+                      aria-pressed={
+                        resultState.requestPayload.desired_emotions?.[0] ===
+                        goal.emotions[0]
+                      }
+                      onClick={() => handleRefine(goal.emotions[0], false)}
+                    >
+                      {goal.label}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    className="chip"
+                    disabled={
+                      resultState.requestPayload.max_runtime != null &&
+                      resultState.requestPayload.max_runtime <=
+                        (resultState.requestPayload.media_type === 'series'
+                          ? 45
+                          : 90)
+                    }
+                    onClick={() => handleRefine(null, true)}
+                  >
+                    Shorter picks
+                  </button>
+                </div>
+              </fieldset>
+            )}
           {isModelFallback && (
             <p className="fallback-banner" role="status">
               <AlertTriangle size={16} aria-hidden="true" />
@@ -626,6 +690,8 @@ export default function App() {
             }}
             mood={mood}
             choose={chooseMood}
+            desiredEmotion={desiredEmotion}
+            chooseEmotion={setDesiredEmotion}
             prefs={prefs}
             update={(nextPrefs) => {
               setPrefs(nextPrefs)

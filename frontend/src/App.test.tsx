@@ -171,6 +171,53 @@ beforeEach(() => {
 })
 
 describe('CineMood full-stack UI integration', () => {
+  it('sends the chosen mood goal and refines the next request without dropping exclusions', async () => {
+    const sent: RecommendationRequestPayload[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input)
+        if (url.endsWith('/ready'))
+          return new Response(JSON.stringify(readyHealthy))
+        if (url.endsWith('/preferences/options'))
+          return new Response(JSON.stringify(defaultOptions))
+        if (url.endsWith('/recommendations')) {
+          sent.push(
+            JSON.parse(String(init?.body)) as RecommendationRequestPayload,
+          )
+          return new Response(
+            JSON.stringify(
+              makeRecResponse([makeItem(sent.length, `Pick ${sent.length}`)]),
+            ),
+          )
+        }
+        return new Response('{}')
+      }),
+    )
+    render(
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Preferences' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Horror' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Sad' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Make me laugh' }))
+    fireEvent.click(screen.getAllByRole('button', { name: /Find my picks/ })[0])
+    await screen.findByText('Pick 1')
+    expect(sent[0].mood).toBe('sad')
+    expect(sent[0].desired_emotions).toEqual(['funny'])
+    expect(sent[0].excluded_genres).toEqual(['horror'])
+    fireEvent.click(screen.getByRole('button', { name: 'Shorter picks' }))
+    await screen.findByText('Pick 2')
+    expect(sent[1].desired_emotions).toEqual(['funny'])
+    expect(sent[1].max_runtime).toBe(90)
+    fireEvent.click(screen.getByRole('button', { name: 'Something lighter' }))
+    await screen.findByText('Pick 3')
+    expect(sent[2].desired_emotions).toEqual(['feel-good'])
+    expect(sent[2].max_runtime).toBe(90)
+    expect(sent[2].excluded_genres).toEqual(['horror'])
+  })
   it('validates empty input before sending a request', async () => {
     const recSpy = vi.fn()
     vi.stubGlobal(

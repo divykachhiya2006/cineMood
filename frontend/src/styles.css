@@ -44,6 +44,30 @@ header,
   width: min(1136px, 92%);
   margin: auto;
 }
+.mood-goals,
+.results-refine {
+  border: 1px solid #3a3438;
+  border-radius: 16px;
+  padding: 16px;
+  background: #1b191c;
+}
+.mood-goals legend,
+.results-refine legend {
+  padding: 0 6px;
+  font-weight: 700;
+}
+.mood-goals p {
+  color: var(--muted);
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+.results-refine {
+  margin-top: 20px;
+}
+.results-refine button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
 header {
   display: flex;
   align-items: center;

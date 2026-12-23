@@ -16,6 +16,7 @@ import {
   SlidersHorizontal,
 } from 'lucide-react'
 import { MoodComposer, type PromptProps } from '../components/MoodComposer'
+import { moodGoals } from '../lib/moodGoals'
 import type {
   MediaTypeOption,
   OptionItem,
@@ -400,6 +401,8 @@ export function HomePage({
   edit,
   mood,
   choose,
+  desiredEmotion,
+  chooseEmotion,
   prefs,
   update,
   resetPrefs,
@@ -413,6 +416,8 @@ export function HomePage({
   edit: (s: string) => void
   mood: string
   choose: (m: string) => void
+  desiredEmotion: string | null
+  chooseEmotion: (value: string | null) => void
   prefs: Preferences
   update: (p: Preferences) => void
   resetPrefs: () => void
@@ -441,6 +446,31 @@ export function HomePage({
           inputError={inputError}
         />
         <MoodSelector mood={mood} choose={choose} moodOptions={options.moods} />
+        {mood && moodGoals[mood] && (
+          <fieldset className="mood-goals">
+            <legend>How would you like to feel?</legend>
+            <p>Optional. Choose the experience you want from your picks.</p>
+            <div className="flex flex-wrap gap-2">
+              {moodGoals[mood].map((goal) => (
+                <button
+                  key={goal.label}
+                  type="button"
+                  className="chip"
+                  aria-pressed={desiredEmotion === goal.emotions[0]}
+                  onClick={() =>
+                    chooseEmotion(
+                      desiredEmotion === goal.emotions[0]
+                        ? null
+                        : goal.emotions[0],
+                    )
+                  }
+                >
+                  {goal.label}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        )}
         <PreferencePanel
           prefs={prefs}
           update={update}

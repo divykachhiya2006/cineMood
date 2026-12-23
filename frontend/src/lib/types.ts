@@ -53,6 +53,7 @@ export interface ReadinessResponse {
 export interface RecommendationRequestPayload {
   query: string
   mood: string | null
+  desired_emotions?: string[]
   watching_with: WatchingWithOption | null
   media_type: MediaTypeOption | null
   language: string | null
