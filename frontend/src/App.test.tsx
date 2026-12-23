@@ -221,6 +221,9 @@ describe('CineMood full-stack UI integration', () => {
     const firstBatch = Array.from({ length: 8 }, (_, idx) =>
       makeItem(100 + idx, `First Pick ${idx + 1}`),
     )
+    firstBatch[1].reason =
+      'Original English audio; Matches your comedy genre preference.'
+    firstBatch[2].reason = ''
     const secondBatch = Array.from({ length: 8 }, (_, idx) =>
       makeItem(200 + idx, `Second Pick ${idx + 1}`),
     )
@@ -333,6 +336,18 @@ describe('CineMood full-stack UI integration', () => {
       surprise: false,
       limit: 8,
     })
+
+    // Supporting reasons are available inline without opening the movie.
+    const why = screen.getByText('for First Pick 2')
+    const audio = screen.getByText('Original English audio')
+    expect(audio).not.toBeVisible()
+    fireEvent.click(why)
+    expect(audio).toBeVisible()
+    expect(
+      screen.getByText('Matches your comedy genre preference.'),
+    ).toBeVisible()
+    expect(screen.queryByText('for First Pick 3')).toBeNull()
+    expect(screen.queryByRole('dialog')).toBeNull()
 
     // Open details modal and verify /content/{media_type}/{source_id} enrichment
     fireEvent.click(

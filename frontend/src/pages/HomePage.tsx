@@ -77,12 +77,7 @@ export function MoodCard({
       className="tile"
       aria-pressed={selected}
       onClick={() => choose(selected ? '' : item.value)}
-      style={{
-        backgroundImage: `radial-gradient(ellipse at 50% 25%, ${tone}24, transparent 76%)`,
-        backgroundColor: selected
-          ? `color-mix(in srgb, ${tone} 17%, var(--surface))`
-          : undefined,
-      }}
+      style={{ '--tone': tone } as CSSProperties}
     >
       <img
         src={'/moods/' + item.label + '.svg'}

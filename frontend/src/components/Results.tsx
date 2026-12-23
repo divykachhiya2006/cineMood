@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import {
   AlertTriangle,
   ArrowLeft,
+  ChevronDown,
   Clock,
   Film,
   RefreshCw,
@@ -184,6 +185,19 @@ function PickFeedback({
   )
 }
 
+function MatchReasons({ reason }: { reason: string }) {
+  // The API separates supporting observations with a semicolon.
+  const points = reason.split('; ')
+  if (points.length === 1) return <p>{reason}</p>
+  return (
+    <ul>
+      {points.map((point, index) => (
+        <li key={index}>{point}</li>
+      ))}
+    </ul>
+  )
+}
+
 export function FeaturedRecommendation({
   movie: m,
   surprise,
@@ -213,14 +227,23 @@ export function FeaturedRecommendation({
         />
       </div>
       <div className="feature-copy">
-        <small>{surprise ? 'Surprise highlight' : 'Top match'}</small>
-        <h2>{m.title}</h2>
-        <p className="feature-meta">{details.join(' · ')}</p>
-        {m.reason && <p className="feature-reason">{m.reason}</p>}
-        <button type="button" className="primary" onClick={open}>
-          View details
-        </button>
-        {children}
+        <div>
+          <small>{surprise ? 'Surprise highlight' : 'Top match'}</small>
+          <h2>{m.title}</h2>
+          <p className="feature-meta">{details.join(' · ')}</p>
+        </div>
+        {m.reason && (
+          <div className="match-reason">
+            <h3>Why this fits</h3>
+            <MatchReasons reason={m.reason} />
+          </div>
+        )}
+        <div className="feature-actions">
+          <button type="button" className="primary" onClick={open}>
+            View details
+          </button>
+          {children}
+        </div>
       </div>
     </article>
   )
@@ -235,14 +258,16 @@ export function MovieCard({
 }) {
   return (
     <button type="button" className="poster" onClick={open}>
-      <PosterImage
-        asset={m.poster}
-        title={m.title}
-        year={m.release_year}
-        sizes="(max-width: 639px) calc(46vw - 8px), (max-width: 899px) calc(30.67vw - 11px), (max-width: 1235px) calc(23vw - 18px), 266px"
-        decorative
-        loading="lazy"
-      />
+      <span className="poster-frame">
+        <PosterImage
+          asset={m.poster}
+          title={m.title}
+          year={m.release_year}
+          sizes="(max-width: 639px) calc(46vw - 8px), (max-width: 899px) calc(30.67vw - 11px), (max-width: 1235px) calc(23vw - 18px), 266px"
+          decorative
+          loading="lazy"
+        />
+      </span>
       <span className="sr-only">View details for</span>{' '}
       <strong>{m.title}</strong>{' '}
       <span className="poster-meta">
@@ -272,6 +297,16 @@ export function MovieGrid({
         {movies.map((movie) => (
           <div key={movie.id}>
             <MovieCard movie={movie} open={() => select(movie)} />
+            {movie.reason && (
+              <details className="pick-reason">
+                <summary>
+                  Why this pick
+                  <span className="sr-only"> for {movie.title}</span>
+                  <ChevronDown size={14} aria-hidden="true" />
+                </summary>
+                <MatchReasons reason={movie.reason} />
+              </details>
+            )}
             <PickFeedback
               movie={movie}
               feedback={feedback}
@@ -391,9 +426,9 @@ export function MovieDetailsModal({
               {overview || 'No synopsis available.'}
             </p>
             {m.reason && (
-              <div className="detail-match">
+              <div className="match-reason">
                 <h3>Why this matches your mood</h3>
-                <p>{m.reason}</p>
+                <MatchReasons reason={m.reason} />
               </div>
             )}
             <details className="detail-catalog">
@@ -462,40 +497,42 @@ export function LoadingSkeleton() {
     <div
       role="status"
       aria-live="polite"
-      className="space-y-8"
+      className="loading-picks"
       data-testid="loading-skeleton"
     >
-      <p className="loading-caption">
-        <span className="film-frames" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
-        {slow
-          ? 'Still finding matches… Thanks for waiting.'
-          : 'Finding your next story…'}
-      </p>
-      <div className="feature cinema-shimmer" aria-hidden="true">
-        <div className="feature-art aspect-[2/3] rounded-[14px] bg-zinc-800" />
-        <div className="feature-copy space-y-3">
-          <div className="h-4 w-20 rounded bg-zinc-800" />
-          <div className="h-7 w-3/4 rounded bg-zinc-800" />
-          <div className="h-4 w-1/2 rounded bg-zinc-800" />
-          <div className="h-11 w-32 max-w-full rounded-xl bg-zinc-800" />
+      {slow && (
+        <p className="loading-caption">
+          Still looking for matches. The first search can take up to two
+          minutes.
+        </p>
+      )}
+      <div className="feature" aria-hidden="true">
+        <div className="skeleton-poster" />
+        <div className="feature-copy">
+          <div className="space-y-4">
+            <div className="skeleton-line w-20" />
+            <div className="skeleton-line h-7 w-4/5" />
+            <div className="skeleton-line w-1/2" />
+          </div>
+          <div className="space-y-3">
+            <div className="skeleton-line w-full" />
+            <div className="skeleton-line w-3/4" />
+          </div>
+          <div className="skeleton-line h-11 w-full sm:w-32" />
         </div>
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-3 min-[56.25rem]:grid-cols-4 gap-4 min-[56.25rem]:gap-6">
-        {Array.from({ length: 4 }).map((_, index) => (
-          <div key={index} className="space-y-3">
-            <div className="aspect-[2/3] rounded-2xl bg-zinc-900/90 border border-zinc-800 cinema-shimmer" />
-            <div className="h-4 w-3/4 rounded bg-zinc-900" />
-            <div className="h-3 w-1/2 rounded bg-zinc-900" />
-          </div>
-        ))}
+      <div aria-hidden="true" className="space-y-5">
+        <div className="skeleton-line h-5 w-56 max-w-full" />
+        <div className="skeleton-grid grid grid-cols-2 sm:grid-cols-3 min-[56.25rem]:grid-cols-4 gap-4 min-[56.25rem]:gap-6">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <div key={index} className="space-y-3">
+              <div className="skeleton-poster" />
+              <div className="skeleton-line w-3/4" />
+              <div className="skeleton-line w-1/2" />
+            </div>
+          ))}
+        </div>
       </div>
-      <p className="text-sm text-zinc-400">
-        Finding recommendations. The first request may take up to two minutes.
-      </p>
     </div>
   )
 }

@@ -834,3 +834,25 @@ at 320, 360, 390, 640, 768, 900, 1024 and 1440px with no horizontal overflow.
 It verified all eight accents, clearing a selection, the border shine,
 the 5px diagonal limit, pointer exit, touch events and live reduced-motion
 changes. Safari and physical mobile devices remain untested. No deployment.
+
+## Homepage and results UI preview
+
+Matched card borders and checkmarks to their mood colors, softened the poster
+fade, reduced the Ready indicator and added a single reflection on button
+hover. Preferences now open over 300ms. The loading placeholders follow the
+responsive results layout. Posters zoom within their frames. The featured
+pick shows its full reasons and each additional pick can reveal the API's
+reasons inline. The recommendation engine and request payloads are unchanged.
+
+In frontend, `npm test` passed all 22 tests including new assertions for
+opening an explanation and omitting an empty one. `npm run lint`,
+`npm run build`, Prettier on Results.tsx, HomePage.tsx and styles.css,
+and `git diff --check` passed. Existing project formatting issues remain.
+
+Ran `node ui-preview.cjs` in the workspace audit cache with local Vite,
+FastAPI and headless Edge. Health, a semantic search with eight results
+and movie details returned HTTP 200. The test held the request briefly
+to capture loading screenshots. Checked the 2px hover lift, 300ms panel,
+button reflection, inline reasons, reduced motion and overflow at eight
+widths between 320 and 1440px. Physical phones and Safari remain untested.
+Screenshots are ready for review before any push or deployment.
