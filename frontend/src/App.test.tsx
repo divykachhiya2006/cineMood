@@ -293,6 +293,7 @@ describe('CineMood full-stack UI integration', () => {
       </MemoryRouter>,
     )
     fireEvent.click(screen.getByRole('button', { name: 'Preferences' }))
+    fireEvent.click(screen.getByRole('button', { name: /Exclude genres/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Horror' }))
     fireEvent.click(screen.getByRole('button', { name: 'Sad' }))
     fireEvent.click(screen.getByRole('button', { name: 'Amused' }))
@@ -458,9 +459,10 @@ describe('CineMood full-stack UI integration', () => {
     fireEvent.change(screen.getByLabelText('Language'), {
       target: { value: 'hi' },
     })
-    fireEvent.change(screen.getByLabelText('Available time'), {
+    fireEvent.change(screen.getByLabelText('Duration'), {
       target: { value: '90' },
     })
+    fireEvent.click(screen.getByRole('button', { name: /Exclude genres/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Horror' }))
     fireEvent.click(screen.getAllByRole('button', { name: /Find my picks/ })[0])
 
@@ -566,7 +568,8 @@ describe('CineMood full-stack UI integration', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: /Preferences/ }))
     expect(screen.getByLabelText('Language')).toHaveValue('hi')
-    expect(screen.getByLabelText('Available time')).toHaveValue('90')
+    expect(screen.getByLabelText('Duration')).toHaveValue('90')
+    fireEvent.click(screen.getByRole('button', { name: /Exclude genres/ }))
     expect(screen.getByRole('button', { name: 'Horror' })).toHaveAttribute(
       'aria-pressed',
       'true',

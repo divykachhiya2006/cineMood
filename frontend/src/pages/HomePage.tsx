@@ -10,6 +10,12 @@ import {
   AlertCircle,
   ArrowRight,
   Check,
+  Film,
+  Globe,
+  Users,
+  Clock,
+  Ban,
+  X,
   ChevronDown,
   RotateCcw,
   Shuffle,
@@ -183,6 +189,21 @@ export function HeroSection(props: PromptProps) {
   )
 }
 
+const commonGenres = new Set([
+  'action',
+  'adventure',
+  'animation',
+  'comedy',
+  'crime',
+  'drama',
+  'fantasy',
+  'horror',
+  'mystery',
+  'romance',
+  'science fiction',
+  'thriller',
+])
+
 export function PreferencePanel({
   prefs,
   update,
@@ -199,6 +220,19 @@ export function PreferencePanel({
   submitting: boolean
 }) {
   const [open, toggle] = useState(false)
+  const [genresOpen, setGenresOpen] = useState(false)
+  const [showAll, setShowAll] = useState(false)
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const common = options.genres.filter((g) => commonGenres.has(g.value))
+  const more = options.genres.filter((g) => !commonGenres.has(g.value))
+  const selected = prefs.excluded.map(
+    (value) =>
+      options.genres.find((g) => g.value === value) ?? { value, label: value },
+  )
+  const choices =
+    showAll || !common.length
+      ? [...common, ...more]
+      : [...common, ...selected.filter((g) => !commonGenres.has(g.value))]
   const activeCount =
     [
       prefs.format !== 'both',
@@ -244,9 +278,11 @@ export function PreferencePanel({
       <div className="expansion" inert={!open} aria-hidden={!open}>
         <div className="clip-panel">
           <div id="options">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div className="preference-fields">
               <label>
-                Format
+                <span>
+                  <Film size={15} aria-hidden="true" /> Format
+                </span>
                 <select
                   value={prefs.format}
                   onChange={(e) =>
@@ -264,9 +300,12 @@ export function PreferencePanel({
                     </option>
                   ))}
                 </select>
+                <ChevronDown size={15} aria-hidden="true" />
               </label>
               <label>
-                Watching with
+                <span>
+                  <Users size={15} aria-hidden="true" /> Watching with
+                </span>
                 <select
                   value={prefs.company}
                   onChange={(e) =>
@@ -283,9 +322,12 @@ export function PreferencePanel({
                     </option>
                   ))}
                 </select>
+                <ChevronDown size={15} aria-hidden="true" />
               </label>
               <label>
-                Language
+                <span>
+                  <Globe size={15} aria-hidden="true" /> Language
+                </span>
                 <select
                   value={prefs.language}
                   onChange={(e) =>
@@ -299,9 +341,12 @@ export function PreferencePanel({
                     </option>
                   ))}
                 </select>
+                <ChevronDown size={15} aria-hidden="true" />
               </label>
               <label>
-                Available time
+                <span>
+                  <Clock size={15} aria-hidden="true" /> Duration
+                </span>
                 <select
                   value={prefs.maxRuntime}
                   onChange={(e) =>
@@ -317,45 +362,85 @@ export function PreferencePanel({
                     </option>
                   ))}
                 </select>
+                <ChevronDown size={15} aria-hidden="true" />
               </label>
             </div>
-            <fieldset>
-              <legend>Excluded genres</legend>
-              <div className="flex flex-wrap gap-2">
-                {options.genres.map((genre) => {
-                  const on = prefs.excluded.includes(genre.value)
-                  return (
-                    <button
-                      className="chip"
-                      type="button"
-                      key={genre.value}
-                      aria-pressed={on}
-                      onClick={() =>
-                        update({
-                          ...prefs,
-                          excluded: on
-                            ? prefs.excluded.filter((x) => x !== genre.value)
-                            : [...prefs.excluded, genre.value],
-                        })
-                      }
-                    >
-                      {genre.label}
-                    </button>
-                  )
-                })}
-              </div>
-            </fieldset>
-            {activeCount > 0 && (
-              <div className="mt-4 flex justify-end">
+            <div className="genre-heading">
+              <button
+                type="button"
+                ref={toggleRef}
+                aria-expanded={genresOpen}
+                aria-controls="genre-options"
+                onClick={() => setGenresOpen(!genresOpen)}
+              >
+                <Ban size={15} aria-hidden="true" /> Exclude genres
+                {selected.length > 0 && (
+                  <span>
+                    {selected.length}
+                    <span className="sr-only"> selected</span>
+                  </span>
+                )}
+                <ChevronDown
+                  size={16}
+                  aria-hidden="true"
+                  className={genresOpen ? 'rotate-180' : ''}
+                />
+              </button>
+              {activeCount > 0 && (
                 <button
                   type="button"
-                  className="link text-xs"
-                  onClick={resetPrefs}
+                  className="preferences-reset"
+                  onClick={() => {
+                    resetPrefs()
+                    toggleRef.current?.focus()
+                  }}
                 >
-                  <RotateCcw size={14} aria-hidden="true" />
-                  Reset preferences
+                  <RotateCcw size={13} aria-hidden="true" /> Reset all
                 </button>
-              </div>
+              )}
+            </div>
+            <div id="genre-options" className="genre-list">
+              {(genresOpen ? choices : selected).map(({ value, label }) => {
+                const on = prefs.excluded.includes(value)
+                return (
+                  <button
+                    type="button"
+                    key={value}
+                    className="chip"
+                    aria-pressed={genresOpen ? on : undefined}
+                    aria-label={
+                      genresOpen ? undefined : 'Remove ' + label + ' exclusion'
+                    }
+                    onClick={() => {
+                      update({
+                        ...prefs,
+                        excluded: on
+                          ? prefs.excluded.filter((x) => x !== value)
+                          : [...prefs.excluded, value],
+                      })
+                      if (!genresOpen) toggleRef.current?.focus()
+                    }}
+                  >
+                    {label}
+                    {on && <X size={13} aria-hidden="true" />}
+                  </button>
+                )
+              })}
+            </div>
+            {genresOpen && common.length > 0 && more.length > 0 && (
+              <button
+                type="button"
+                className="more-genres"
+                aria-expanded={showAll}
+                onClick={() => setShowAll(!showAll)}
+              >
+                {showAll ? 'Show fewer genres' : 'Show all genres'}{' '}
+                <ChevronDown
+                  size={14}
+                  aria-hidden="true"
+                  className={showAll ? 'rotate-180' : ''}
+                />
+              </button>
             )}
           </div>
         </div>
