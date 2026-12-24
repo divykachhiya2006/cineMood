@@ -1,3 +1,4 @@
+import { SharePicks } from './SharePicks'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { DiscoveryActions } from './DiscoveryActions'
 import { SaveButton } from './SaveButton'
@@ -357,11 +358,13 @@ export function MovieGrid({
   movies,
   select,
   saved = false,
+  shared = false,
   feedback,
   onFeedback,
 }: {
   movies: RecommendationItem[]
   saved?: boolean
+  shared?: boolean
   select: (m: RecommendationItem) => void
   feedback: Feedback
   onFeedback: (movie: RecommendationItem, choice: FeedbackChoice | null) => void
@@ -369,7 +372,7 @@ export function MovieGrid({
   if (movies.length === 0) return null
   return (
     <section>
-      {!saved && <h2>More picks for your mood</h2>}
+      {!saved && !shared && <h2>More picks for your mood</h2>}
       <div
         className={
           saved
@@ -501,7 +504,10 @@ export function MovieDetailsModal({
           <div className="detail-title">
             <h2 id="movie-title">{m.title}</h2>
             <Metadata movie={m} />
-            <SaveButton movie={m} labeled />
+            <div className="title-tools">
+              <SaveButton movie={m} labeled />
+              <SharePicks movies={[m]} single />
+            </div>
           </div>
           <div className="detail-content">
             <h3>Synopsis</h3>

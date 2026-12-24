@@ -1,0 +1,316 @@
+.mode-picker,
+.mode-picker button,
+.party-top,
+.party-size,
+.party-size button,
+.seats button,
+.seats button span,
+.turn,
+.vibe,
+.picks-heading,
+.title-tools,
+.share-actions,
+.share-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.mode-picker {
+  width: min(360px, 100%);
+  padding: 4px;
+  border-radius: 30px;
+  margin: 0 auto 24px;
+  background: #121215;
+  border: 1px solid var(--line);
+  gap: 2px;
+}
+.mode-picker button {
+  flex: 1;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 24px;
+}
+.mode-picker button:hover {
+  color: white;
+}
+.mode-picker button[aria-pressed='true'] {
+  background: #33201b;
+  color: #ffa080;
+  box-shadow: inset 0 0 0 1px #ff75485c;
+}
+.party-panel {
+  background: linear-gradient(145deg, #201918, #101013 52%);
+  padding: 20px 24px 24px;
+  border-radius: 24px;
+  border: 1px solid #ffffff20;
+}
+.party-top,
+.party-panel .turn,
+.picks-heading {
+  justify-content: space-between;
+}
+.party-top strong {
+  font:
+    750 19px 'Manrope Variable',
+    sans-serif;
+  letter-spacing: -0.03em;
+}
+.party-size,
+.party-panel .turn span {
+  color: var(--muted);
+  font:
+    500 13px 'Inter Variable',
+    sans-serif;
+  letter-spacing: 0;
+}
+.party-size button {
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  background: #ffffff0d;
+  color: white;
+}
+.party-size button:disabled,
+.home .find-picks-action:disabled {
+  opacity: 0.45;
+  cursor: default;
+  box-shadow: none;
+}
+.seats {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+.seats button,
+.vibe {
+  background: #1b1b20;
+  border: 1px solid #ffffff14;
+  border-radius: 15px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.seats button {
+  padding: 13px;
+  text-align: left;
+  justify-content: start;
+  gap: 12px;
+}
+.seats button span {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #ffffff10;
+  color: #ccc;
+}
+.seats small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: #bdbdc6;
+  margin-top: 3px;
+}
+.seats button[aria-pressed='true'] {
+  background: #2e1e19;
+  border-color: var(--accent);
+}
+.seats button[aria-pressed='true'] span {
+  background: var(--accent);
+  color: #120b08;
+}
+.party-panel .turn {
+  font-size: 16px;
+  margin: 24px 0 13px;
+}
+.vibe {
+  flex-direction: column;
+  min-height: 88px;
+  background:
+    radial-gradient(
+      ellipse at top,
+      color-mix(in srgb, var(--ink) 10%, transparent),
+      transparent 90%
+    ),
+    #18181c;
+}
+.vibe svg {
+  color: var(--ink);
+}
+.vibe:hover,
+.vibe[aria-pressed='true'] {
+  border-color: var(--ink);
+}
+.vibe[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--ink) 14%, #18181c);
+  color: var(--ink);
+}
+.preference-actions.single {
+  grid-template-columns: 1fr;
+}
+.picks-heading,
+.title-tools {
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.results .picks-heading h1 {
+  margin: 0;
+}
+.title-tools {
+  justify-content: start;
+  margin: 12px 0 0;
+}
+.title-tools .save-title.labeled {
+  margin: 0;
+}
+.share-trigger.secondary {
+  font-size: 13px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+}
+dialog.share-sheet {
+  position: fixed;
+  width: min(420px, 92vw);
+  border: 1px solid #ffffff21;
+  background:
+    radial-gradient(ellipse at top, #36201b, transparent 60%), #151518;
+  text-align: center;
+}
+.share-sheet section {
+  padding: 34px 22px 18px;
+}
+.share-art {
+  gap: 0;
+}
+.share-art > div {
+  height: 96px;
+  width: 64px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid #ffffff44;
+  box-shadow: 0 5px 15px #0008;
+  margin: 0 -7px 22px;
+}
+.share-art > div:first-child:not(:only-child) {
+  transform: rotate(-10deg);
+}
+.share-art > div:last-child:not(:only-child) {
+  transform: rotate(10deg);
+}
+.share-art > div:nth-child(2) {
+  z-index: 1;
+  translate: 0 -6px;
+}
+.share-sheet h2 {
+  font-size: 23px;
+  margin: 0;
+}
+.share-sheet p,
+.share-sheet [role='status'] {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 10px auto 16px;
+  line-height: 1.55;
+  text-wrap: balance;
+}
+.share-sheet input {
+  width: 100%;
+  border: 1px solid #ffffff35;
+  border-radius: 12px;
+  background: #0c0c0f;
+  font-size: 14px;
+  padding: 13px;
+}
+.share-actions {
+  margin-top: 12px;
+}
+.share-actions button {
+  flex: 1;
+  min-height: 48px;
+  padding: 0 8px;
+}
+.share-sheet [role='status'] {
+  min-height: 21px;
+  margin: 8px 0 0;
+  color: #ffae91;
+}
+@media (max-width: 639px) {
+  .mode-picker {
+    margin-bottom: 18px;
+  }
+  .mode-picker button {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .party-panel {
+    padding: 12px;
+    border-radius: 18px;
+  }
+  .party-top strong {
+    font-size: 16px;
+  }
+  .seats {
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .seats button {
+    flex-direction: column;
+    gap: 5px;
+    text-align: center;
+    padding: 8px 1px;
+    font-size: 12px;
+    border-radius: 12px;
+  }
+  .seats button span {
+    width: 26px;
+    height: 26px;
+  }
+  .seats small {
+    font-size: 11px;
+    letter-spacing: -0.025em;
+  }
+  .party-panel .turn {
+    margin: 18px 0 10px;
+    font-size: 14px;
+  }
+  .vibe {
+    flex-direction: row;
+    min-height: 54px;
+    gap: 6px;
+    font-size: 12px;
+    border-radius: 12px;
+  }
+  .vibe svg {
+    width: 18px;
+  }
+}
+
+.share-art > div {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, #914329, #261615);
+  display: grid;
+  place-items: center;
+}
+.share-art > div:nth-child(2) {
+  background: linear-gradient(145deg, #635576, #1b1427);
+}
+.share-art > div span {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px;
+}
+.share-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+dialog.share-sheet {
+  margin: auto;
+  border-radius: 22px;
+}
