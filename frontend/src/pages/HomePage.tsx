@@ -1,5 +1,3 @@
-import type { Party } from '../lib/party'
-import { ModePicker, Together } from '../components/Together'
 import {
   memo,
   useEffect,
@@ -182,7 +180,6 @@ export function HeroSection(props: PromptProps) {
 }
 
 export function PreferencePanel({
-  grouped = false,
   prefs,
   update,
   resetPrefs,
@@ -190,7 +187,6 @@ export function PreferencePanel({
   surprise,
   submitting,
 }: {
-  grouped?: boolean
   prefs: Preferences
   update: (p: Preferences) => void
   resetPrefs: () => void
@@ -202,16 +198,14 @@ export function PreferencePanel({
   const activeCount =
     [
       prefs.format !== 'both',
-      !grouped && prefs.company !== '',
+      prefs.company !== '',
       prefs.language !== '',
       prefs.maxRuntime !== '',
     ].filter(Boolean).length + prefs.excluded.length
 
   return (
     <section className="prefs">
-      <div
-        className={grouped ? 'preference-actions single' : 'preference-actions'}
-      >
+      <div className="preference-actions">
         <button
           className="secondary preference-action"
           type="button"
@@ -233,28 +227,20 @@ export function PreferencePanel({
             className={open ? 'rotate-180' : ''}
           />
         </button>
-        {!grouped && (
-          <button
-            type="button"
-            className="secondary surprise-action"
-            onClick={surprise}
-            disabled={submitting}
-          >
-            <Shuffle size={18} aria-hidden="true" />
-            Surprise me
-          </button>
-        )}
+        <button
+          type="button"
+          className="secondary surprise-action"
+          onClick={surprise}
+          disabled={submitting}
+        >
+          <Shuffle size={18} aria-hidden="true" />
+          Surprise me
+        </button>
       </div>
       <div className="expansion" inert={!open} aria-hidden={!open}>
         <div className="clip-panel">
           <div id="options">
-            <div
-              className={
-                grouped
-                  ? 'grid sm:grid-cols-3 gap-3'
-                  : 'grid grid-cols-2 md:grid-cols-4 gap-3'
-              }
-            >
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               <label>
                 Format
                 <select
@@ -275,27 +261,25 @@ export function PreferencePanel({
                   ))}
                 </select>
               </label>
-              {!grouped && (
-                <label>
-                  Watching with
-                  <select
-                    value={prefs.company}
-                    onChange={(e) =>
-                      update({
-                        ...prefs,
-                        company: e.target.value as WatchingWithOption | '',
-                      })
-                    }
-                  >
-                    <option value="">Anyone</option>
-                    {options.watching_with.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
+              <label>
+                Watching with
+                <select
+                  value={prefs.company}
+                  onChange={(e) =>
+                    update({
+                      ...prefs,
+                      company: e.target.value as WatchingWithOption | '',
+                    })
+                  }
+                >
+                  <option value="">Anyone</option>
+                  {options.watching_with.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <label>
                 Language
                 <select
@@ -443,8 +427,6 @@ const PosterEdges = memo(function PosterEdges() {
 })
 
 export function HomePage({
-  party,
-  changeParty,
   submit,
   options,
   prompt,
@@ -460,8 +442,6 @@ export function HomePage({
   submitting,
   inputError,
 }: {
-  party: Party
-  changeParty: (p: Party) => void
   submit: () => void
   options: PreferencesOptionsResponse
   prompt: string
@@ -478,7 +458,6 @@ export function HomePage({
   inputError: string | null
 }) {
   const [pending, startTransition] = useTransition()
-  const grouped = party.mode !== 'solo'
   const moodIndex = options.moods.findIndex((item) => item.value === mood)
   return (
     <>
@@ -492,28 +471,20 @@ export function HomePage({
         }}
         noValidate
       >
-        <ModePicker party={party} change={changeParty} />
-        {grouped ? (
-          <Together party={party} change={changeParty} />
-        ) : (
-          <>
-            <HeroSection
-              prompt={prompt}
-              edit={edit}
-              submitting={submitting || pending}
-              inputError={inputError}
-            />
-            <MoodSelector
-              mood={mood}
-              choose={choose}
-              moodOptions={options.moods}
-              desiredEmotion={desiredEmotion}
-              chooseEmotion={chooseEmotion}
-            />
-          </>
-        )}
+        <HeroSection
+          prompt={prompt}
+          edit={edit}
+          submitting={submitting || pending}
+          inputError={inputError}
+        />
+        <MoodSelector
+          mood={mood}
+          choose={choose}
+          moodOptions={options.moods}
+          desiredEmotion={desiredEmotion}
+          chooseEmotion={chooseEmotion}
+        />
         <PreferencePanel
-          grouped={grouped}
           prefs={prefs}
           update={update}
           resetPrefs={resetPrefs}
@@ -524,13 +495,9 @@ export function HomePage({
         <button
           type="submit"
           className="primary find-picks-action"
-          disabled={submitting || (grouped && !party.votes.every(Boolean))}
+          disabled={submitting}
         >
-          {submitting
-            ? 'Finding picks...'
-            : grouped
-              ? 'Find our picks'
-              : 'Find my picks'}
+          {submitting ? 'Finding picks...' : 'Find my picks'}
           <ArrowRight size={20} aria-hidden="true" />
         </button>
       </form>

@@ -1,6 +1,3 @@
-import { initialParty, vibeLabel } from './lib/party'
-import { SharePicks } from './components/SharePicks'
-import { SharedPage } from './pages/SharedPage'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { AlertTriangle, ArrowLeft } from 'lucide-react'
@@ -98,13 +95,9 @@ function buildChipsFromPayload(
   return chips
 }
 
-function buildChipsFromParsed(
-  parsed: ParsedPreferences,
-  groupVibes?: string[],
-): string[] {
+function buildChipsFromParsed(parsed: ParsedPreferences): string[] {
   const chips: string[] = []
-  if (groupVibes) chips.push(...groupVibes.map(vibeLabel))
-  else if (parsed.mood) {
+  if (parsed.mood) {
     chips.push(capitalize(parsed.mood))
   } else if (parsed.desired_emotions.length > 0) {
     chips.push(capitalize(parsed.desired_emotions[0]))
@@ -114,7 +107,7 @@ function buildChipsFromParsed(
     chips.push('Your situation')
   }
 
-  for (const emotion of groupVibes ? [] : parsed.desired_emotions.slice(0, 2)) {
+  for (const emotion of parsed.desired_emotions.slice(0, 2)) {
     const label = capitalize(emotion)
     if (!chips.includes(label)) chips.push(label)
   }
@@ -188,8 +181,6 @@ export function Navbar({
 }
 
 export default function App() {
-  const [party, setParty] = useState(initialParty)
-  const grouped = party.mode !== 'solo'
   const [mood, setMood] = useState('')
   const [desiredEmotion, setDesiredEmotion] = useState<string | null>(null)
   const [prompt, setPrompt] = useState('')
@@ -205,10 +196,6 @@ export default function App() {
 
   const location = useLocation()
   const navigate = useNavigate()
-  const shared =
-    location.pathname === '/'
-      ? new URLSearchParams(location.search).get('picks')
-      : null
   const resultsRoute = location.pathname === '/results'
   const library =
     location.pathname === '/watchlist' || location.pathname === '/profile'
@@ -301,7 +288,7 @@ export default function App() {
       : resultMood
     setFeedback((value) => updateFeedback(value, item, choice, contextMood))
     const requestPayload =
-      resultsRoute &&
+      !library &&
       (resultState.status === 'success' || resultState.status === 'empty')
         ? resultState.requestPayload
         : null
@@ -324,17 +311,10 @@ export default function App() {
     excludeIds: string[],
     seed?: number,
   ): RecommendationRequestPayload => ({
-    query: grouped ? '' : prompt.trim(),
-    mood: grouped ? null : mood || null,
-    ...(grouped
-      ? {
-          desired_emotions: [...new Set(party.votes)],
-          use_reviewed_picks: false,
-        }
-      : desiredEmotion
-        ? { desired_emotions: [desiredEmotion] }
-        : {}),
-    watching_with: party.mode === 'solo' ? prefs.company || null : party.mode,
+    query: prompt.trim(),
+    mood: mood || null,
+    ...(desiredEmotion ? { desired_emotions: [desiredEmotion] } : {}),
+    watching_with: prefs.company || null,
     media_type: prefs.format,
     language: prefs.language || null,
     max_runtime: prefs.maxRuntime ? Number(prefs.maxRuntime) : null,
@@ -509,12 +489,11 @@ export default function App() {
 
   const handleFindPicks = () => {
     if (inFlightRef.current) return
-    if (grouped && !party.votes.every(Boolean)) return
-    if (!grouped && prompt.length > 2000) {
+    if (prompt.length > 2000) {
       setInputError('Description must be 2,000 characters or fewer.')
       return
     }
-    if (!grouped && !hasValidInputSignal()) {
+    if (!hasValidInputSignal()) {
       setInputError(
         'Describe your situation, choose a mood, or set a preference first.',
       )
@@ -635,18 +614,10 @@ export default function App() {
   const renderResultsHeader = () => {
     if (resultState.status === 'success' || resultState.status === 'empty') {
       const { data } = resultState
-      const request = resultState.requestPayload
-      const groupVibes =
-        request.mood === null &&
-        (request.watching_with === 'partner' ||
-          request.watching_with === 'friends')
-          ? request.desired_emotions
-          : undefined
       const chips = buildChipsFromParsed(
         resultState.requestPayload.hidden_gems
           ? { ...data.parsed_preferences, media_type: 'movie' }
           : data.parsed_preferences,
-        groupVibes,
       )
       const isModelFallback =
         data.mode === 'tfidf' ||
@@ -663,20 +634,11 @@ export default function App() {
 
       return (
         <section>
-          <div className="picks-heading">
-            <h1 aria-live="polite">
-              {resultState.status === 'empty'
-                ? 'Your search preferences'
-                : groupVibes && !request.similar_to && !request.hidden_gems
-                  ? request.watching_with === 'partner'
-                    ? 'Picks for two'
-                    : 'Picks for the crew'
-                  : data.heading}
-            </h1>
-            {resultState.status === 'success' && (
-              <SharePicks movies={data.results} />
-            )}
-          </div>
+          <h1 aria-live="polite">
+            {resultState.status === 'empty'
+              ? 'Your search preferences'
+              : data.heading}
+          </h1>
           <div className="flex flex-wrap gap-2">
             {chips.map((c) => (
               <span className="chip" key={c}>
@@ -811,14 +773,7 @@ export default function App() {
               storage is unavailable.
             </p>
           )}
-          {shared !== null ? (
-            <SharedPage
-              key={shared}
-              ids={shared}
-              feedback={feedback}
-              onFeedback={handleFeedback}
-            />
-          ) : library ? (
+          {library ? (
             <LibraryPage
               profile={location.pathname === '/profile'}
               feedback={feedback}
@@ -870,8 +825,6 @@ export default function App() {
             </div>
           ) : (
             <HomePage
-              party={party}
-              changeParty={setParty}
               options={options}
               prompt={prompt}
               edit={(value) => {
