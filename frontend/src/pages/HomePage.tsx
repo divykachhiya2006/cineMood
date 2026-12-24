@@ -211,7 +211,7 @@ export function PreferencePanel({
     <section className="prefs">
       <div className="preference-actions">
         <button
-          className="secondary preference-action"
+          className="preference-action"
           type="button"
           aria-expanded={open}
           aria-controls="options"
@@ -233,7 +233,7 @@ export function PreferencePanel({
         </button>
         <button
           type="button"
-          className="secondary surprise-action"
+          className="surprise-action"
           onClick={surprise}
           disabled={submitting}
         >

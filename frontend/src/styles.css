@@ -307,6 +307,7 @@ button.chip[aria-pressed='true'] {
   box-shadow: 0 0 0 1px #ff754844;
 }
 .primary,
+.preference-actions > button,
 .secondary,
 .link,
 .dismiss {
@@ -404,7 +405,7 @@ button.chip:hover {
   padding: 3px;
 }
 .prefs {
-  margin-top: 24px;
+  margin-top: 16px;
 }
 #options {
   background: var(--panel);
@@ -826,9 +827,6 @@ dialog::backdrop {
     right: 5px;
     top: 5px;
   }
-  .prefs {
-    margin-top: 18px;
-  }
   .secondary,
   .link {
     padding: 0 12px;
@@ -1058,6 +1056,7 @@ dialog .dismiss:hover {
     transition: rotate 300ms var(--ease);
   }
   .tile img,
+  .surprise-action svg,
   .primary svg {
     transition: transform 180ms var(--ease);
   }
@@ -1088,6 +1087,9 @@ dialog .dismiss:hover {
     .tile:enabled:hover,
     .secondary:enabled:hover {
       transform: translateY(-2px);
+    }
+    .surprise-action:enabled:hover svg {
+      transform: rotate(-12deg) scale(1.08);
     }
     .find-picks-action:enabled:hover svg {
       transform: translateX(3px);
@@ -1123,9 +1125,19 @@ dialog .dismiss:hover {
 }
 
 .preference-actions {
-  display: grid;
-  grid-template-columns: auto auto;
-  gap: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+.preference-actions::before {
+  content: '';
+  width: 1px;
+  height: 16px;
+  background: #ffffff30;
+}
+.preference-action {
+  order: -1;
 }
 .preference-actions,
 .home .find-picks-action {
@@ -1135,21 +1147,22 @@ dialog .dismiss:hover {
 .home .find-picks-action {
   position: relative;
   overflow: hidden;
-  min-height: 56px;
+  min-height: 52px;
   margin-top: 12px;
-  border-radius: 16px;
   font-size: 16px;
   font-weight: 750;
-  box-shadow: 0 6px 24px rgb(255 117 72 / 16%);
+  box-shadow: 0 4px 18px rgb(255 117 72 / 10%);
 }
 .preference-actions > button {
-  min-height: 44px;
-  padding-inline: 8px;
+  min-height: 40px;
+  padding-inline: 10px;
   gap: 6px;
   font-size: 14px;
-  background: var(--surface);
-  border-color: #55555e;
-  color: #e6e1eb;
+  font-weight: 500;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  color: #d4d4d8;
 }
 .preference-actions svg {
   flex-shrink: 0;
@@ -1162,22 +1175,31 @@ dialog .dismiss:hover {
   height: 20px;
   padding-inline: 4px;
   border-radius: 999px;
-  background: #473128;
-  color: #ffb298;
+  background: var(--accent);
+  color: var(--canvas);
+  font-weight: 700;
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
 .preference-action[aria-expanded='true'] {
-  border-color: #a5a5af;
+  background: #ffffff0d;
+  color: #fafafa;
 }
 @media (hover: hover) {
   .preference-actions > button:enabled:hover {
-    background: #303038;
-    border-color: #85858f;
+    background: #ffffff10;
+    color: #fafafa;
+  }
+}
+@media (max-width: 767px), (pointer: coarse) {
+  .preference-actions > button {
+    min-height: 44px;
   }
 }
 @media (max-width: 359px) {
   .preference-actions > button {
+    padding-inline: 4px;
+    gap: 4px;
     font-size: 13px;
   }
 }
