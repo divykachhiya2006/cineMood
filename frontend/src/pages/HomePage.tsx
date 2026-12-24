@@ -16,7 +16,7 @@ import {
   SlidersHorizontal,
 } from 'lucide-react'
 import { MoodComposer, type PromptProps } from '../components/MoodComposer'
-import { moodGoals } from '../lib/moodGoals'
+import { emotionDetails, moodGoals } from '../lib/moodGoals'
 import type {
   MediaTypeOption,
   OptionItem,
@@ -129,20 +129,24 @@ export const MoodSelector = memo(function MoodSelector({
             <h3 id="mood-goals-title">How would you like to feel?</h3>
             <span>Optional</span>
           </div>
-          <div className="flex flex-wrap gap-2">
-            {goals.map(({ label, emotions: [emotion] }) => (
-              <button
-                key={label}
-                type="button"
-                className="chip"
-                aria-pressed={desiredEmotion === emotion}
-                onClick={() =>
-                  chooseEmotion(desiredEmotion === emotion ? null : emotion)
-                }
-              >
-                {label}
-              </button>
-            ))}
+          <div className="mood-goal-options">
+            {goals.map((emotion) => {
+              const { label, icon: Icon } = emotionDetails[emotion]
+              return (
+                <button
+                  key={emotion}
+                  type="button"
+                  className="chip"
+                  aria-pressed={desiredEmotion === emotion}
+                  onClick={() =>
+                    chooseEmotion(desiredEmotion === emotion ? null : emotion)
+                  }
+                >
+                  <Icon size={15} aria-hidden="true" />
+                  {label}
+                </button>
+              )
+            })}
           </div>
         </div>
       )}

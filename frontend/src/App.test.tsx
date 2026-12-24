@@ -295,7 +295,7 @@ describe('CineMood full-stack UI integration', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Preferences' }))
     fireEvent.click(screen.getByRole('button', { name: 'Horror' }))
     fireEvent.click(screen.getByRole('button', { name: 'Sad' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Make me laugh' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Amused' }))
     fireEvent.click(screen.getAllByRole('button', { name: /Find my picks/ })[0])
     await screen.findByText('Pick 1')
     expect(sent[0].mood).toBe('sad')

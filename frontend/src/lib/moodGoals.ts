@@ -1,46 +1,42 @@
-export const moodGoals: Record<
-  string,
-  { label: string; emotions: string[] }[]
-> = {
-  sad: [
-    { label: 'Comfort me', emotions: ['comforting'] },
-    { label: 'Make me laugh', emotions: ['funny'] },
-    { label: 'Let me cry', emotions: ['emotional'] },
-    { label: 'Cheer me up', emotions: ['feel-good'] },
-  ],
-  stressed: [
-    { label: 'Help me relax', emotions: ['relaxing'] },
-    { label: 'Comfort me', emotions: ['comforting'] },
-    { label: 'Make me laugh', emotions: ['funny'] },
-  ],
-  bored: [
-    { label: 'Give me excitement', emotions: ['exciting'] },
-    { label: 'Challenge my mind', emotions: ['mind-bending'] },
-    { label: 'Make me laugh', emotions: ['funny'] },
-  ],
-  happy: [
-    { label: 'Keep it uplifting', emotions: ['feel-good'] },
-    { label: 'Make me laugh', emotions: ['funny'] },
-    { label: 'Give me excitement', emotions: ['exciting'] },
-  ],
-  romantic: [
-    { label: 'A love story', emotions: ['romantic'] },
-    { label: 'Something comforting', emotions: ['comforting'] },
-    { label: 'Something emotional', emotions: ['emotional'] },
-  ],
-  adventurous: [
-    { label: 'Explore somewhere new', emotions: ['adventurous'] },
-    { label: 'Give me excitement', emotions: ['exciting'] },
-    { label: 'A fantasy escape', emotions: ['fantasy'] },
-  ],
-  nostalgic: [
-    { label: 'Comfort me', emotions: ['comforting'] },
-    { label: 'Remember the past', emotions: ['nostalgic'] },
-    { label: 'Cheer me up', emotions: ['feel-good'] },
-  ],
-  curious: [
-    { label: 'Challenge my mind', emotions: ['mind-bending'] },
-    { label: 'Solve a mystery', emotions: ['mystery'] },
-    { label: 'Discover something', emotions: ['discovery'] },
-  ],
+import {
+  Brain,
+  Compass,
+  Heart,
+  HeartHandshake,
+  History,
+  Laugh,
+  Leaf,
+  Search,
+  Sparkles,
+  Sun,
+  Telescope,
+  Droplet,
+  Zap,
+} from 'lucide-react'
+
+export const emotionDetails = {
+  comforting: { label: 'Comforted', icon: HeartHandshake },
+  funny: { label: 'Amused', icon: Laugh },
+  emotional: { label: 'Moved', icon: Droplet },
+  'feel-good': { label: 'Uplifted', icon: Sun },
+  relaxing: { label: 'Relaxed', icon: Leaf },
+  exciting: { label: 'Excited', icon: Zap },
+  'mind-bending': { label: 'Challenged', icon: Brain },
+  romantic: { label: 'In love', icon: Heart },
+  adventurous: { label: 'Adventurous', icon: Compass },
+  fantasy: { label: 'Enchanted', icon: Sparkles },
+  nostalgic: { label: 'Nostalgic', icon: History },
+  mystery: { label: 'Intrigued', icon: Search },
+  discovery: { label: 'Inspired', icon: Telescope },
+}
+
+export const moodGoals: Record<string, (keyof typeof emotionDetails)[]> = {
+  sad: ['comforting', 'funny', 'emotional', 'feel-good'],
+  stressed: ['relaxing', 'comforting', 'funny'],
+  bored: ['exciting', 'mind-bending', 'funny'],
+  happy: ['feel-good', 'funny', 'exciting'],
+  romantic: ['romantic', 'comforting', 'emotional'],
+  adventurous: ['adventurous', 'exciting', 'fantasy'],
+  nostalgic: ['comforting', 'nostalgic', 'feel-good'],
+  curious: ['mind-bending', 'mystery', 'discovery'],
 }

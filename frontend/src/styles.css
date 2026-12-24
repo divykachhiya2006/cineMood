@@ -221,38 +221,76 @@ main:has(.home) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 10px 16px;
-  margin-top: 16px;
-  padding: 12px 14px;
-  border-inline-start: 2px solid var(--mood-glow, var(--accent));
-  border-radius: 10px;
-  background: color-mix(
-    in srgb,
-    var(--mood-glow, var(--accent)) 6%,
-    var(--panel)
-  );
-  text-align: start;
+  margin-top: 20px;
 }
 .mood-goals-heading {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   align-items: baseline;
   gap: 2px 8px;
 }
 .mood-goals-heading h3 {
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 500;
 }
 .mood-goals-heading span {
   color: var(--muted);
   font-size: 12px;
 }
+.mood-goal-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.mood-goals button.chip {
+  min-height: 38px;
+  gap: 6px;
+  padding: 6px 12px;
+  background: #ffffff08;
+  border-color: #ffffff26;
+  font-weight: 500;
+}
+.mood-goals button.chip:hover {
+  border-color: #ffffff59;
+}
 .mood-goals button.chip[aria-pressed='true'] {
   --accent: var(--mood-glow, #ff7548);
   color: #fafafa;
-  background: color-mix(in srgb, var(--accent) 20%, var(--panel));
+  background: color-mix(in srgb, var(--accent) 14%, var(--panel));
   border-color: var(--accent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+@media (max-width: 767px) {
+  .mood-goals {
+    flex-direction: column;
+  }
+  .mood-goals button.chip {
+    min-height: 44px;
+  }
+}
+@media (max-width: 479px) {
+  .mood-goals button.chip {
+    padding-inline: clamp(5px, 10vw - 27px, 12px);
+    font-size: 12px;
+  }
+  .mood-goals .chip svg {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mood-goals {
+    animation: show-goals 200ms var(--ease);
+  }
+  @keyframes show-goals {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
 }
 .tile,
 .secondary,
