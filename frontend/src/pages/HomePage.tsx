@@ -22,6 +22,7 @@ import {
   SlidersHorizontal,
 } from 'lucide-react'
 import { MoodComposer, type PromptProps } from '../components/MoodComposer'
+import { MoodIcon } from '../components/MoodIcon'
 import { emotionDetails, moodGoals } from '../lib/moodGoals'
 import type {
   MediaTypeOption,
@@ -88,13 +89,7 @@ export function MoodCard({
       onClick={() => choose(selected ? '' : item.value)}
       style={{ '--tone': tone } as CSSProperties}
     >
-      <img
-        src={'/moods/' + item.label + '.svg'}
-        alt=""
-        onError={(e) => {
-          e.currentTarget.style.display = 'none'
-        }}
-      />
+      <MoodIcon mood={item.value} />
       {item.label}
       {selected && (
         <Check className="mood-check" strokeWidth={3} aria-hidden="true" />

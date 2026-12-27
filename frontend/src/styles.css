@@ -389,10 +389,6 @@ button.chip:hover {
     border-color: color-mix(in srgb, var(--tone) 45%, var(--line));
   }
 }
-.tile img {
-  width: 58px;
-  height: 58px;
-}
 .mood-check {
   position: absolute;
   right: 10px;
@@ -935,10 +931,6 @@ dialog::backdrop {
     gap: 6px;
     border-radius: 14px;
   }
-  .tile img {
-    width: 40px;
-    height: 40px;
-  }
   .mood-check {
     width: 14px;
     height: 14px;
@@ -1168,13 +1160,9 @@ dialog .dismiss:hover {
   .preference-action svg:last-child {
     transition: rotate 300ms var(--ease);
   }
-  .tile img,
   .surprise-action svg,
   .primary svg {
     transition: transform 180ms var(--ease);
-  }
-  .tile[aria-pressed='true'] img {
-    transform: scale(1.09);
   }
   .mood-check {
     animation: reveal 170ms;

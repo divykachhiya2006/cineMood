@@ -1,0 +1,196 @@
+/* Keep the larger artwork inside the original card height. */
+.tile .mood-icon {
+  position: relative;
+  flex: none;
+  width: 58px;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
+.mood-icon img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+
+.tile[aria-pressed='true'] .mood-icon {
+  filter: brightness(1.1);
+}
+
+@media (max-width: 639px) {
+  .tile .mood-icon {
+    width: 44px;
+    margin: -2px;
+  }
+}
+
+.mood-icon .detail {
+  display: none;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tile {
+    transition-duration: 250ms;
+  }
+
+  .mood-icon {
+    transition:
+      transform 250ms var(--ease),
+      filter 250ms;
+  }
+
+  .tile:hover .mood-icon {
+    transform: translateY(-3px) scale(1.08);
+  }
+
+  .tile:hover [data-mood='happy'] img {
+    animation: mood-bounce 550ms ease-out;
+  }
+
+  .tile:hover [data-mood='romantic'] img {
+    animation: mood-heartbeat 700ms ease-in-out;
+  }
+
+  /* Detail coordinates are percentages of the square WebP canvas. */
+  .mood-icon .detail {
+    display: block;
+  }
+
+  [data-mood='sad'] .detail {
+    clip-path: polygon(74% 50%, 84% 64%, 83% 76%, 66% 76%, 65% 64%);
+    transform-origin: 74% 50%;
+  }
+
+  .tile:hover [data-mood='sad'] .detail {
+    animation: mood-tear 850ms ease-in-out;
+  }
+
+  /* Cover the open eyes only during the blink, keeping the lids fixed. */
+  .tile:hover [data-mood='bored']::after {
+    content: '';
+    position: absolute;
+    inset: 45% 20% 42%;
+    background: linear-gradient(110deg, #c084ff, #ac64ec 70%, #9852dc);
+  }
+
+  [data-mood='bored'] .detail {
+    z-index: 1;
+    clip-path: inset(45% 20% 42%);
+    transform-origin: 50% 45%;
+  }
+
+  .tile:hover [data-mood='bored'] .detail {
+    animation: mood-blink 900ms ease-in-out;
+  }
+
+  [data-mood='stressed'] img:first-child {
+    clip-path: inset(23% 0 0);
+  }
+
+  [data-mood='stressed'] .detail {
+    clip-path: inset(0 0 77%);
+    transform-origin: 52% 18%;
+  }
+
+  .tile:hover [data-mood='stressed'] .detail {
+    animation: mood-wobble 700ms ease-in-out;
+  }
+
+  [data-mood='adventurous'] .detail {
+    clip-path: circle(29% at 51% 56%);
+    transform-origin: 51% 56%;
+  }
+
+  .tile:hover [data-mood='adventurous'] .detail {
+    animation: mood-wobble 850ms ease-in-out;
+  }
+
+  [data-mood='nostalgic'] .detail {
+    clip-path: circle(9% at 32% 50%);
+    transform-origin: 32% 50%;
+  }
+
+  [data-mood='nostalgic'] .detail:last-child {
+    clip-path: circle(9% at 67% 44%);
+    transform-origin: 67% 44%;
+  }
+
+  .tile:hover [data-mood='nostalgic'] .detail {
+    animation: mood-reel 850ms ease-in-out;
+  }
+
+  [data-mood='curious'] img:first-child {
+    clip-path: polygon(
+      0 0,
+      68% 0,
+      68% 17%,
+      80% 32%,
+      100% 32%,
+      100% 100%,
+      0 100%
+    );
+  }
+
+  [data-mood='curious'] .detail {
+    clip-path: polygon(68% 0, 100% 0, 100% 32%, 80% 32%, 68% 17%);
+    transform-origin: 82% 16%;
+  }
+
+  .tile:hover [data-mood='curious'] .detail {
+    animation: mood-sparkle 650ms ease-in-out;
+  }
+}
+
+@keyframes mood-bounce {
+  35% {
+    transform: translateY(-3px);
+  }
+  70% {
+    transform: translateY(1px);
+  }
+}
+
+@keyframes mood-tear {
+  55% {
+    transform: scaleY(1.15);
+  }
+}
+
+@keyframes mood-blink {
+  45%,
+  55% {
+    transform: scaleY(0.05);
+  }
+}
+
+@keyframes mood-heartbeat {
+  25%,
+  65% {
+    transform: scale(1.07);
+  }
+  45% {
+    transform: scale(1);
+  }
+}
+
+@keyframes mood-wobble {
+  35% {
+    transform: rotate(12deg);
+  }
+  70% {
+    transform: rotate(-6deg);
+  }
+}
+
+@keyframes mood-reel {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes mood-sparkle {
+  45% {
+    transform: scale(1.22) rotate(18deg);
+    filter: brightness(1.4);
+  }
+}
