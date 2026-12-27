@@ -1,0 +1,101 @@
+group,query,language,excluded,minutes,media
+stressed,My head is buzzing after five meetings. I need to slow down.,,,,movie
+stressed,I'm burnt out from studying and could use a quiet evening.,,,,movie
+stressed,I'm stressed and want to see someone cooking in a small town.,,,,movie
+stressed,"Tension hai, kuch halka phulka Hindi dekhna hai.",hi,,,movie
+stressed,I'm anxious before an interview. Nothing scary please.,,horror,,movie
+stressed,It's been a hectic day and I'd like a soothing English film.,en,,,movie
+stressed,I'm frazzled after a traffic jam and need a silly comedy.,,,,movie
+stressed,I am stressed and want a short Tamil comedy tonight.,ta,,,movie
+stressed,I feel stressed and want a peaceful story without crime.,,crime,,movie
+stressed,I'm on edge and need an easy watch before sleep.,,,,movie
+stressed,I am overwhelmed by deadlines. A Gujarati film would help.,gu,,,movie
+stressed,I am stressed and want a feel-good movie under 105 minutes.,,,105,movie
+stressed,My mind is racing. A gentle series might help.,,,,series
+stressed,I'm worn out from work and want to laugh with friends.,,,,movie
+stressed,I need to decompress after a night shift.,,,,movie
+stressed,I am stressed and need a Telugu comedy to unwind.,te,,,movie
+stressed,I'm anxious and want a cozy English series without horror.,en,horror,,series
+stressed,I feel stressed and want something cheerful in Hindi under 125 minutes.,hi,,125,movie
+stressed,I feel overwhelmed and want quiet countryside life.,,,,movie
+stressed,I need a low stress comedy with my parents.,,,,movie
+stressed,I'm stressed and want a story about a bakery.,,,,movie
+stressed,I feel anxious and need something mild without a thriller.,,thriller,,movie
+stressed,I want to switch off after a stressful presentation.,,,,movie
+stressed,I'm stressed and would like a funny family movie tonight.,,,,movie
+stressed,I'm overwhelmed and want to relax with an English sitcom.,en,,,series
+mixed,I am sad but I want to laugh until my cheeks hurt.,,,,movie
+mixed,I am stressed yet excited and want a funny story about friends.,,,,movie
+mixed,I feel happy but exhausted and want something calm.,,,,movie
+mixed,I am lonely and anxious and need a comforting film.,,,,movie
+mixed,I feel sad and nostalgic. Show me childhood memories.,,,,movie
+mixed,I'm excited but nervous. I want a relaxing comedy.,,,,movie
+mixed,I feel anxious but I want an action movie to distract me.,,,,movie
+mixed,I'm sad but hopeful and want something uplifting without romance.,,romance,,movie
+mixed,I am bored and stressed and want a gentle comedy in Hindi.,hi,,,movie
+mixed,I'm lonely but in the mood for a romance.,,,,movie
+mixed,I feel stressed and sad but need a happy ending.,,,,movie
+mixed,I'm feeling down but I want an inspiring story about perseverance.,,,,movie
+mixed,I am stressed but craving a mystery movie.,,,,movie
+mixed,I feel overwhelmed and homesick. I want a warm family story.,,,,movie
+mixed,I feel happy and nervous about moving. Something cozy please.,,,,movie
+mixed,I'm sad but want to go on an adventure.,,,,movie
+mixed,I'm stressed but curious about space. Show me a documentary.,,,,movie
+mixed,I feel nostalgic and joyful and want a funny school story.,,,,movie
+mixed,I am heartbroken but I want to laugh without romance.,,romance,,movie
+mixed,I feel tired and anxious and want a quiet English movie.,en,,,movie
+mixed,I feel happy but also a little lonely. I want a comforting series.,,,,series
+mixed,I'm stressed and bored. A funny Tamil movie please.,ta,,,movie
+mixed,I am sad and want an emotional film that makes me cry.,,,,movie
+mixed,I'm tired yet restless and want a relaxing movie under 90 minutes.,,,90,movie
+mixed,I feel anxious but would love a romantic comedy.,,,,movie
+happy,I feel elated after finishing a big project.,,,,movie
+happy,I am cheerful and want a funny Hindi film tonight.,hi,,,movie
+happy,I feel happy and want a story about a reunion.,,,,movie
+happy,I am joyful and want a playful animated movie.,,,,movie
+happy,I am happy and want something funny under 95 minutes.,,,95,movie
+happy,I am on cloud nine and want a Gujarati comedy.,gu,,,movie
+happy,I feel happy and want an English comedy series with friends.,en,,,series
+happy,I got a new job and I feel happy today.,,,,movie
+happy,I am happy and want an uplifting story without crime.,,crime,,movie
+happy,I am cheerful and want to laugh with my siblings.,,,,movie
+sad,I am sad and want a reassuring film about starting over.,,,,movie
+sad,I feel down and need a Tamil film about friendship.,ta,,,movie
+sad,I am sad and want a gentle English comedy.,en,,,movie
+sad,I'm sad and I need a movie about kindness.,,,,movie
+sad,I feel blue and want something comforting under 115 minutes.,,,115,movie
+sad,"Mood off hai, Hindi comedy suggest karo.",hi,,,movie
+sad,I'm sad and want a cozy series tonight.,,,,series
+sad,I am sad and want a hopeful movie without horror.,,horror,,movie
+sad,I feel down and need something uplifting with friends.,,,,movie
+sad,I am sad and want a movie about finding a new family.,,,,movie
+romantic,I feel romantic and want a story about second chances.,,,,movie
+romantic,I want an English romance about strangers meeting.,en,,,movie
+romantic,I am romantic and want a film about long distance love.,,,,movie
+romantic,I want a Hindi romance for our anniversary.,hi,,,movie
+romantic,I am romantic and want a story about childhood sweethearts.,,,,movie
+romantic,I want a Tamil romance without crime.,ta,crime,,movie
+romantic,I feel romantic and want a love story under 115 minutes.,,,115,movie
+romantic,I am romantic and want a cozy date night movie.,,,,movie
+romantic,I want a romantic English series about relationships.,en,,,series
+romantic,I feel romantic and want a film about a chance encounter.,,,,movie
+adventurous,I am adventurous and want to explore ancient ruins.,,,,movie
+adventurous,Show me an adventure about searching for buried gold.,,,,movie
+adventurous,I want a Hindi adventure film without horror.,hi,horror,,movie
+adventurous,I feel adventurous and want a journey through space.,,,,movie
+adventurous,I want a fantasy series about a dangerous quest.,,,,series
+curious,I feel curious about alternate timelines.,,,,movie
+curious,I want an English documentary on science.,en,,,movie
+curious,I feel curious and want a puzzle about memory.,,,,movie
+curious,I want a mystery series with unexpected twists.,,,,series
+curious,I feel curious and want a time loop film.,,,,movie
+bored,I feel bored and need a thrilling escape.,,,,movie
+bored,I want a fast Hindi action film.,hi,,,movie
+bored,I am bored and want a suspenseful series.,,,,series
+bored,I feel bored and want an exciting movie under 110 minutes.,,,110,movie
+bored,I feel restless and want a chase movie without horror.,,horror,,movie
+nostalgic,I am nostalgic and want a film about old classmates.,,,,movie
+nostalgic,I feel nostalgic and want a Hindi story about school.,hi,,,movie
+nostalgic,I feel nostalgic and want memories of summer holidays.,,,,movie
+nostalgic,I am nostalgic and want an English film about growing up.,en,,,movie
+nostalgic,I feel nostalgic and want a series about childhood.,,,,series

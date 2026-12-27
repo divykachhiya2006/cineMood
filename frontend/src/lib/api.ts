@@ -307,6 +307,9 @@ export async function postRecommendations(
       'The API returned an invalid recommendations response.',
     )
   }
+  // Keep older API responses from showing withdrawn titles during rollouts.
+  const withdrawn = new Set(['movie:646302', 'movie:1222724', 'movie:1752936'])
+  data.results = data.results.filter((item) => !withdrawn.has(item.id))
   return data as unknown as RecommendationResponse
 }
 

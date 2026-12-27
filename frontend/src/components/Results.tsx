@@ -123,7 +123,7 @@ function PosterImage({
   loading?: 'eager' | 'lazy'
 }) {
   const [brokenUrl, setBrokenUrl] = useState<string | null>(null)
-  const url = asset?.sizes.w342 ?? asset?.url ?? null
+  const url = asset?.sizes.w500 ?? asset?.sizes.w342 ?? asset?.url ?? null
   const isBroken = !url || brokenUrl === url
 
   if (isBroken) {
@@ -149,6 +149,8 @@ function PosterImage({
 
   return (
     <img
+      key={url}
+      className="catalog-poster"
       src={url}
       srcSet={buildSrcSet(asset)}
       sizes={sizes}

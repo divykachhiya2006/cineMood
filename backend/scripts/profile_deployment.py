@@ -35,16 +35,29 @@ def main():
         for media in ("movie", "series", "both"):
             start = time.perf_counter()
             response = engine.recommend(RecommendationRequest(mood="happy", media_type=media))
-            results.append({"media": media, "mode": response["mode"],
-                            "ids": [r["id"] for r in response["results"]],
-                            "seconds": round(time.perf_counter() - start, 3),
-                            "rss_mib": round(process.memory_info().rss / 2**20, 1)})
+            results.append(
+                {
+                    "media": media,
+                    "mode": response["mode"],
+                    "ids": [r["id"] for r in response["results"]],
+                    "seconds": round(time.perf_counter() - start, 3),
+                    "rss_mib": round(process.memory_info().rss / 2**20, 1),
+                }
+            )
     finally:
         stop.set()
         monitor.join()
-    print(json.dumps({"initialization_seconds": round(startup, 3),
-                      "initialized_rss_mib": round(initialized, 1),
-                      "sampled_peak_mib": round(peak / 2**20, 1), "requests": results}, indent=2))
+    print(
+        json.dumps(
+            {
+                "initialization_seconds": round(startup, 3),
+                "initialized_rss_mib": round(initialized, 1),
+                "sampled_peak_mib": round(peak / 2**20, 1),
+                "requests": results,
+            },
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":

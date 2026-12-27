@@ -877,4 +877,361 @@ The local Playwright audit `node .cache/cinemood-audit/feedback-preview.cjs`
 verified keyboard dismissal, focus return, a single open disclosure, set and
 clear responses from FastAPI, and layout at 320, 390, 768, and 1440 pixels.
 The audit used local feedback storage settings with Supabase writes disabled.
-The frontend change is local to the publishing checkout.
+Deployed frontend commit `c008a83` through Vercel. The
+`feedback-production.cjs` audit loaded the live results page, selected Already
+seen, and removed the response in an isolated browser session. The production
+API returned HTTP 202 with `stored: true` for both actions. A Supabase readback
+confirmed the `set` and `clear` events under `already_seen`.
+
+## 2026-12-23 — Live feedback effect check
+
+Ran `node .cache/cinemood-audit/feedback-effects-production.cjs` against the
+live Vercel site in an isolated browser session. Good fit on Inception and
+Not for me on Interstellar each returned HTTP 202 with `stored: true`.
+A Supabase readback confirmed `good_fit` and `not_for_me` event rows.
+The next recommendation request included Inception's three genres in
+`liked_genres` and Interstellar's ID in `exclude_ids`. The API returned HTTP
+200 with two results, neither of which was the excluded title.
+
+## V3.0 mood goals and results refinement
+
+Added an optional desired experience after mood selection. The selected goal is
+sent through the existing `desired_emotions` recommendation contract. Results
+now offer tone refinements and a shorter runtime request. Refinement keeps the
+original media, language, companion, and genre exclusions. It starts a fresh
+search so earlier results can still qualify for the new goal.
+
+Frontend checks in the publishing checkout: `npm test` passed 23 tests,
+`npm run lint` passed, and `npm run build` passed. The new integration test
+checks a sad-to-funny choice followed by shorter and lighter refinements.
+`git diff --check` passed. Repository-wide `npm run format:check` still reports
+five existing files outside this change.
+
+Deployed frontend commit `cc7e265` with `git push origin main`. Vercel served
+the new bundle on the production site. `node .cache/cinemood-audit/v3-production.cjs`
+passed in headless Edge at 1440px and 390px. The six live requests each returned
+HTTP 200 and eight semantic recommendations. The audit verified Sad → Make me
+laugh, Shorter picks lowering the runtime cap from 120 to 90 minutes, and
+Something lighter keeping the shorter cap. All results respected the English
+movie filter and horror exclusion. Safari and physical phones were not tested.
+
+### Mood goal layout
+
+Moved the optional mood goal into the mood selection section. The heading and
+choices share one row when space permits, and the choices wrap beneath the
+heading on smaller screens. The selection uses the active mood color.
+
+`npm test` passed all 23 tests. `npm run lint` and `npm run build` passed.
+`node .cache/cinemood-audit/mood-goals-layout.cjs` verified the local layout,
+keyboard selection, and clearing the mood in headless Edge at 320, 390, 768,
+and 1440 pixels.
+
+Deployed layout commit `7b58640` with `git push origin main`.
+`node .cache/cinemood-audit/mood-goals-layout.cjs --production` confirmed the
+new Vercel bundle and passed at 1440px desktop and 390px mobile emulation in
+Edge. The choices sat beside the heading on desktop and wrapped below it on
+mobile. Both widths passed the overflow and selection checks. The production
+API returned eight semantic recommendations per run for Sad → Make me laugh.
+Mobile verification used emulation.
+
+## V3.1 watchlist and taste profile
+
+Added browser storage for saved movies and series, a saved mood filter,
+details and feedback on the watchlist. The profile counts current reactions
+and uses the same top genres as the recommendation request. Older feedback
+supports genre and format counts. New Good fit entries can also include the
+search mood and original language. Clearing feedback preserves saved titles.
+
+In the publishing frontend, `npm test` passed 24 tests including legacy
+feedback and watchlist persistence. `npm run lint`, `npm run build` and
+`git diff --check` passed. From the workspace root,
+`node .cache/cinemood-audit/v31.cjs` checked FastAPI health and real local
+recommendations with remote feedback storage disabled. Headless Edge verified
+saving, reloading, mood filtering, details, feedback, reset and removal.
+Layout checks passed at 320, 390, 768 and 1440px. Browser data stays on the
+current device. Physical phones and Safari remain untested. Deployment awaits
+the user's instruction.
+
+### V3.1 library design review
+
+The watchlist pairs posters with runtime, genres and feedback. Desktop cards
+include a synopsis. Added format filters alongside the saved mood selector.
+The profile groups feedback totals in a ring with labeled counts and places
+genres beside it on wide screens. Mobile navigation uses a dedicated row.
+
+npm test passed 24 tests. npm run lint and npm run build passed. The local
+node .cache/cinemood-audit/v31.cjs run verified format and mood filtering,
+saved details, reload, profile reset and removal with Edge and local FastAPI.
+Both pages passed overflow checks at 320, 390, 768 and 1440px. The design
+is local and awaits deployment approval.
+
+### V3.1 production release
+
+Pushed 35b9114 to main. The live Vercel site passed node
+.cache/cinemood-audit/v31-live.cjs at 1440px and 390px in Edge.
+Each isolated browser session received eight semantic picks. Verified saved
+titles across reloads, format and mood filters, details, profile totals and
+top genres, reset independent of saved titles, removal and horizontal fit.
+The mobile run used touch emulation. Test feedback uploads were blocked.
+
+## V3.2 discovery preview
+
+More like this uses similar_to with a composite ID to retrieve the selected
+title's stored vector or lexical document. It keeps hard filters, excludes
+the seed and uses the configured similarity weights. Hidden gems filters
+movies before ranking to ratings of at least 7 and 100–999 votes. Series
+lack comparable vote counts. Replace requests one unseen result and keeps
+the original list when none is available or the request fails.
+
+Frontend npm test passed 25 tests, npm run lint and npm run build passed.
+Backend Ruff checks passed on edited Python files. Python -m pytest
+tests/test_recommender.py tests/test_api_integration.py -q passed 64 tests
+and skipped one missing local artifact check. The workspace audit
+node .cache/cinemood-audit/v32.cjs used the prepared development catalog
+and publishing API. Health and real semantic requests passed, including
+similarity from results and watchlist, return to original results, replacing
+one pick, hidden gem thresholds, and simulated replacement network failure.
+Checked overflow at 320, 390 and 1440px in Edge. Human relevance evaluation
+remains open. Both backend and frontend await deployment instruction.
+
+### V3.2 production deployment
+
+Pushed b89bb2d to main. The frontend reached production first. Render briefly
+rejected similar_to with 422, then accepted both V3.2 fields. Reran node
+.cache/cinemood-audit/v32-live.cjs on cine-mood-iota.vercel.app. All 12
+requests returned HTTP 200 in semantic mode across Edge desktop at 1440px
+and mobile touch emulation at 390px. Verified one replacement with seven
+picks preserved, similar titles from results and watchlist, original list
+restoration, gem eligibility, toggle off and horizontal fit. Physical mobile
+devices remain untested.
+
+### Remove results refinement panel
+
+Removed the Refine these picks panel and its unused handler, presets and
+styles. Updated the existing mood goal test to retain its request assertions
+and verify that the results refinement panel is absent. npm test passed all
+25 tests and npm run lint passed. This change is local.
+The frontend production build also passed.
+
+### Panel removal production verification
+
+Deployed 517baf5 with git push origin main. The public Vercel bundle omits
+the refinement panel. node .cache/cinemood-audit/remove-refinement-live.cjs
+passed in Edge at 1440px and 390px with mobile touch emulation. Each run
+used Sad and Make me laugh, received eight semantic results with HTTP 200,
+and verified no refinement panel or Shorter picks button, visible discovery
+actions and no horizontal overflow. Physical phones were not tested.
+
+### Remove reasons from recommendation grid cards
+
+Removed the Why this pick disclosures from the grid cards and their unused
+CSS. The top match component and its rendered explanation are preserved.
+The existing integration test now verifies the grid reason is absent and
+the top match reason is visible. All 25 frontend tests, lint and build
+passed. git diff --check passed. This update is local.
+
+### Card explanation removal deployment
+
+Published 57fb973 through GitHub main. The public Vercel bundle and
+node .cache/cinemood-audit/remove-card-reasons-live.cjs passed at 1440px
+desktop and 390px mobile touch emulation in Edge. Both real searches
+returned eight semantic recommendations with HTTP 200. Verified no grid
+reason disclosures and confirmed the top match still displays Why this fits
+with the full API reason. No horizontal overflow was observed.
+
+## CineMood v4.0 local group viewing and sharing
+
+Couple supports two people and Friends supports two to six on one device.
+Each distinct choice contributes once through the existing desired_emotions
+control. Shared links carry up to eight ordered catalog IDs. Recipients can
+open available titles even if a lookup fails. No API or model changes.
+
+- Frontend npm test passed 28 tests. npm run lint and npm run build passed.
+- Prettier --check passed for all nine changed frontend files. npm run
+  format:check flagged six untouched files in intro, API, config and Vite.
+- node .cache/cinemood-audit/v40.cjs from the workspace passed the local
+  API health check, real recommendations, copy action, nested dialog dismissal,
+  fresh-session ordered lists and single-title links in Edge at 1440px and
+  touch emulation at 390px and 320px. No horizontal overflow observed.
+- Native OS sharing was not sent. Remote group voting is outside this version.
+  Deployment and production verification await user instruction.
+
+## CineMood v4.0 production verification
+
+git push origin main published d49a8c4. Production served index-KU9QaudC.js.
+node .cache/cinemood-audit/v40-live.cjs passed both Couple and Friends
+in Edge at 1440px desktop and 390px mobile touch emulation. All four requests
+sent the selected emotions and viewing context and returned HTTP 200 with
+eight semantic recommendations. Copy link succeeded. Fresh sessions showed
+the same ordered titles and the correct single title. No horizontal overflow.
+Native OS sharing to third parties and physical devices were not tested.
+
+## Rollback of CineMood v4.0
+
+git revert --no-edit d49a8c4 and git push origin main published e1ab725.
+git diff 57fb973 HEAD showed identical committed trees. The local progress
+notes remain separate. node .cache/cinemood-audit/rollback40.cjs passed
+against production index-BNHycrKA.js on 1440px Edge and 390px touch
+emulation. Both returned eight semantic picks and retained the top match
+reason. Group and sharing controls are gone. No further deployment pending.
+
+## Compact mood follow-up (local)
+
+Centered the question and options inline from 768px and stacked them into
+two rows on smaller screens. Short labels preserve the existing emotion
+values. Icons hide below 480px. Selected options use the mood color.
+
+- `npm run lint`, `npm test` (25 tests), and `npm run build` passed.
+- `npm run format:check` flagged nine existing files. The original
+  `src/App.test.tsx` also failed Prettier before the label change.
+- `node goals-layout.cjs` from the workspace's local .cache/cinemood-audit
+  directory checked the built frontend in headless Edge with reduced motion
+  and external requests blocked. All eight moods passed layout and selection
+  checks at 320, 360, 375, 390, 480, 640, 767, 768, 1024 and 1440px.
+- Safari and physical phones remain untested. No deployment performed.
+
+### Compact mood follow-up in production
+
+`git push origin main` published 9d01ecb. The live site served index-D95nkhu6.js.
+`node goals-live.cjs` in .cache/cinemood-audit passed all eight moods at
+1440, 768, 767, 390 and 320px in Edge. Verified centering, row placement,
+no horizontal overflow and selection toggling. Mobile used touch emulation.
+Physical phones and Safari remain untested.
+
+### Homepage actions (local review)
+
+Borderless secondary buttons, divider, orange preference count and a
+52px primary button with lighter shadow. npm test (25 tests), npm run lint,
+npm run build and Prettier checks for both changed files passed.
+Local headless Edge (node actions.cjs in .cache/cinemood-audit) verified
+320, 360, 390, 768 and 1440px with and without an active filter, plus hover
+and reduced motion. Physical devices and Safari untested. Awaiting review
+before deployment.
+
+### Homepage actions in production
+
+git push origin main published 0c79136. After the previous bundle cleared,
+node actions-live.cjs in .cache/cinemood-audit passed on index--qq0Hz0T.js
+in Edge at 1440 and 768px and touch emulation at 390, 360 and 320px.
+Verified preference toggles, no overflow, 52px CTA, 12px gap, desktop hover
+and reduced motion. Safari and physical phones remain untested.
+
+### Expanded Preferences (local review)
+
+Four native selects with icons, two columns from 360 to 767px, one below
+360px. The common genre subset is a display choice. Show all exposes the
+catalog and collapsed exclusions remain removable. Reset all stays beside
+the disclosure. Recommendation values are unchanged.
+
+npm run build, npm test (25 tests) and npm run lint passed. Local Edge
+(node new-panel.cjs in .cache/cinemood-audit) checked 320, 360, 390, 768
+and 1440px with offline fallback options and reduced motion. Verified
+expanded and collapsed genres, individual removal, reset and no horizontal
+overflow. Live catalog, Safari and physical devices were not tested.
+Awaiting preview approval before deployment.
+
+### Preferences production verification
+
+git push origin main published d12e656. node live-panel.cjs in
+.cache/cinemood-audit passed on index-CRiOqNZL.js with all 31 live genres.
+Edge verified 1440 and 768px plus 390, 360 and 320px touch emulation,
+column counts, no horizontal overflow, genre expansion, individual
+removal and reset. Physical devices and Safari remain untested.
+
+## December 24, 2026 — TMDB integration and v3 evaluation
+
+Audited 25,454 titles, the Kaggle TMDB IDs, TVMaze IDs, IMDb supplement, reviewed scores, ONNX pipeline and separate publishing checkout. Added the optional async TMDB client, bounded discovery, backup-first SQLite migration, provider mapping, incremental sync, artifact validation and release preflight. The layouts now include poster loading states, season and episode data and source-aware credits.
+
+The working app retains strict mood admission and publishing retains soft mood scoring. Specific topics take priority over general mood reviews. See the [evaluation](recommendation-engine-v3.md).
+
+### Checks
+
+- Used the existing Python 3.12 environment for `python -m ruff check .`, `python -m ruff format --check .` and `python -m pytest -q` in each backend. Ruff passed. The working suite passed 204 tests and the publishing suite passed 205. The latter used backend paths pointing to the working DB, embeddings and model.
+- `python scripts/validate_tmdb_catalog.py` passed with 20,454 movies, 5,000 series, no live API mappings and matching vector identities, hashes, model revision and fingerprint. `python scripts/update_embeddings.py --dry-run` found 25,454 reusable and zero changed vectors. An in-memory migration on a copy of the real DB passed integrity and foreign key checks, with the original timestamp unchanged. Mock pilot tests covered retry, redaction, backup, dry run, mixed IDs, interruption and resume.
+- Ran `python scripts/test_recommendations.py --query "I want an adventurous treasure hunting movie."`, `python scripts/benchmark_engine.py --output data/benchmark-v3.json` and, in both backends, `python scripts/evaluate_v3.py --version 2 --output data/eval-v2.json` and `--version 3 --output data/eval-v3-final.json`. The 22 semantic cases per method met all checked constraints on returned picks with no within-response duplicates. The working comparison returned 129 then 147 picks. Publishing returned 174 then 168. V3 had eight treasure mentions in both checkouts. The strict Hindi comfort query still returned no results. No independently graded top eights were available.
+- Ran temporary loopback Uvicorn, `python scripts/check_health.py --base-url <loopback-url>`, readiness, real movie and TV requests and detail lookups. Health passed, readiness reported semantic, and three recommendation POSTs returned HTTP 200 with eight results each. A cold request took 13.262 seconds under load. The final publishing `python -m scripts.profile_deployment` run sampled a peak of 507.9 MiB. A 512 MiB instance leaves insufficient headroom.
+- Ran `npm run lint`, `npm test`, `npm run build` and `npm run format:check` in both frontends. ESLint and both production builds passed. Vitest passed 23 working and 25 publishing tests. Prettier passed on all edited frontend files. Whole-tree checks still report the three existing intro files in both copies and publishing's `src/lib/api.ts`, `src/lib/config.ts` and `vite.config.ts`. Left those unrelated files untouched.
+
+### Pending live work
+
+`python scripts/sync_tmdb_catalog.py --check-auth` could not connect. A credential-free HTTPS diagnostic also timed out. Key validity is undetermined. `python scripts/sync_tmdb_catalog.py --pilot --dry-run` stopped at the permission check. The official terms page was unavailable and the published transcription indicates restrictions. Confirm permission for ML, caching, embeddings and any private release before enabling those operations. No live pilot, full acquisition, catalog publication or deployment took place. Verify CDN assets on a connected network, evaluate after a permitted pilot, collect blinded labels and profile again before deployment.
+
+## December 24, 2026 - TMDB connectivity and licensing follow-up
+
+The default API hostname timed out on the local network. Added a fixed HTTPS fallback to api.tmdb.org on connection timeout, within the existing retry budget. No OS resolver changes. The working backend's `python scripts/sync_tmdb_catalog.py --check-auth` succeeded with the configured key. No titles were fetched. Both backends passed `python -m pytest tests/test_tmdb.py -q` (10 tests each) and Ruff lint and format checks on the changed Python files.
+
+Retrieved the [official terms](https://www.themoviedb.org/api-terms-of-use) directly over certificate-verified HTTPS using public DNS for the document request. Sections 1.A and 1.C restrict use in ML applications. The standard agreement does not authorize this pilot. The import gate remains closed. No live sync, recommendation retest, deployment or catalog changes were made. Review the existing dataset and artwork rights separately before production use.
+
+## December 24, 2026 - Local movie feedback and API rollback
+
+The earlier TMDB sync instructions are historical. Removed the API integration, sync tooling and provider configuration from both copies. Kept existing poster attribution, local catalog, embeddings and private environment files. No import or deployment took place.
+
+Added request-scoped feedback ranking to semantic v3 and wired movie feedback through both clients. See the [method and limitations](recommendation-engine-v3.md#movie-feedback).
+
+- Ran `python -m ruff check .`, `python -m ruff format --check .` and `python -m pytest -q` in both backends. Checks passed with 196 working and 197 publishing tests. A temporary working Uvicorn server passed `python scripts/check_health.py --base-url <loopback-url>`.
+- Ran `npm run lint`, `npm test` and `npm run build` in both frontends. Both builds and lint passed with 23 working and 25 publishing tests.
+- Ran `python -m scripts.evaluate_feedback` in both copies using the working catalog and model. Each returned eight picks and eight fresh adjusted picks for adventure treasure hunting and Gujarati comedy. Editorial pair agreement reached 67.1%. Collect independent viewer feedback before drawing conclusions about user satisfaction, especially for happy requests.
+
+## Movie personalization and mood evaluation
+
+Added mood expressions, milestone and bittersweet query context, a regularized ranker using genres and centered MiniLM vectors, persistent browser feedback and a per-mood good-fit count. The working app accepts comedy plus semantic support for broad happy requests and screens out intense genres and distressing themes. Explicit tone and hard filters still apply.
+
+Ran `python -m scripts.compare_ranking` with the local model and catalog. Two stratified folds per mood use opposite-fold editorial grades as simulated likes and dislikes. Review boosts are off. The baseline replays the previous feedback and canonical mood rules. Precision uses eight slots including empty slots. NDCG discounts lower positions and uses the ideal ordering of each pool. Seven moods had enough labels. Adventure had only one low grade. The 16 happy titles and other small pools informed tuning, so these are development results. The browser counts actual ratings separately.
+
+The publishing app uses its existing softer mood scoring and blends 25% learned scores with 75% previous feedback scores. Happy NDCG@8 held at 0.9461 and Precision@8 at 0.6875 with six picks on average. Overall NDCG@8 rose from 0.6234 to 0.6304 and Precision@8 from 0.4107 to 0.4196. The full learned score alone reduced happy NDCG@8 to 0.9223, motivating the blend.
+
+Ran `python -m scripts.evaluate_feedback`, Ruff lint and formatting, and `python -m pytest -q` in both backends. The working and publishing suites passed 196 and 197 tests respectively. Ran `npm run lint`, `npm test` and `npm run build` in both frontends.
+
+## CineMood ML v4.0
+
+Activated v4 with a cached MiniLM projection toward each viewing goal and away from distressing plots. Combined this signal with catalog quality and the existing ranking, personalized feedback and diversity selection. A sad mood defaults to comfort while explicit requests for an emotional experience retain priority.
+
+Ran `python -m scripts.benchmark100 3`, `python -m scripts.benchmark100 4` and `python -m scripts.compare100` from each backend using the working catalog, embeddings and local models. The fixed CSV includes 20 cases each for happy, sad and stressed plus eight each for the remaining five moods. The engine receives the text and movie or series control. Other annotated constraints are checked against returned metadata. Each result file includes empty positions. Both versions passed annotated filters and title uniqueness checks. The genre and distress flags overlap ranking features and only measure metadata agreement.
+
+Publishing v3 and v4 filled 749 and 780 slots and produced 86 and 96 complete lists. Unique IDs grew from 404 to 414. Model NDCG@8 moved from 0.7631 to 0.7755. Happy moved from 0.6745 to 0.6964, sad from 0.6472 to 0.6843 and stressed from 0.7624 to 0.7652. Across the 100 prompts, 35 scores increased, 24 decreased and 41 tied. This copy uses lighter stress scoring after the stronger blend reduced coverage. The paired pool changes with each experiment.
+
+The separate MS MARCO cross-encoder scores the first 550 overview characters against a fixed question per mood. Linear gains are percentile ranks among unique titles pooled across both versions for that mood. Ideal DCG uses the eight best pooled titles for the prompt. Empty slots score zero. These scores measure relative synopsis relevance and coverage. The same prompts informed tuning. Independent viewer ratings and validation on new prompts remain outstanding. Plot cues cannot verify suitability.
+
+Both backends passed `python -m ruff check .`, `python -m ruff format --check .` and `python -m pytest -q` with 199 working and 200 publishing tests. The working FastAPI TestClient exercised all three focus moods with opposite feedback histories. No deployment.
+
+## CineMood ML v4.1 contextual ranking
+
+Enabled more specific semantic queries for celebrations, requested humor, animation, family and partner contexts. The publishing copy retains its previous sad-mood ranking and uses a softer comedy description for language-constrained stress requests. The public ranking version stays at 4.
+
+Ran `python -m scripts.benchmark100 41` and `python -m scripts.compare100` using the previous v3 and v4.0 lists and the original cohort report. To recreate those inputs run `python -m scripts.benchmark100 3`, `python -m scripts.benchmark100 4` and `python -m scripts.compare100 --baseline`. Three-way pooling changes historical absolute scores. Model NDCG@8 increased from 0.7397 to 0.7845 overall, happy 0.5889 to 0.7627, sad 0.6843 to 0.6843, stressed 0.6936 to 0.7437. Of 100 prompts, 22 increased, 77 tied and case 52 fell by 0.0001. Happy titles increased from 86 to 110 distinct IDs and maximum appearances fell from nine to six. Both versions returned 780 picks. All returned picks passed annotated filters. Scores are tuning diagnostics using a model-based mood proxy.
+
+Ruff lint and formatting passed. `python -m pytest -q` passed 201 tests. No deployment.
+
+## Publishing alignment and Tamil comedy
+
+Saved the prior exports as `data/pre-parity.csv`. Aligned publishing happy and comfort projection scoring with the working ranker and retained softer stress scoring for language coverage. Language-filtered stress comedy movies receive a stronger synopsis cue bonus and a smaller semantic blend. No title or language-specific list is used.
+
+Ran `python -m scripts.benchmark100 41` in both backends against the same local snapshot, `python -m scripts.compare_apps ../../.publish-cinemood/backend/data` from the working backend and `python -m scripts.compare100` in publishing. The shared report at `CineMood/backend/data/app-comparison.csv` pools publishing v4.0, prior publishing v4.1 and the two current runs. The comparison script needs the saved publishing v4.0 and pre-change exports. Percentiles and ideal lists depend on the pool. Earlier standalone scores are only comparable within their own reports.
+
+Shared model NDCG@8 was 0.76244 for prior publishing, 0.75082 for working and 0.78517 for updated publishing. Case 52 scored 0.811562 for publishing v4.0, 0.815676 for prior publishing, 0.749673 for working and 0.825299 for updated publishing. The publishing-only replay also improved from 0.8051 for v4.0 to 0.8169. Both FastAPI requests with and without a movie control matched the eight Tamil comedy picks. Publishing filled 784 slots and 97 complete lists versus 748 slots and 90 complete lists for working. Both passed annotated constraints and uniqueness checks. Publishing improved on 27 prompts, tied on 61 and declined on 12 versus its prior version. Rankings and calibration used this benchmark. Viewer satisfaction requires independent feedback.
+
+Ruff checks and formatting passed in both backends. `python -m pytest -q` passed 200 working and 201 publishing tests. Changes are local.
+
+## CineMood ML V5.0
+
+Activated V5 in both local copies. Added viewing-goal detection for stress and conflicting emotions, feedback persistence in the working app, offline signed item similarities and a global genre preference model. See [V5 methods and commands](ml-v5.md).
+
+The database contained 61 events, 51 active preferences from four browser sessions, and six titles shared by multiple sessions. Trained on 15 aggregate genre differences using `python -m scripts.train_v5 --aggregates data/v5-aggregates.json`. No title pair met the minimum of three shared raters. Collaborative behavior was verified with test fixtures only. Aggregate rating provenance cannot distinguish test activity from genuine viewers.
+
+Ran `python -m scripts.unseen 4`, `python -m scripts.unseen 5` and `python -m scripts.unseen compare`. The initial 100 prompts had no exact duplicates from the prior set. The final revision increased situation-specific weighting. Model scores are relative to each pair of candidate lists.
+
+Initial blind run — overall 0.7851 to 0.8010, stressed 0.7023 to 0.7038, mixed 0.7772 to 0.7854, happy 0.8980 to 0.8947.
+
+Revised context ranking on the same prompts — overall 0.7659 to 0.8148, stressed 0.6509 to 0.7450, mixed 0.7478 to 0.7984, happy 0.8980 to 0.8947.
+
+The working app returned 744 picks versus 743 previously. Publishing returned 779 versus 775. No annotated constraint violations. Stress variety fell from 146 to 117 unique titles in working and 143 to 114 in publishing. Further validation needs independent viewers and new prompts. Ruff lint and formatting passed. Ran `python -m pytest -q`, working frontend `npm run lint`, `npm test` and `npm run build`. The working suite passed 203 backend tests and 23 frontend tests after rerunning Vitest separately. The build passed. No deployment.
+
+The publishing backend passed all 204 tests on the final rerun with `python -m pytest -q --tb=short`. Recomputed the four comparison summaries from the saved CSV files.
+
+## Permanent catalog exclusions
+
+Removed movie IDs 1752936, 1222724 and 646302 from the shared local catalog. Applied ID and normalized title checks to both rankers, database builds and production archive installation. Ran scripts.fetch_production_data.clean_catalog against a temporary publishing copy and the working data. The publishing simulation reused all 25,451 vectors. The working python scripts/validate_embeddings.py verified 20,451 movies and 5,000 series. Ran python -m pytest -q tests/test_recommender.py with 50 working and 44 publishing tests passing. The restarted local semantic API returned zero results with only those IDs allowed and eight for a regular comedy query. No remote archive update or deployment. Production needs a new build to apply these exclusions.
+
+## V5.0 production release preparation
+
+Ran python -m pytest -q, python -m ruff check ., npm run build, npm test and npm run lint. All 205 backend and 25 frontend tests passed along with build and lint. Tested clean_catalog twice on the expanded release archive with 25,451 reusable vectors. Browser filtering also rejects the three withdrawn IDs. The build retrieves the pinned v5.0 aggregate model from the private cinemood_models table using the existing feedback server connection. Verified 15 genres, service read access and denied browser read privileges. No eligible collaborative pairs in this release. Check ranking_version and feedback_model_loaded on live recommendation responses.

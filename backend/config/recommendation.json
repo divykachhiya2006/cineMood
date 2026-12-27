@@ -1,4 +1,39 @@
 {
+  "active_version": 5,
+  "v5": {"context_gain": 2.0, "tone_weight": 0.22, "intensity_penalty": 0.09, "comedy_bonus": 0.06,
+         "global_weight": 0.04, "collaborative_weight": 0.06, "prior": 12, "min_support": 3},
+  "v4": {
+    "stressed": {"minimum_margin": -1, "floor": -1, "affinity_weight": 0.04, "quality_weight": 0.02},
+    "language_comedy": {"context_weight": 0.58, "cue_bonus": 0.15},
+    "contextual": true, "context_window": 0.115, "context_weight": 0.58, "cue_bonus": 0.07,
+    "minimum_margin": 0.07, "floor": -0.05, "base": 0.44,
+    "margin_weight": 1.25, "genre_bonus": 0.14, "short_penalty": 0.22,
+    "affinity_weight": 0.32, "quality_weight": 0.14
+  },
+  "v3": {
+    "feedback": {"max_adjustment": 0.10, "negative_weight": 0.6, "prior_count": 2, "genre_weight": 0.5, "learned_share": 0.25},
+    "weights": {
+      "mood": 0.30,
+      "semantic": 0.25,
+      "curated": 0.15,
+      "genre_theme": 0.15,
+      "quality": 0.10,
+      "popularity": 0.05
+    },
+    "prior_votes": {"movie": 25, "series": 10},
+    "synopsis_blend": 0.45,
+    "unknown_confidence": 0.4
+  },
+  "tone_evidence": {
+    "enabled": true,
+    "minimum": 0.62,
+    "synopsis": 0.6,
+    "self_description": 0.48,
+    "additional_context": 0.16,
+    "genre_support": 0.1,
+    "prototype_support": 0.1,
+    "conflict_penalty": 0.45
+  },
   "weights": {
     "semantic": 0.35,
     "mood": 0.25,

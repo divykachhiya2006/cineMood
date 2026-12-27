@@ -273,6 +273,12 @@ export default function App() {
   useEffect(() => () => cancelInFlight(), [cancelInFlight])
 
   const [feedback, setFeedback] = useState(readFeedback)
+  const rated = Object.entries(feedback).filter(
+    ([id, entry]) =>
+      id.startsWith('movie:') &&
+      entry.mood === resultMood &&
+      entry.choice !== 'already_seen',
+  )
   const [feedbackSession] = useState(feedbackSessionId)
   useEffect(() => saveFeedback(feedback), [feedback])
 
@@ -362,11 +368,24 @@ export default function App() {
 
       try {
         const { excluded, liked } = feedbackPreferences(feedback)
+        const movies = Object.entries(feedback).filter(([id]) =>
+          id.startsWith('movie:'),
+        )
+        const positive = movies
+          .filter(([, entry]) => entry.choice === 'good_fit')
+          .map(([id]) => id)
+          .slice(-20)
+        const negative = movies
+          .filter(([, entry]) => entry.choice === 'not_for_me')
+          .map(([id]) => id)
+          .slice(-20)
         const exclusions = [...new Set([...excluded, ...payload.exclude_ids])]
         const data = await postRecommendations(
           {
             ...payload,
             exclude_ids: exclusions.slice(0, 500),
+            ...(positive.length ? { liked_movie_ids: positive } : {}),
+            ...(negative.length ? { disliked_movie_ids: negative } : {}),
             ...(exclusions.length > 500
               ? { displayed: exclusions.slice(500) }
               : {}),
@@ -799,6 +818,16 @@ export default function App() {
                 </button>
               )}
               {renderResultsHeader()}
+              {resultMood && rated.length > 0 && (
+                <p>
+                  {
+                    rated.filter(([, entry]) => entry.choice === 'good_fit')
+                      .length
+                  }{' '}
+                  of {rated.length} movies you rated for {resultMood} were a
+                  good fit.
+                </p>
+              )}
               {resultState.status === 'idle' && <InitialResultsState />}
               {resultState.status === 'loading' && <LoadingSkeleton />}
               {resultState.status === 'error' && (
@@ -851,6 +880,21 @@ export default function App() {
             />
           )}
         </main>
+        <footer className="tmdb-credits" aria-label="Credits">
+          <a
+            href="https://www.themoviedb.org"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            <img
+              src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg"
+              alt="TMDB"
+              width="92"
+              loading="lazy"
+            />
+          </a>
+          <span>Poster images provided by TMDB.</span>
+        </footer>
       </DiscoveryContext.Provider>
     </WatchlistContext.Provider>
   )

@@ -1,6 +1,10 @@
 data/
 .venv/
 .env
+.env.*
+*.sqlite*
+*.zip
+*.bak
 __pycache__/
 .pytest_cache/
 .ruff_cache/

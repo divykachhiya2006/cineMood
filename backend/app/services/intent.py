@@ -27,9 +27,8 @@ REF = re.compile(
 )
 MOOD_WORDS = "|".join(RULES["moods"].values())
 MOOD = re.compile(
-    r"\b(?:i(?: am|'m| feel| felt)|feeling|my mood is)\s+(?:a (?:bit|little) |really |very )?("
-    + MOOD_WORDS
-    + r")\b"
+    r"\b(?:i(?: am|'m| feel| felt)|feeling|my mood is)\s+(?:a (?:bit|little) |really |very |so |"
+    r"extremely |pretty |incredibly )?(" + MOOD_WORDS + r")\b"
 )
 
 
@@ -149,7 +148,7 @@ def infer(query, uncertainty):
     ], "embedding"
 
 
-def parse_intent(request: IntentRequest) -> Intent:
+def parse_intent(request: IntentRequest, *, comfort_default=False) -> Intent:
     ui = request.controls
     source = request.text.strip().replace("’", "'")
     references = []
@@ -157,6 +156,12 @@ def parse_intent(request: IntentRequest) -> Intent:
     def reference(hit):
         if not negated(source.casefold(), hit.start()):
             references.append(hit.group(1).strip(" '\""))
+            # Retain the format in requests such as "a movie like <title>".
+            prefix = hit.group().split()[0].casefold()
+            if prefix in {"movie", "movies", "film", "films"}:
+                return " movie "
+            if prefix in {"show", "shows"}:
+                return " series "
         return " "
 
     text = REF.sub(reference, source).casefold()
@@ -233,9 +238,11 @@ def parse_intent(request: IntentRequest) -> Intent:
     if "sadness" in excluded_themes:
         denied.add("emotional")
     genre_emotions = [e for genre in preferred for e in terms(genre, "emotions")]
-    desired = unique(terms(emotion_context, "emotions") + genre_emotions)
+    tone_preferences = terms(emotion_context, "emotions")
+    desired = unique(tone_preferences + genre_emotions)
     if "desired_emotions" in ui.model_fields_set:
         desired = [canonical(v, "emotions") for v in ui.desired_emotions]
+        tone_preferences = desired
         denied.clear()
     if (
         not desired
@@ -254,6 +261,9 @@ def parse_intent(request: IntentRequest) -> Intent:
         and "desired_emotions" not in ui.model_fields_set
     ):
         desired = EXPERIENCES["moods"].get(mood, {}).get("labels", RULES["defaults"].get(mood, []))
+        if comfort_default and mood == "sad":
+            desired = ["comforting", "feel-good"]
+        tone_preferences = desired
     desired = unique(d for d in desired if d not in denied)
     cap = ui.maximum_runtime or runtime(text, uncertainty)
     if not any(
@@ -282,6 +292,8 @@ def parse_intent(request: IntentRequest) -> Intent:
         pieces.extend(examples[:2])
     if mood and not preferred and not request.text.strip() and desired:
         description = EXPERIENCES["moods"].get(mood, {}).get("description")
+        if comfort_default and mood == "sad" and "comforting" in desired:
+            description = "A reassuring, gentle story that offers comfort and hope."
         if description:
             pieces.append(description)
         for category in EXPERIENCES["moods"].get(mood, {}).get("expand", []):
@@ -296,6 +308,7 @@ def parse_intent(request: IntentRequest) -> Intent:
     return Intent(
         current_mood=mood,
         desired_emotions=desired,
+        tone_preferences=unique(d for d in tone_preferences if d not in denied),
         situation=situations,
         watching_with=company,
         preferred_genres=unique(preferred),

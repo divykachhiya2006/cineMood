@@ -9,9 +9,11 @@ from threading import Lock
 
 import numpy as np
 
+from app.catalog_exclusions import excluded as catalog_excluded
 from app.core.config import BACKEND_ROOT, DEFAULT_IMAGE_BASE_URL, Settings
 from app.database.catalog_repo import extract_release_year
 from app.models.recommendations import RecommendationRequest
+from app.recommender import v3, v4, v5
 from app.recommender.artifacts import (
     ARTIFACTS,
     DATABASE,
@@ -19,11 +21,13 @@ from app.recommender.artifacts import (
     compatible,
     fingerprint,
     read_artifact,
+    text_hashes,
 )
 from app.recommender.lexical import Tfidf
 from app.recommender.reranker import load_reranker
+from app.recommender.tone import TONE_CONTEXTS, ToneIndex, assess_tone
 from app.services.images import build_image_asset
-from app.services.intent import EXPERIENCES, RULES, model_index, parse_intent
+from app.services.intent import EXPERIENCES, RULES, model_index, parse_intent, positive_text
 from app.services.languages import language_display_name
 from app.services.mini_model import DIRECTORY, Encoder
 from app.services.presentation import (
@@ -123,6 +127,12 @@ class Engine:
         self.stamp = self.database.stat().st_mtime_ns if rows is None else None
         self.media_counts = Counter(r["media_type"] for r in self.rows)
         self.title_keys = [title_key(row["title"]) for row in self.rows]
+        self.signals = None
+        self.viewer_model = v5.load_model() if ranking_version == 5 else None
+        self.movie_index = {
+            r["key"]: i for i, r in enumerate(self.rows) if r["media_type"] == "movie"
+        }
+        self.tone_index = ToneIndex(len(self.rows))
         self.vectors = None
         self.encoder = None
         # A refresh can reuse the vector, never the exclusions or ranked results.
@@ -135,6 +145,7 @@ class Engine:
                     not compatible(manifest)
                     or manifest["dataset_fingerprint"] != fingerprint(self.rows)
                     or manifest["identifiers"] != [r["key"] for r in self.rows]
+                    or manifest["content_hashes"] != text_hashes(self.rows)
                 ):
                     raise ValueError("Stale embeddings")
                 if self.model_path == DIRECTORY:
@@ -157,7 +168,15 @@ class Engine:
         self.lexical = (
             Tfidf([r["semantic_text"] for r in self.rows]) if self.vectors is None else None
         )
+        self.gentle_scores = lru_cache(maxsize=3)(self._gentle_scores)
         self.experience_scores = lru_cache(maxsize=24)(self._experience_scores)
+
+    def _mood_config(self, mood):
+        settings = CONFIG["v4"]
+        return settings | settings.get(mood, {})
+
+    def _gentle_scores(self, mood):
+        return v4.evidence(self.rows, self.vectors, self.encoder, mood, self._mood_config(mood))
 
     def _experience_scores(self, label):
         labels, prototypes = experience_vectors(self.encoder)
@@ -169,7 +188,15 @@ class Engine:
     def recommend(self, request: RecommendationRequest):
         if self.stamp is not None and self.database.stat().st_mtime_ns != self.stamp:
             raise ValueError("Catalog changed. Restart the API or CLI to reload its snapshot.")
-        intent = parse_intent(request.to_intent_request())
+        intent = parse_intent(
+            request.to_intent_request(), comfort_default=self.ranking_version in (4, 5)
+        )
+        target = v5.resolve(intent, request) if self.ranking_version == 5 else None
+        themes = []
+        if self.ranking_version in (3, 4, 5):
+            themes = v3.expand(intent, request, expand_happy=self.ranking_version in (4, 5))
+            if self.signals is None:
+                self.signals = v3.Signals(self.rows, title_key, CONFIG["v3"], self.vectors)
         warnings = list(self.notice) + list(intent.uncertainty)
         references = []
         for name in intent.reference_titles:
@@ -202,7 +229,7 @@ class Engine:
         eligible = []
         removed = {}
         availability = set(request.available_ids) if request.available_ids is not None else None
-        displayed = set(request.effective_exclude_ids())
+        displayed = set(request.effective_exclude_ids()) | set(request.disliked_movie_ids)
         if request.similar_to:
             displayed.add(request.similar_to)
         displayed_titles = {
@@ -216,6 +243,8 @@ class Engine:
         excluded = genre_set(intent.excluded_genres)
 
         def reason(row, index):
+            if catalog_excluded(row["media_type"], row.get("source_id"), row["title"]):
+                return "catalog_exclusion"
             if row["adult"] != 0:
                 return "adult metadata"
             if request.hidden_gems and (
@@ -316,6 +345,14 @@ class Engine:
                 warnings.append(
                     "Emotional prototype similarity unavailable; using catalog evidence."
                 )
+        affinity = None
+        if self.ranking_version in (4, 5) and mode == "semantic" and self.encoder is not None:
+            goal = "stressed" if target in ("calm", "humor") else v4.goal(intent, request)
+            if goal:
+                try:
+                    affinity = self.gentle_scores(goal)
+                except (RuntimeError, ValueError, OSError):
+                    warnings.append("Mood projection unavailable. Using standard ranking.")
         scores = {}
         details = {}
         situations = list(intent.situation)
@@ -333,12 +370,61 @@ class Engine:
         ]
         gentle = bool(set(intent.desired_emotions) & {"relaxing", "comforting", "feel-good"})
         penalize = gentle and not preferred & {"horror", "thriller", "action"}
+        tones = [tone for tone in intent.tone_preferences if tone in TONE_CONTEXTS]
+        text = positive_text(request.effective_text().casefold())
+        specific_comfort = bool(
+            intent.original_language
+            or intent.maximum_runtime
+            or "comedy" in preferred
+            or "funny" in intent.desired_emotions
+            or re.search(r"\buplifting\b", text)
+        )
+        preserve_comfort = (
+            "comforting" in text
+            or bool(intent.original_language and "comedy" in preferred)
+            or intent.media_type == "series"
+        )
+        simple_happy = (
+            not preferred
+            and not intent.original_language
+            and not intent.maximum_runtime
+            and not intent.watching_with
+            and not intent.excluded_genres
+            and "heartwarming" not in intent.desired_emotions
+            and "funny" not in intent.desired_emotions
+        )
+        soft_happy = simple_happy or bool(
+            "funny" in intent.desired_emotions and intent.excluded_genres
+        )
+        projected = affinity is not None and (
+            (goal == "sad" and (not specific_comfort or preserve_comfort))
+            or (goal == "happy" and not soft_happy)
+        )
         for i in eligible:
             row = rows[i]
+            if (
+                self.ranking_version in (4, 5)
+                and intent.current_mood == "romantic"
+                and "romantic" in intent.tone_preferences
+            ):
+                evidence = assess_tone(
+                    row,
+                    ["romantic"],
+                    {k: float(v[i]) for k, v in emotional_vectors.items()},
+                    False,
+                    CONFIG["tone_evidence"],
+                    expanded=True,
+                )
+                if evidence.score < CONFIG["tone_evidence"]["minimum"]:
+                    continue
             components = {}
             if semantic is not None:
                 components["semantic"] = float(semantic[i])
-            if intent.desired_emotions:
+            if projected:
+                if affinity[i] < 0:
+                    continue
+                components["mood"] = float(affinity[i])
+            elif intent.desired_emotions:
                 components["mood"] = float(
                     sum(
                         0.5 * row["emotions"].get(e, 0) + 0.5 * float(emotional_vectors[e][i])
@@ -348,6 +434,28 @@ class Engine:
                     )
                     / len(intent.desired_emotions)
                 )
+            if (
+                self.ranking_version in (3, 4, 5)
+                and not projected
+                and tones
+                and CONFIG["tone_evidence"]["enabled"]
+                and self.tone_index.possible(i, row["overview"], tones)
+            ):
+                # This release has always used soft mood preferences. Keep its
+                # explicit filters and blend supported synopsis evidence.
+                evidence = assess_tone(
+                    row,
+                    tones,
+                    {k: float(v[i]) for k, v in emotional_vectors.items()},
+                    penalize,
+                    CONFIG["tone_evidence"],
+                    expanded=True,
+                )
+                if evidence.score >= CONFIG["tone_evidence"]["minimum"]:
+                    blend = CONFIG["v3"]["synopsis_blend"]
+                    components["mood"] = (1 - blend) * components.get(
+                        "mood", 0
+                    ) + blend * evidence.score
             available_situations = [s for s in situations if s in row["situations"]]
             if available_situations:
                 components["situation"] = float(
@@ -366,10 +474,12 @@ class Engine:
             active = sum(weights[k] for k in components)
             base = sum(weights[k] * v for k, v in components.items()) / active if active else 0
             penalty = 0.0
-            if penalize:
+            if not projected and penalize:
                 penalty = CONFIG["negative_penalty"] * max(
                     row["emotions"].get("intense", 0), row["emotions"].get("dark", 0)
                 )
+            if not projected and self.ranking_version in (3, 4, 5):
+                penalty += self.context_penalty(i, intent, query)
             scores[i] = base - penalty
             details[i] = {
                 "components": components,
@@ -383,7 +493,8 @@ class Engine:
         # example, the review set labels Panchayat and Gullak as happy titles,
         # while a user naturally asks for them as funny Hindi series.
         if (
-            request.use_reviewed_picks
+            self.ranking_version == 2
+            and request.use_reviewed_picks
             and not intent.surprise
             and not request.hidden_gems
             and not intent.reference_titles
@@ -406,7 +517,53 @@ class Engine:
                         continue
                     reviewed[i] = score
         v2 = CONFIG["v2"]
-        if self.ranking_version == 2 and v2["enabled"]:
+        if self.ranking_version in (3, 4, 5):
+            scores = v3.rank(rows, details, intent, request, self.signals, CONFIG, mode, themes)
+            if affinity is not None:
+                v4.rerank(scores, details, self.signals, affinity, self._mood_config(goal))
+                if CONFIG["v4"]["contextual"]:
+                    try:
+                        v4.contextualize(
+                            scores,
+                            details,
+                            rows,
+                            intent,
+                            goal,
+                            self.encoder,
+                            self.vectors,
+                            CONFIG["v4"],
+                            request,
+                        )
+                    except (RuntimeError, ValueError, OSError):
+                        warnings.append("Context scoring unavailable. Using mood scores.")
+            if mode == "semantic" and target and self.encoder is not None:
+                try:
+                    v5.refine(
+                        scores,
+                        details,
+                        rows,
+                        self.vectors,
+                        self.encoder,
+                        target,
+                        CONFIG["v5"],
+                        request,
+                    )
+                except (RuntimeError, ValueError, OSError):
+                    warnings.append("Viewing goal scoring unavailable.")
+            if mode == "semantic" and not (intent.surprise or intent.reference_titles):
+                if self.viewer_model and not getattr(request, "similar_to", None):
+                    v5.personalize(scores, details, rows, request, self.viewer_model, CONFIG["v5"])
+                v3.personalize(
+                    scores,
+                    details,
+                    request,
+                    self.movie_index,
+                    rows,
+                    self.vectors,
+                    CONFIG["v3"]["feedback"],
+                    self.signals,
+                )
+        elif self.ranking_version == 2 and v2["enabled"]:
             scores = self.rank_v2(
                 scores,
                 details,
@@ -498,7 +655,7 @@ class Engine:
             for i in pool:
                 if intent.surprise and not selected and featured is not None and i != featured:
                     continue
-                if self.ranking_version == 2 and v2["enabled"] and selected:
+                if self.ranking_version in (2, 3, 4, 5) and v2["enabled"] and selected:
                     if (
                         not has_reviewed
                         and scores[i]
@@ -523,7 +680,11 @@ class Engine:
                     redundancy += CONFIG["genre_repetition_penalty"] * overlap[i]
                     redundancy += CONFIG["franchise_repetition_penalty"] * (i in repeated)
                 value = CONFIG["mmr_lambda"] * scores[i] - (1 - CONFIG["mmr_lambda"]) * redundancy
-                if self.ranking_version == 2 and intent.media_type == "both" and selected:
+                if (
+                    self.ranking_version in (2, 3, 4, 5)
+                    and intent.media_type == "both"
+                    and selected
+                ):
                     # A small diversity adjustment allows a competitive second
                     # media type to surface without imposing a quota.
                     if any(rows[k]["media_type"] != rows[i]["media_type"] for k in pool):
@@ -617,6 +778,8 @@ class Engine:
             )
         return {
             "mode": mode,
+            "ranking_version": self.ranking_version,
+            "feedback_model_loaded": bool(self.viewer_model and self.viewer_model["genres"]),
             "heading": (
                 f"More like {intent.reference_titles[0]}"
                 if request.similar_to
@@ -631,6 +794,45 @@ class Engine:
             "warnings": format_warnings(warnings),
             "results": results,
         }
+
+    def context_penalty(self, i, intent, query):
+        """Keep the release's existing gentle and emotional safeguards across versions."""
+        penalty = 0.0
+        config = CONFIG["v2"]
+        gentle = bool(set(intent.desired_emotions) & {"relaxing", "comforting", "feel-good"})
+        requested_intensity = bool(
+            set(intent.desired_emotions) & {"dark", "intense", "suspenseful"}
+            or set(intent.preferred_genres) & {"crime", "horror", "thriller", "war", "action"}
+        )
+        if (
+            gentle
+            and not requested_intensity
+            and DISTRESSING_THEMES.search(self.rows[i]["overview"])
+        ):
+            # This is a soft penalty for documented themes. It does not
+            # certify a title as safe or infer an ending.
+            if not DISTRESSING_THEMES.search(query):
+                penalty += config["gentle_theme_penalty"]
+        if (
+            self.rows[i]["media_type"] == "series"
+            and gentle
+            and not set(intent.preferred_genres) & {"crime", "horror", "thriller", "action"}
+            and genre_set(self.rows[i]["genres"])
+            & {"crime", "horror", "thriller", "war", "medical"}
+        ):
+            penalty += 0.18
+        if intent.desired_emotions == ["emotional"] and not intent.preferred_genres:
+            row = self.rows[i]
+            # Drama is a useful catalog cue for an emotional story, but
+            # remains soft because genre metadata is not a tone label.
+            if "drama" not in genre_set(row["genres"]):
+                penalty += config["emotional_non_drama_penalty"]
+            if row["media_type"] == "movie":
+                if row["rating"] is None or row["rating"] < 6.5:
+                    penalty += config["emotional_weak_rating_penalty"]
+                if (row.get("votes") or 0) < 50:
+                    penalty += config["emotional_low_vote_penalty"]
+        return penalty
 
     def rank_v2(
         self, scores, details, intent, query, warnings, mode, reviewed=None, *, similar=False
@@ -659,39 +861,7 @@ class Engine:
             active = sum(weights[k] for k in values)
             base = sum(weights[k] * v for k, v in values.items()) / active if active else 0
             penalty = details[i]["penalty"]
-            gentle = bool(set(intent.desired_emotions) & {"relaxing", "comforting", "feel-good"})
-            requested_intensity = bool(
-                set(intent.desired_emotions) & {"dark", "intense", "suspenseful"}
-                or set(intent.preferred_genres) & {"crime", "horror", "thriller", "war", "action"}
-            )
-            if (
-                gentle
-                and not requested_intensity
-                and DISTRESSING_THEMES.search(self.rows[i]["overview"])
-            ):
-                # This is a soft penalty for documented themes. It does not
-                # certify a title as safe or infer an ending.
-                if not DISTRESSING_THEMES.search(query):
-                    penalty += config["gentle_theme_penalty"]
-            if (
-                self.rows[i]["media_type"] == "series"
-                and gentle
-                and not set(intent.preferred_genres) & {"crime", "horror", "thriller", "action"}
-                and genre_set(self.rows[i]["genres"])
-                & {"crime", "horror", "thriller", "war", "medical"}
-            ):
-                penalty += 0.18
-            if intent.desired_emotions == ["emotional"] and not intent.preferred_genres:
-                row = self.rows[i]
-                # Drama is a useful catalog cue for an emotional story, but
-                # remains soft because genre metadata is not a tone label.
-                if "drama" not in genre_set(row["genres"]):
-                    penalty += config["emotional_non_drama_penalty"]
-                if row["media_type"] == "movie":
-                    if row["rating"] is None or row["rating"] < 6.5:
-                        penalty += config["emotional_weak_rating_penalty"]
-                    if (row.get("votes") or 0) < 50:
-                        penalty += config["emotional_low_vote_penalty"]
+            penalty += self.context_penalty(i, intent, query)
             details[i]["penalty"] = penalty
             retrieved[i] = base - penalty
             details[i]["weights"] = {k: weights[k] / active for k in values} if active else {}
@@ -749,7 +919,7 @@ class Engine:
 
 @lru_cache(maxsize=1)
 def _engine():
-    engine = Engine()
+    engine = Engine(ranking_version=CONFIG["active_version"])
     _INITIALIZED_ENGINES[
         (
             str(DATABASE.resolve()),
@@ -785,6 +955,7 @@ def get_engine_for_settings(settings: Settings) -> Engine:
         cached = _INITIALIZED_ENGINES.get(key)
         if cached is None:
             cached = Engine(
+                ranking_version=CONFIG["active_version"],
                 database=settings.database_path,
                 artifacts=settings.embeddings_path,
                 model_path=settings.model_path,

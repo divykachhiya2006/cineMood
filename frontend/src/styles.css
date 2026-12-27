@@ -1465,3 +1465,37 @@ dialog .dismiss:hover {
 .feedback-choices .feedback-remove:hover {
   color: #fafafa;
 }
+
+.tmdb-credits {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-align: center;
+  padding: 1.5rem 5vw 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.875rem;
+}
+.tmdb-credits img {
+  width: 92px;
+  height: auto;
+}
+.tmdb-credits a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 5px;
+}
+img.catalog-poster:not(.loaded) {
+  background: linear-gradient(110deg, #202026 32%, #34343c 48%, #202026 64%)
+    100% 0 / 250% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  img.catalog-poster:not(.loaded) {
+    animation: poster-loading 1.6s linear infinite;
+  }
+}
+@keyframes poster-loading {
+  to {
+    background-position: -70% 0;
+  }
+}

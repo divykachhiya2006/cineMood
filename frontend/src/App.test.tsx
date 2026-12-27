@@ -673,7 +673,15 @@ describe('CineMood full-stack UI integration', () => {
 
     // Simulate runtime image load failure on the second item's poster
     const brokenImg = document.querySelector('img[src*="poster302"]')
-    expect(brokenImg).not.toBeNull()
+    expect(brokenImg).toHaveAttribute('loading', 'lazy')
+    expect(brokenImg).toHaveAttribute('srcset', expect.stringContaining('185w'))
+    expect(brokenImg).toHaveClass('catalog-poster')
+    expect(brokenImg).not.toHaveClass('loaded')
+    fireEvent.load(brokenImg!)
+    expect(brokenImg).toHaveClass('loaded')
+    expect(
+      screen.getByRole('contentinfo', { name: 'Credits' }),
+    ).toHaveTextContent('Poster images provided by TMDB.')
     fireEvent.error(brokenImg!)
     expect(screen.getAllByText('Broken Img Title').length).toBeGreaterThan(0)
 

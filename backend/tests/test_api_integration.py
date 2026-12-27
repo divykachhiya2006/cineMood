@@ -11,7 +11,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.api import recommendations as rec_api
-from app.core.config import BACKEND_ROOT, Settings
+from app.core.config import Settings
 from app.main import create_app
 from app.recommender import artifacts
 from app.recommender.engine import Engine
@@ -546,8 +546,9 @@ def test_inference_does_not_block_event_loop(tmp_path, monkeypatch):
 
 
 def test_real_catalog_semantic_and_fallback_integration():
-    real_db = BACKEND_ROOT / "data" / "cinemood.sqlite3"
-    real_emb = BACKEND_ROOT / "data" / "embeddings" / "current.json"
+    settings = Settings()
+    real_db = settings.database_path
+    real_emb = settings.embeddings_path / "current.json"
     if not real_db.is_file() or not real_emb.is_file():
         pytest.skip("Real SQLite catalog or embeddings artifact not present")
 
@@ -602,6 +603,6 @@ def test_real_catalog_semantic_and_fallback_integration():
             assert series.json()["results"]
             assert all(item["id"].startswith("series:") for item in series.json()["results"])
             assert all(
-                item["source_url"].startswith("https://www.tvmaze.com/shows/")
+                item["source_url"] == f"https://www.tvmaze.com/shows/{item['source_id']}"
                 for item in series.json()["results"]
             )

@@ -15,6 +15,14 @@ def main():
     if len(sys.argv) > 2:
         ROOT = Path(sys.argv[2]).resolve()
     target = Path(sys.argv[1]).resolve()
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from app.core.config import Settings
+    from scripts.validate_embeddings import validate
+
+    settings = Settings(
+        database_path=ROOT / "cinemood.sqlite3", embeddings_path=ROOT / "embeddings"
+    )
+    validate(settings)
     snapshot = json.loads((ROOT / "embeddings/current.json").read_text())["snapshot"]
     if not snapshot.isalnum():
         raise SystemExit("Invalid snapshot name")

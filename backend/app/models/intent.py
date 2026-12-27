@@ -27,6 +27,7 @@ class IntentRequest(BaseModel):
 
 
 class Intent(Controls):
+    tone_preferences: list[str] = Field(default_factory=list, exclude=True)
     situation: list[str] = Field(default_factory=list)
     reference_titles: list[str] = Field(default_factory=list)
     semantic_query: str = ""

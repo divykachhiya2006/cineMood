@@ -15,7 +15,7 @@
   },
   "moods": {
     "sad": "sad|down|blue|unhappy",
-    "happy": "happy|cheerful",
+    "happy": "happy|cheerful|joyful|elated|over the moon|on cloud nine|in a great mood",
     "stressed": "stressed|overwhelmed|anxious",
     "lonely": "lonely|isolated",
     "bored": "bored|restless",
@@ -104,7 +104,7 @@
   },
   "situations": {
     "after a stressful day": "stressful day|long day|rough day",
-    "after exams": "after exams|finished exams|exams are over|finished my final exam|finished my exams|finishing exams|exam completion",
+    "after exams": "after (?:my )?(?:college |final )?exams|finished exams|exams are over|finished my final exam|finished my exams|finishing exams|exam completion",
     "before exams": "before exams|before my exams",
     "after a breakup": "after a breakup|after my breakup|went through a breakup|relationship ended|after heartbreak",
     "weekend entertainment": "weekend",

@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from app.recommender.engine import Engine, RecommendationRequest  # noqa: E402
+from app.recommender.engine import CONFIG, Engine, RecommendationRequest  # noqa: E402
 
 
 def main():
@@ -15,7 +15,7 @@ def main():
     parser.add_argument("--query")
     parser.add_argument("--tfidf", action="store_true")
     args = parser.parse_args()
-    engine = Engine(force_lexical=args.tfidf)
+    engine = Engine(force_lexical=args.tfidf, ranking_version=CONFIG["active_version"])
     displayed = []
     previous = ""
     while True:

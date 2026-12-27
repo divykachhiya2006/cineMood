@@ -1,0 +1,73 @@
+{
+  "gentle_conflict": [
+    "\\b(?:sexual assault|rape[d]?|(?:domestic|child|physical|sexual|animal) abuse|suicid(?:e|al)|tortur\\w*|murder\\w*|school shooting|domestic violence)\\b",
+    "\\b(?:violent (?:delinquent\\w*|gang\\w*|attack\\w*|crime\\w*|bully\\w*|bullying)|brutal\\w* (?:attack\\w*|beat\\w*|kill\\w*)|bloodshed|terrorizes?|desolate circumstances|fight\\w* for survival)\\b",
+    "\\b(?:griev(?:e|es|ed|ing)|mourn\\w*|bereavement|loss of (?:a |their |his |her )?child|(?<!great )(?<!economic )depression|self[- ]harm|nightmares?|disturbing dreams|tearjerker)\\b"
+  ],
+  "tones": {
+    "feel-good": {
+      "context": ["\\b(?:uplifting|feel[- ]good|heartwarming) (?:story|tale|comedy|adventure|journey)\\b", "\\b(?:joyful|jubilant) celebration\\b", "\\b(?:joy|happiness) in (?:giving|helping|sharing)\\b", "\\b(?:gestures? (?:of kindness|that bring (?:\\w+ )?happiness)|acts? of (?:kindness|generosity))\\b", "\\b(?:band|come|comes|coming) together to (?:help|celebrate|support)\\b", "\\b(?:friends|neighbors|famil\\w+|community) (?:\\w+ ){0,3}(?:throw\\w*|organize\\w*) (?:\\w+ ){0,3}(?:festival|parade|party)\\b"],
+      "genres": ["comedy", "family"]
+    },
+    "comforting": {
+      "context": ["\\b(?:gentle|comforting|reassuring|heartwarming) (?:story|tale|comedy|friendship)\\b", "\\b(?:lasting|warm|gentle) friendship\\b", "\\b(?:finds?|finding|offers?|offering) (?:a sense of belonging|comfort in|solace in|a place to call home)\\b", "\\b(?:neighbors|friends|family|community) (?:rally|come together) (?:around|to support|to help)\\b", "\\b(?:settle|settles|settling) into (?:a |the )?(?:quiet life|peaceful routine)\\b", "\\b(?:experience\\w* friendship for the first time|friend\\w* help (?:one another|each other)|learns? to trust (?:one another|each other))\\b"],
+      "genres": ["family", "comedy"]
+    },
+    "relaxing": {
+      "context": ["\\b(?:peaceful|unhurried|quiet|meditative) (?:life|routine|journey|portrait|story|pace|exploration)\\b", "\\b(?:tends?|tending|cultivates?|cultivating) (?:\\w+ ){0,3}gardens?\\b", "\\b(?:slow[- ]paced|gentle) (?:exploration|portrait|journey)\\b", "\\b(?:observes?|follows?|explores?) (?:\\w+ ){0,4}(?:seasons|natural rhythms|garden wildlife)\\b", "\\b(?:practic\\w*|teach\\w*|brought|brings|introduc\\w*) (?:\\w+ ){0,2}(?:yoga and meditation|mindful breathing)\\b"],
+      "genres": ["documentary", "nature"]
+    },
+    "heartwarming": {
+      "context": ["\\bheartwarming (?:story|tale|comedy|journey|friendship)\\b", "\\b(?:acts?|gestures?) of (?:kindness|generosity)\\b", "\\b(?:neighbors|friends|family|community) (?:rally|come together) (?:around|to support|to help)\\b"],
+      "genres": ["family", "comedy"]
+    },
+    "funny": {
+      "context": ["\\b(?:hilarious|comic|comical|absurd|ridiculous|playful) (?:mishaps?|misadventures?|mix[- ]ups?|complications?|situations?|attempts?)\\b", "\\b(?:stand[- ]up routine|stand[- ]up special|mistaken identities|comedy of errors|slapstick comedy|witty banter|playful banter|political satire)\\b"],
+      "genres": ["comedy"]
+    },
+    "romantic": {
+      "context": ["\\b(?:fall|falls|falling) (?:madly |deeply )?in love\\b", "\\b(?:rekindle\\w* (?:their |a |an )?(?:old )?(?:romance|relationship)|second chance at love|budding romance|unexpected romance|tender love story|growing attraction|romantic chemistry|courtship unfolds)\\b"],
+      "genres": ["romance"]
+    },
+    "adventurous": {
+      "context": ["\\b(?:set\\w* out|embark\\w*) on (?:\\w+ ){0,4}(?:journey|expedition|quest|voyage|adventure)\\b", "\\b(?:hunts? for|search\\w* for|find\\w*) (?:\\w+ ){0,3}(?:hidden treasure|lost city|lost civilization)\\b", "\\b(?:explor\\w* distant planets?|cross\\w* uncharted (?:land|waters)|voyage to (?:an? |the )?(?:unknown|distant))\\b"],
+      "genres": ["adventure", "fantasy", "science fiction"]
+    },
+    "exciting": {
+      "context": ["\\b(?:race against time|high[- ]speed chase|daring escape|daring heist|risky heist|high[- ]stakes heist|outrun\\w* the police)\\b", "\\b(?:launch\\w*|mount\\w*|plans?|embark\\w* on) (?:\\w+ ){0,3}(?:rescue mission|heist|bank robbery)\\b"],
+      "genres": ["action", "adventure", "thriller"]
+    },
+    "nostalgic": {
+      "context": ["\\b(?:revisit\\w*|remember\\w*|recall\\w*|reminisc\\w* (?:about|with)) (?:\\w+ ){0,4}(?:childhood|youth|school days|growing up)\\b", "\\b(?:childhood memories|old friends reunite|reconnect\\w* with (?:an? |their |his |her )?(?:old|childhood) friends?)\\b", "\\b(?:return\\w* to (?:their|his|her) (?:childhood home|hometown)|coming[- ]of[- ]age story set in)\\b"],
+      "genres": ["family", "drama"]
+    },
+    "mind-bending": {
+      "context": ["\\b(?:time loop|parallel (?:universe|world|timeline)s?|alternate (?:realities|timeline)s?|question\\w* (?:what is real|their own reality)|dreams? (?:and reality blur|become reality))\\b", "\\b(?:time (?:passes|flows|moves) (?:differently|faster|slower)|(?:push\\w*|press\\w*) a (?:\\w+ )?button and tr\\w+ again|reliv\\w* the same day|chang\\w* the course of history)\\b"],
+      "genres": ["science fiction", "mystery", "fantasy"]
+    },
+    "emotional": {
+      "context": ["\\b(?:grieving (?:parents?|siblings?|widow\\w*|family)|mourn\\w* (?:\\w+ ){0,3}(?:death|loss|brother|sister|child|mother|father)|cop\\w* with grief|loss of (?:a |their |his |her )?child|struggl\\w* with bereavement|heartbreaking (?:loss|story))\\b"],
+      "genres": ["drama"]
+    },
+    "suspenseful": {
+      "context": ["\\b(?:tense investigation|dangerous secret|game of cat and mouse|killer on the loose|investigat\\w* (?:an? |the )?(?:murder|disappearance)|mysterious disappearance|suspects? (?:a |an )?cover[- ]up|held hostage)\\b"],
+      "genres": ["thriller", "mystery", "crime"]
+    },
+    "dark": {
+      "context": ["\\b(?:bleak (?:portrait|world|story)|brutal murder|violent revenge|grim (?:portrait|future)|macabre (?:story|tale)|dystopian (?:future|society))\\b"],
+      "genres": ["horror", "thriller", "crime"]
+    },
+    "intense": {
+      "context": ["\\b(?:deadly siege|life[- ]or[- ]death|fight\\w* for survival|fights? to survive|held hostage|trapped behind enemy lines|relentless pursuit)\\b"],
+      "genres": ["thriller", "war", "action"]
+    },
+    "inspiring": {
+      "context": ["\\b(?:overcom\\w* (?:the odds|adversity|obstacles)|defies? the odds|underdog (?:triumphs?|team)|find\\w* the courage to|refuses? to give up)\\b"],
+      "genres": ["drama", "family"]
+    },
+    "motivational": {
+      "context": ["\\b(?:trains? (?:\\w+ ){0,4}(?:championship|olympics|marathon)|rebuild\\w* (?:his|her|their) life|makes? (?:an? |the )?(?:unlikely |remarkable )?comeback|defies? the odds)\\b"],
+      "genres": ["drama", "sports"]
+    }
+  }
+}

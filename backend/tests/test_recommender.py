@@ -518,3 +518,16 @@ def test_gems_require_vote_evidence_and_keep_constraints():
     assert not engine.recommend(RecommendationRequest(hidden_gems=True, media_type="series"))[
         "results"
     ]
+
+
+def test_excluded_movies_in_old_snapshot():
+    rows = [
+        row(1, " BEFORE   YOU GO ", ["comedy"]),
+        row(2, "Honest Gay Dating In India", ["comedy"]),
+        row(3, "Almost Sanskari by Neeti Palta", ["comedy"]),
+        row(1752936, "Renamed film", ["comedy"]),
+        row(4, "Before You Go Home", ["comedy"]),
+    ]
+    engine = Engine(rows=rows, force_lexical=True)
+    result = engine.recommend(RecommendationRequest(text="comedy", include_references=True))
+    assert [item["id"] for item in result["results"]] == ["movie:4"]

@@ -50,17 +50,27 @@ def fingerprint(rows):
 
 def read_artifact(folder=ARTIFACTS):
     pointer = json.loads((folder / "current.json").read_text())
+    if not pointer["snapshot"].isalnum():
+        raise ValueError("Invalid snapshot name")
     directory = folder / pointer["snapshot"]
     manifest = json.loads((directory / "manifest.json").read_text())
     with (directory / "vectors.npy").open("rb") as stream:
         checksum = hashlib.file_digest(stream, "sha256").hexdigest()
+    ids = manifest["identifiers"]
+    if len(set(ids)) != len(ids) or len(manifest["content_hashes"]) != len(ids):
+        raise ValueError("Invalid embedding identities")
+    if (
+        "mapping_sha256" in manifest
+        and manifest["mapping_sha256"]
+        != hashlib.sha256(
+            json.dumps([ids, manifest["content_hashes"], checksum]).encode()
+        ).hexdigest()
+    ):
+        raise ValueError("Embedding mapping checksum mismatch")
     if checksum != manifest["array_sha256"]:
         raise ValueError("Embedding checksum mismatch")
     vectors = np.load(directory / "vectors.npy", allow_pickle=False, mmap_mode="r")
-    if (
-        vectors.shape != (len(manifest["identifiers"]), 384)
-        or vectors.dtype != np.float32
-    ):
+    if vectors.shape != (len(manifest["identifiers"]), 384) or vectors.dtype != np.float32:
         raise ValueError("Invalid embedding matrix")
     for start in range(0, len(vectors), 512):
         batch = vectors[start : start + 512]
@@ -71,6 +81,10 @@ def read_artifact(folder=ARTIFACTS):
     return manifest, vectors
 
 
+def text_hashes(rows):
+    return [hashlib.sha256(row["semantic_text"].encode()).hexdigest() for row in rows]
+
+
 def compatible(manifest):
     return (manifest["model"], manifest["model_version"], manifest["feature_schema"]) == (
         MODEL,
@@ -79,13 +93,15 @@ def compatible(manifest):
     )
 
 
-def build(database=DATABASE, folder=ARTIFACTS, batch_size=32, encoder=None, threads=2):
+def build(
+    database=DATABASE, folder=ARTIFACTS, batch_size=32, encoder=None, threads=2, model_path=None
+):
     if batch_size < 1:
         raise ValueError("Batch size must be positive")
     rows = catalog(database)
     if not rows:
         raise ValueError("Catalog is empty")
-    hashes = [hashlib.sha256(row["semantic_text"].encode()).hexdigest() for row in rows]
+    hashes = text_hashes(rows)
     reused = {}
     try:
         previous, matrix = read_artifact(folder)
@@ -131,7 +147,12 @@ def build(database=DATABASE, folder=ARTIFACTS, batch_size=32, encoder=None, thre
         except (OSError, ValueError, KeyError, EOFError, zipfile.BadZipFile):
             pass
         if batch is None:
-            encoder = encoder or Encoder(threads=threads)
+            if encoder is None:
+                encoder = (
+                    Encoder(directory=model_path, threads=threads)
+                    if model_path
+                    else Encoder(threads=threads)
+                )
             batch = np.asarray(
                 encoder.encode([rows[i]["semantic_text"] for i in indices]), dtype=np.float32
             )
@@ -172,6 +193,9 @@ def build(database=DATABASE, folder=ARTIFACTS, batch_size=32, encoder=None, thre
         np.save(stage / "vectors.npy", output, allow_pickle=False)
         with (stage / "vectors.npy").open("rb") as stream:
             manifest["array_sha256"] = hashlib.file_digest(stream, "sha256").hexdigest()
+        manifest["mapping_sha256"] = hashlib.sha256(
+            json.dumps([manifest["identifiers"], hashes, manifest["array_sha256"]]).encode()
+        ).hexdigest()
         (stage / "manifest.json").write_text(json.dumps(manifest), encoding="utf8")
         name = uuid.uuid4().hex
         stage.rename(folder / name)

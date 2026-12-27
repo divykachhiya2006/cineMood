@@ -6,6 +6,8 @@ CineMood is a feeling-first movie and TV discovery application. Users describe a
 
 The application is local-first. Dataset acquisition, preprocessing, database construction and embedding generation happen offline. The API never downloads a dataset or model during a recommendation request.
 
+See [local ranking and evaluation](docs/recommendation-engine-v3.md).
+
 ## Screenshots
 
 ![CineMood home](docs/audit/1440-home.jpg)

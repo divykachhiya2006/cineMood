@@ -1,0 +1,33 @@
+{
+  "tones": {
+    "adventurous": ["\\b(?:treasure (?:hunters?|hunts?|maps?)|(?:hidden|lost|buried|sunken|pirate) treasures?|(?:hunt|search|quest|race|look)\\w* for (?:\\w+ ){0,4}treasures?|lost (?:cities|kingdoms?|worlds?)|uncharted (?:worlds?|territor\\w+|islands?|space)|journey across (?:\\w+ ){0,3}(?:ocean|continent|galaxy)|(?:explor\\w+|discover\\w+) (?:\\w+ ){0,3}(?:ruins|islands?|planets?|new worlds?))\\b"],
+    "feel-good": ["\\b(?:unlikely (?:friends|friendship)|friends? (?:band|come) together|bring\\w* (?:joy|happiness) to|dreams? come true|brings? (?:the |a )?(?:whole )?(?:family|community) (?:back )?together|(?:friends|family) (?:help|support) (?:each other|one another))\\b"],
+    "comforting": ["\\b(?:form\\w* (?:an? )?(?:unlikely|close|lasting) (?:bond|friendship)|(?:form|share)\\w* (?:a )?(?:strong|special|close) bond|find\\w* (?:a )?new family|(?:friends?|family) (?:stick|stay) together|become\\w* (?:the )?best (?:of )?friends)\\b"],
+    "relaxing": ["\\b(?:daily life in (?:a |the )?(?:small|quiet) (?:town|village)|slow life|(?:peaceful|tranquil) (?:countryside|village|surroundings)|(?:bake|cook)\\w* (?:\\w+ ){0,2}(?:meals|recipes) (?:with|for) (?:friends|family))\\b"],
+    "romantic": ["\\b(?:childhood sweethearts|first love|forbidden love|love blossoms|love at first sight|romance (?:develops|blossoms))\\b"],
+    "exciting": ["\\b(?:desperate race|escape from (?:a )?prison|(?:chase|hunt)\\w* (?:\\w+ ){0,3}fugitive|race (?:\\w+ ){0,3}to save|dangerous mission|thrilling chase)\\b"],
+    "nostalgic": ["\\b(?:childhood friends (?:reunite|meet again)|high school reunion|look\\w* back (?:at|on) (?:\\w+ ){0,3}(?:childhood|teenage years|youth)|memories of (?:\\w+ ){0,2}(?:childhood|school))\\b"],
+    "mind-bending": ["\\b(?:alternate (?:universe|dimension|reality)|parallel realities|multiple timelines|travel\\w* (?:back|forward) in time|alter\\w* (?:the )?past|(?:blur\\w*|cross\\w*) the line between (?:dreams?|fantasy) and reality)\\b"]
+  },
+  "themes": {
+    "treasure": ["treasure|treasures|treasure[- ]?hunt\\w*|buried gold", "treasure\\w*|lost (?:gold|artifacts?|relics?)|buried gold|sunken gold|pirate map", "Treasure hunters follow clues and maps in search of hidden gold and ancient relics."],
+    "exploration": ["explor\\w*|expedition|uncharted", "expedition|explor\\w+|uncharted|discovery", "An expedition crosses unfamiliar terrain to discover new places."],
+    "time": ["time loop|time travel\\w*|parallel universes?", "time loop|time travel\\w*|parallel universes?|back in time|timeline\\w*", "Time travel and intersecting timelines challenge reality."]
+  },
+  "queries": {
+    "happy": "Playful mishaps, friendship, community spirit and small victories.",
+    "sad": "Reassurance through friendship, kindness and a hopeful new start.",
+    "romantic": "Two people grow close through courtship and rediscover affection.",
+    "stressed": "Quiet everyday routines, gentle humor and friends supporting one another.",
+    "bored": "An urgent mission, a daring escape and unpredictable twists.",
+    "adventurous": "Explorers follow clues across uncharted islands, ancient ruins and lost worlds.",
+    "nostalgic": "Old friends reunite and reminisce about growing up and school days.",
+    "curious": "An unexplained discovery raises questions about memory, time and reality."
+  },
+  "genres": {
+    "feel-good": ["comedy", "family"], "comforting": ["family","comedy"],
+    "relaxing": ["nature","documentary","family"], "romantic": ["romance"],
+    "exciting": ["action","thriller","adventure"], "adventurous": ["adventure"],
+    "nostalgic": ["family","history","drama"], "mind-bending": ["mystery","science fiction","fantasy"]
+  }
+}

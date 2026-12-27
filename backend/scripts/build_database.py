@@ -2,6 +2,7 @@
 
 import json
 import sqlite3
+import sys
 import tempfile
 from contextlib import closing
 from pathlib import Path
@@ -9,6 +10,9 @@ from pathlib import Path
 from catalog import ROOT
 from preprocess_dataset import OUT
 from validate_catalog import DB, validate
+
+sys.path.insert(0, str(ROOT))
+from app.catalog_exclusions import prune  # noqa: E402
 
 SCHEMA = """
 CREATE TABLE titles(media_type TEXT NOT NULL CHECK(media_type IN ('movie','series')),
@@ -143,6 +147,7 @@ def build(source=OUT, destination=DB, report_path=ROOT.parent / "docs/data-quali
                 )
             if manifest is None:
                 raise ValueError("Incomplete artifact")
+            manifest["sources"]["movies"]["selected"] -= prune(db)
             db.commit()
             summary = report(db, manifest)
         counts = validate(staging)

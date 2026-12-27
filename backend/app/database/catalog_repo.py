@@ -92,9 +92,9 @@ def get_content_by_id(
             """,
             (media_type, source_id),
         ).fetchone()
-    if row is None:
-        return None
-    record = dict(row)
+        if row is None:
+            return None
+        record = dict(row)
     genres = (
         [
             value.replace("science-fiction", "science fiction")

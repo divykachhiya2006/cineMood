@@ -24,7 +24,7 @@ for _label, _synonyms in _INTENT_RULES["moods"].items():
         _MOOD_CANONICAL[_syn.casefold().strip()] = _label
 
 _COMPOUND_ID_RE = re.compile(r"^(movie|series):([1-9][0-9]*)$")
-_GENRE_TOKEN_RE = re.compile(r"^[a-zA-Z][a-zA-Z\s-]{0,40}$")
+_GENRE_TOKEN_RE = re.compile(r"^[a-zA-Z][a-zA-Z\s&-]{0,40}$")
 _CONTROL_CHAR_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 _MAX_SOURCE_ID = 2**53 - 1
 
@@ -72,6 +72,16 @@ class RecommendationRequest(BaseModel):
     preferred_genres: Tags | None = None
     excluded_genres: Tags | None = None
     excluded_themes: Tags | None = None
+    liked_movie_ids: list[CompoundId] = Field(default_factory=list, max_length=20)
+    disliked_movie_ids: list[CompoundId] = Field(default_factory=list, max_length=20)
+
+    @field_validator("liked_movie_ids", "disliked_movie_ids")
+    @classmethod
+    def movie_feedback(cls, ids: list[str]) -> list[str]:
+        if any(not key.startswith("movie:") for key in ids):
+            raise ValueError("Movie feedback requires movie IDs")
+        return list(dict.fromkeys(ids))
+
     exclude_ids: list[CompoundId] = Field(default_factory=list, max_length=500)
     limit: StrictInt = Field(default=8, ge=1, le=8)
     surprise: bool = False
@@ -231,6 +241,8 @@ class RecommendationItem(BaseModel):
 
 
 class RecommendationResponse(BaseModel):
+    ranking_version: int = 2
+    feedback_model_loaded: bool = False
     mode: Literal["semantic", "tfidf"]
     heading: str
     parsed_preferences: ParsedPreferences

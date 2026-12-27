@@ -120,6 +120,7 @@ export function updateFeedback(
   if (choice === null) {
     delete next[item.id]
   } else {
+    delete next[item.id]
     next[item.id] = {
       choice,
       genres: item.genres,

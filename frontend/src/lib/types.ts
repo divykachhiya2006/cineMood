@@ -51,6 +51,8 @@ export interface ReadinessResponse {
 }
 
 export interface RecommendationRequestPayload {
+  liked_movie_ids?: string[]
+  disliked_movie_ids?: string[]
   query: string
   mood: string | null
   desired_emotions?: string[]
@@ -115,6 +117,7 @@ export interface RecommendationItem {
 }
 
 export interface RecommendationResponse {
+  ranking_version?: number
   mode: 'semantic' | 'tfidf'
   heading: string
   parsed_preferences: ParsedPreferences
