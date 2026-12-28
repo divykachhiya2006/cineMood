@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { CinematicBackground } from './CinematicBackground'
-import { fallbackPoster } from './backgroundConfig'
+import posterPaths from './catalogPosters.json'
 
 afterEach(() => {
   localStorage.removeItem('cinemood-background-paused')
@@ -15,11 +15,11 @@ it('keeps the same artwork mounted through mood changes and deselection', () => 
       container.querySelectorAll<HTMLElement>('.cinema-light > div'),
     ).find((layer) => Number(layer.style.opacity) > 0)
   expect(artwork?.closest('[aria-hidden="true"]')).toBeTruthy()
-  expect(glow()).toHaveStyle({ color: '#FF7043' })
+  expect(glow()).toHaveStyle({ color: '#65707C' })
   rerender(<CinematicBackground mood="sad" />)
   expect(glow()).toHaveStyle({ color: '#538BFF' })
   rerender(<CinematicBackground mood="" />)
-  expect(glow()).toHaveStyle({ color: '#FF7043' })
+  expect(glow()).toHaveStyle({ color: '#65707C' })
   expect(container.querySelector('img')).toBe(artwork)
 })
 
@@ -71,9 +71,40 @@ it('keeps static artwork under reduced motion', () => {
   )
 })
 
-it('uses the local artwork if a remote poster cannot load', () => {
+it.each([1536, 1024, 390])(
+  'uses the 40 distinct catalog posters at width %i',
+  (width) => {
+    vi.stubGlobal('innerWidth', width)
+    const { container } = render(<CinematicBackground mood="" />)
+    const tracks = container.querySelectorAll('.cinema-track')
+    expect(tracks).toHaveLength(width > 1100 ? 4 : 2)
+    const images = Array.from(
+      container.querySelectorAll<HTMLImageElement>(
+        '.cinema-sequence:first-child img',
+      ),
+    )
+    const base = 'https://image.tmdb.org/t/p/' + (width < 768 ? 'w185' : 'w342')
+    expect(images).toHaveLength(40)
+    expect(new Set(images.map((img) => img.src))).toEqual(
+      new Set(posterPaths.map((path) => base + path)),
+    )
+    expect(new Set(posterPaths).size).toBe(40)
+    for (const track of tracks) {
+      const sequences = Array.from(track.children)
+      for (const copy of sequences.slice(1)) {
+        expect(copy.isEqualNode(sequences[0])).toBe(true)
+      }
+    }
+  },
+)
+
+it('retries a missing image once using a different catalog poster', () => {
   const { container } = render(<CinematicBackground mood="" />)
-  const remote = container.querySelector('img[src^="https:"]')!
-  fireEvent.error(remote)
-  expect(remote).toHaveAttribute('src', fallbackPoster)
+  const image = container.querySelector('img')!
+  const original = image.src
+  fireEvent.error(image)
+  expect(image.src).not.toBe(original)
+  expect(posterPaths.some((path) => image.src.endsWith(path))).toBe(true)
+  fireEvent.error(image)
+  expect(image).not.toBeVisible()
 })

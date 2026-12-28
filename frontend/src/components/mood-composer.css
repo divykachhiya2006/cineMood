@@ -8,7 +8,7 @@
   inset: -72px 0;
   z-index: -1;
   pointer-events: none;
-  color: var(--mood-glow, var(--accent));
+  color: var(--mood-glow, transparent);
   background: radial-gradient(
     ellipse closest-side,
     currentColor 30%,

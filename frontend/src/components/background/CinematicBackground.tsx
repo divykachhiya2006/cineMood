@@ -1,6 +1,11 @@
 import { memo, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Pause, Play } from 'lucide-react'
-import { background, lighting, wallLayout } from './backgroundConfig'
+import {
+  background,
+  initialPosterOffset,
+  lighting,
+  wallLayout,
+} from './backgroundConfig'
 import { PosterColumn } from './PosterColumn'
 import { useBackgroundParallax } from './useBackgroundParallax'
 import './background.css'
@@ -39,6 +44,7 @@ export const CinematicBackground = memo(function CinematicBackground({
   mood: string
 }) {
   const root = useRef<HTMLDivElement>(null)
+  const [offset] = useState(initialPosterOffset)
   const [layout, setLayout] = useState(wallLayout)
   const [paused, setPaused] = useState(readPaused)
   const [hidden, setHidden] = useState(() => document.hidden)
@@ -98,9 +104,19 @@ export const CinematicBackground = memo(function CinematicBackground({
         <div className="cinema-posters">
           {(['left', 'right'] as const).map((side) => (
             <div className={`cinema-side cinema-${side}`} key={side}>
-              <PosterColumn side={side} depth="outer" layout={layout} />
+              <PosterColumn
+                offset={offset}
+                side={side}
+                depth="outer"
+                layout={layout}
+              />
               {layout.double && (
-                <PosterColumn side={side} depth="inner" layout={layout} />
+                <PosterColumn
+                  offset={offset}
+                  side={side}
+                  depth="inner"
+                  layout={layout}
+                />
               )}
             </div>
           ))}

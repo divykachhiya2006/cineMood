@@ -1,49 +1,37 @@
-const rockstar = '/rockstar-catalog-poster.png'
-const holdovers =
-  'https://images.justwatch.com/poster/309896363/s332/the-holdovers.jpg'
-const paris =
-  'https://images.justwatch.com/poster/176292253/s332/midnight-in-paris.jpg'
-const sunshine =
-  'https://images.justwatch.com/poster/195048302/s332/miss-sunshine.jpg'
-const bear = 'https://images.justwatch.com/poster/346903971/s332/the-bear.jpg'
-const hotel =
-  'https://images.justwatch.com/poster/131734409/s332/the-grand-budapest-hotel.jpg'
-const mitty =
-  'https://images.justwatch.com/poster/244771434/s332/the-secret-life-of-walter-mitty.jpg'
-const paddington =
-  'https://images.justwatch.com/poster/262928685/s332/paddington-2.jpg'
+import posterPaths from './catalogPosters.json'
 
-export const fallbackPoster = rockstar
-
+// Deal the same catalog selection across four desktop tracks or two narrow ones.
+// Keep adjacent ranks in different columns and vary the starting frame per visit.
 export const columns = {
   left: {
-    outer: {
-      posters: [holdovers, rockstar, sunshine, paris],
-      direction: 'normal',
-      phase: 0.03,
-    },
-    inner: {
-      posters: [hotel, bear, paddington, mitty],
-      direction: 'reverse',
-      phase: 0.42,
-    },
+    outer: { index: 0, direction: 'normal', phase: 0.03 },
+    inner: { index: 2, direction: 'reverse', phase: 0.42 },
   },
   right: {
-    inner: {
-      posters: [paris, sunshine, holdovers, rockstar],
-      direction: 'normal',
-      phase: 0.12,
-    },
-    outer: {
-      posters: [bear, hotel, mitty, paddington],
-      direction: 'reverse',
-      phase: 0.21,
-    },
+    inner: { index: 3, direction: 'normal', phase: 0.12 },
+    outer: { index: 1, direction: 'reverse', phase: 0.21 },
   },
 } as const
 
+export function initialPosterOffset() {
+  return Math.floor(Math.random() * posterPaths.length)
+}
+
+export function columnPosters(
+  index: number,
+  offset: number,
+  layout: WallLayout,
+) {
+  const base = 'https://image.tmdb.org/t/p/' + (layout.mobile ? 'w185' : 'w342')
+  const stride = layout.double ? 4 : 2
+  return Array.from({ length: layout.postersPerTrack }, (_, row) => {
+    const position = (offset + index + row * stride) % posterPaths.length
+    return base + posterPaths[position]
+  })
+}
+
 export const lighting: Record<string, string> = {
-  default: '#FF7043',
+  default: '#65707C',
   happy: '#FFB52E',
   sad: '#538BFF',
   romantic: '#FF548D',
@@ -72,17 +60,20 @@ export function wallLayout() {
   const posterWidth = mobile
     ? 108
     : Math.min(276, Math.max(144, 2 * Math.round(width * 0.066)))
+  const double = width > 1100
+  const postersPerTrack = posterPaths.length / (double ? 4 : 2)
   const step = posterWidth * 1.5 + background.gap
   // Allow for tilt and parallax above and below the viewport, including portrait screens.
   const sequences = Math.ceil(
-    (window.innerHeight + 160) / (step * columns.left.outer.posters.length),
+    (window.innerHeight + 160) / (step * postersPerTrack),
   )
   return {
     mobile,
     tablet,
     posterWidth,
     sequences,
-    double: width > 1100,
+    double,
+    postersPerTrack,
     edgeOpacity: mobile ? 0.13 : tablet ? 0.26 : background.outer.opacity,
   }
 }

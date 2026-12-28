@@ -2,22 +2,25 @@ import { memo, type CSSProperties } from 'react'
 import {
   background,
   columns,
-  fallbackPoster,
+  columnPosters,
   type WallLayout,
 } from './backgroundConfig'
 
 type Props = {
   side: keyof typeof columns
   depth: 'outer' | 'inner'
+  offset: number
   layout: WallLayout
 }
 
 export const PosterColumn = memo(function PosterColumn({
   side,
   depth,
+  offset,
   layout,
 }: Props) {
-  const { posters, direction, phase } = columns[side][depth]
+  const { index, direction, phase } = columns[side][depth]
+  const posters = columnPosters(index, offset, layout)
   const { pixelsPerSecond, parallax, opacity } = background[depth]
   const sequenceHeight =
     (layout.posterWidth * 1.5 + background.gap) * posters.length
@@ -37,18 +40,22 @@ export const PosterColumn = memo(function PosterColumn({
       <div className="cinema-track">
         {Array.from({ length: copies }, (_, copy) => (
           <div className="cinema-sequence" key={copy}>
-            {posters.map((src) => (
+            {posters.map((src, row) => (
               <img
                 key={src}
                 src={src}
                 alt=""
                 width={layout.posterWidth}
                 height={layout.posterWidth * 1.5}
+                loading="lazy"
                 fetchPriority="low"
                 decoding="async"
                 onError={({ currentTarget }) => {
-                  if (currentTarget.getAttribute('src') !== fallbackPoster) {
-                    currentTarget.src = fallbackPoster
+                  // Retry once with another catalog poster, never a broken image icon.
+                  if (currentTarget.src === src) {
+                    currentTarget.src = posters[(row + 3) % posters.length]
+                  } else {
+                    currentTarget.style.visibility = 'hidden'
                   }
                 }}
               />
