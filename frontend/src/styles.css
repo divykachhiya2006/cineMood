@@ -1387,6 +1387,9 @@ dialog .dismiss:hover {
 }
 
 .tmdb-credits {
+  /* Paint above the fixed poster wall without blocking the motion control. */
+  position: relative;
+  pointer-events: none;
   color: var(--muted);
   font-size: 0.8125rem;
   text-align: center;
@@ -1396,6 +1399,9 @@ dialog .dismiss:hover {
   justify-content: center;
   flex-wrap: wrap;
   gap: 0.875rem;
+}
+.tmdb-credits a {
+  pointer-events: auto;
 }
 .tmdb-credits img {
   width: 92px;
