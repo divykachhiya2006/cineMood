@@ -1,0 +1,57 @@
+/* Keep the links below the last pick, even on short results pages. */
+#root:has(> .results-footer) {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100svh;
+}
+
+.results-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px calc(28px + env(safe-area-inset-bottom));
+}
+
+.results-footer::before,
+.results-footer::after {
+  content: '';
+  width: min(14vw, 88px);
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--line));
+}
+
+.results-footer::after {
+  transform: rotate(180deg);
+}
+
+.results-footer a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #c9c9d1;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.results-footer a:is(:hover, :focus-visible, :active) {
+  color: var(--accent);
+  border-color: #ff754866;
+  background: #ff754813;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .results-footer svg {
+    transition: transform 240ms var(--ease);
+  }
+
+  .results-footer a:is(:hover, :focus-visible) svg {
+    transform: translateY(-2px) scale(1.1);
+  }
+
+  .results-footer a:active svg {
+    transform: scale(0.94);
+  }
+}

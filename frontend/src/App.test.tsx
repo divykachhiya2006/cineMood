@@ -171,6 +171,43 @@ beforeEach(() => {
 })
 
 describe('CineMood full-stack UI integration', () => {
+  it('shows only LinkedIn and GitHub on results and removes them on return', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) =>
+        Response.json(
+          String(input).endsWith('/ready') ? readyHealthy : defaultOptions,
+        ),
+      ),
+    )
+    render(
+      <MemoryRouter initialEntries={['/results']}>
+        <App />
+      </MemoryRouter>,
+    )
+    await screen.findByText('Ready')
+    const footer = screen.getByRole('contentinfo')
+    const links = within(footer).getAllByRole('link')
+    expect(links).toHaveLength(2)
+    expect(links[0]).toHaveAccessibleName(/LinkedIn/)
+    expect(links[0]).toHaveAttribute(
+      'href',
+      'https://www.linkedin.com/in/divy-kachhiya-10205139b/',
+    )
+    expect(links[1]).toHaveAccessibleName(/GitHub/)
+    expect(links[1]).toHaveAttribute(
+      'href',
+      'https://github.com/divykachhiya2006',
+    )
+    for (const link of links) {
+      expect(link).toHaveAttribute('target', '_blank')
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+    }
+    fireEvent.click(screen.getByRole('link', { name: 'Change mood' }))
+    await screen.findByRole('button', { name: 'Happy' })
+    expect(screen.queryByRole('contentinfo')).toBeNull()
+  })
+
   it('replaces just one pick and preserves the list when the next swap is empty', async () => {
     const sent: RecommendationRequestPayload[] = []
     vi.stubGlobal(

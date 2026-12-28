@@ -6,6 +6,7 @@ import { LibraryLinks, LibraryPage } from './pages/LibraryPage'
 import { DiscoveryContext } from './lib/discovery'
 import { Gem } from 'lucide-react'
 import './discovery.css'
+import { ResultsFooter } from './components/ResultsFooter'
 import { HomePage } from './pages/HomePage'
 import {
   ErrorState,
@@ -880,6 +881,7 @@ export default function App() {
             />
           )}
         </main>
+        {resultsRoute && <ResultsFooter />}
       </DiscoveryContext.Provider>
     </WatchlistContext.Provider>
   )
