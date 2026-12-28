@@ -10,9 +10,20 @@ See [local ranking and evaluation](docs/recommendation-engine-v3.md).
 
 ## Screenshots
 
-![CineMood home](docs/audit/1440-home.jpg)
-![CineMood recommendations](docs/audit/1440-results.jpg)
-![CineMood mobile](docs/audit/390-results.jpg)
+### Choose a mood
+
+![CineMood desktop home with a movie poster background, a free-text prompt and eight mood choices](docs/screenshots/desktop-home.jpg)
+
+### Explore recommendations
+
+![Desktop results for a feel-good movie request with a top match, an explanation and four more picks](docs/screenshots/desktop-results.jpg)
+
+### On mobile
+
+<p align="center">
+  <img src="docs/screenshots/mobile-home.jpg" width="42%" alt="Mobile home screen with mood choices and the Find my picks button">
+  <img src="docs/screenshots/mobile-results.jpg" width="45%" alt="Mobile results showing the top match, why it fits and controls to save or replace it">
+</p>
 
 ## Problem and objectives
 

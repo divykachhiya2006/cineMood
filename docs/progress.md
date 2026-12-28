@@ -1235,3 +1235,7 @@ Removed movie IDs 1752936, 1222724 and 646302 from the shared local catalog. App
 ## V5.0 production release preparation
 
 Ran python -m pytest -q, python -m ruff check ., npm run build, npm test and npm run lint. All 205 backend and 25 frontend tests passed along with build and lint. Tested clean_catalog twice on the expanded release archive with 25,451 reusable vectors. Browser filtering also rejects the three withdrawn IDs. The build retrieves the pinned v5.0 aggregate model from the private cinemood_models table using the existing feedback server connection. Verified 15 genres, service read access and denied browser read privileges. No eligible collaborative pairs in this release. Check ranking_version and feedback_model_loaded on live recommendation responses.
+
+## README screenshot refresh
+
+Captured the live home and results pages with node readme.cjs and node readme-mobile.cjs in the local audit workspace. Used Edge at desktop and mobile viewport widths and a real Happy mood search. Reviewed the four JPEGs for loaded posters and visible controls. The mobile captures use browser emulation. Historical audit images remain in docs/audit.
