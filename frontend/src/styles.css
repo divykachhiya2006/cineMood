@@ -140,64 +140,6 @@ header a:hover,
 aside svg {
   color: var(--accent);
 }
-.edges {
-  position: fixed;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: -1;
-  mask-image: linear-gradient(
-    transparent,
-    black 23%,
-    black 58%,
-    transparent 96%
-  );
-}
-main:has(.home) {
-  isolation: isolate;
-}
-.edges div {
-  width: clamp(310px, 28vw, 520px);
-  position: absolute;
-  top: 6%;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  opacity: 0.42;
-  transform: rotate(-6deg);
-  translate: var(--poster-offset, 0px 0px);
-  transition: translate 320ms ease-out;
-  left: -6%;
-  --fade-direction: to right;
-  mask-image: linear-gradient(
-    var(--fade-direction),
-    black,
-    #0008 42%,
-    #0002 72%,
-    transparent 96%
-  );
-}
-.edges div + div {
-  left: auto;
-  right: -6%;
-  top: 10%;
-  transform: rotate(6deg);
-  --fade-direction: to left;
-}
-.edges img {
-  width: 100%;
-  aspect-ratio: 2/3;
-  object-fit: cover;
-  border-radius: 14px;
-}
-.edges img:nth-child(even) {
-  translate: 0 24%;
-}
-.edges .rockstar-poster {
-  /* Crop the catalog screenshot to the 296 × 444 artwork. */
-  object-view-box: inset(12px 14px 11px 13px);
-  border-radius: max(14px, 6.2%) / max(14px, 4.15%);
-}
 .home {
   --action-width: 21rem;
   width: min(776px, 92%);
@@ -877,13 +819,6 @@ dialog::backdrop {
   margin-top: 16px;
 }
 @media (max-width: 1024px) {
-  .edges div {
-    opacity: 0.23;
-    left: -18%;
-  }
-  .edges div + div {
-    right: -18%;
-  }
   .home {
     max-width: 720px;
   }
@@ -911,9 +846,6 @@ dialog::backdrop {
   .home p {
     font-size: 14px;
     margin: 12px auto 20px;
-  }
-  .edges {
-    display: none;
   }
   .primary {
     grid-column: 1/-1;

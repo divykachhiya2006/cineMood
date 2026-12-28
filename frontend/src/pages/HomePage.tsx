@@ -1,6 +1,5 @@
 import {
   memo,
-  useEffect,
   useRef,
   useState,
   useTransition,
@@ -22,6 +21,7 @@ import {
   SlidersHorizontal,
 } from 'lucide-react'
 import { MoodComposer, type PromptProps } from '../components/MoodComposer'
+import { CinematicBackground } from '../components/background/CinematicBackground'
 import { MoodIcon } from '../components/MoodIcon'
 import { emotionDetails, moodGoals } from '../lib/moodGoals'
 import type {
@@ -31,19 +31,6 @@ import type {
   PreferencesOptionsResponse,
   WatchingWithOption,
 } from '../lib/types'
-
-const rockstarPoster = '/rockstar-catalog-poster.png'
-
-const art = [
-  'https://images.justwatch.com/poster/309896363/s332/the-holdovers.jpg',
-  rockstarPoster,
-  'https://images.justwatch.com/poster/176292253/s332/midnight-in-paris.jpg',
-  'https://images.justwatch.com/poster/195048302/s332/miss-sunshine.jpg',
-  'https://images.justwatch.com/poster/346903971/s332/the-bear.jpg',
-  'https://images.justwatch.com/poster/131734409/s332/the-grand-budapest-hotel.jpg',
-  'https://images.justwatch.com/poster/244771434/s332/the-secret-life-of-walter-mitty.jpg',
-  'https://images.justwatch.com/poster/262928685/s332/paddington-2.jpg',
-]
 
 const tones = [
   '#ffba28',
@@ -444,72 +431,6 @@ export function PreferencePanel({
   )
 }
 
-const PosterEdges = memo(function PosterEdges() {
-  const edges = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const layer = edges.current
-    if (!layer) return
-    const motion = window.matchMedia(
-      '(min-width: 640px) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)',
-    )
-
-    const move = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse') return
-      const x = 1 - (2 * event.clientX) / window.innerWidth
-      const y = 1 - (2 * event.clientY) / window.innerHeight
-      // Cap the total displacement at 5px, including at the corners.
-      const scale = 5 / Math.max(1, Math.hypot(x, y))
-      layer.style.setProperty(
-        '--poster-offset',
-        `${x * scale}px ${y * scale}px`,
-      )
-    }
-    const reset = () => layer.style.removeProperty('--poster-offset')
-    const stop = () => {
-      window.removeEventListener('pointermove', move)
-      window.removeEventListener('blur', reset)
-      document.removeEventListener('pointerleave', reset)
-      reset()
-    }
-    const sync = () => {
-      if (!motion.matches) return stop()
-      window.addEventListener('pointermove', move, { passive: true })
-      window.addEventListener('blur', reset)
-      document.addEventListener('pointerleave', reset)
-    }
-    sync()
-    motion.addEventListener('change', sync)
-    return () => {
-      motion.removeEventListener('change', sync)
-      stop()
-    }
-  }, [])
-
-  return (
-    <div ref={edges} className="edges" aria-hidden="true">
-      {[0, 4].map((n) => (
-        <div key={n}>
-          {art.slice(n, n + 4).map((url) => (
-            <img
-              key={url}
-              alt=""
-              src={url}
-              className={url === rockstarPoster ? 'rockstar-poster' : undefined}
-              loading="lazy"
-              fetchPriority="low"
-              decoding="async"
-              onError={(e) => {
-                e.currentTarget.style.visibility = 'hidden'
-              }}
-            />
-          ))}
-        </div>
-      ))}
-    </div>
-  )
-})
-
 export function HomePage({
   submit,
   options,
@@ -545,7 +466,7 @@ export function HomePage({
   const moodIndex = options.moods.findIndex((item) => item.value === mood)
   return (
     <>
-      <PosterEdges />
+      <CinematicBackground mood={mood} />
       <form
         className="home"
         style={{ '--mood-glow': moodTone(moodIndex) } as CSSProperties}

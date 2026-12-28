@@ -1,0 +1,213 @@
+main:has(.home) {
+  position: relative;
+  isolation: isolate;
+}
+
+.edges {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--canvas);
+  --edge: -2.7vw;
+  --fade-end: min(25vw, max(11vw, 50vw - 390px));
+}
+
+.cinema-posters,
+.cinema-posters::after {
+  position: absolute;
+  inset: 0;
+}
+
+.cinema-posters {
+  mask-image: linear-gradient(transparent, black 19%, black 74%, transparent);
+}
+
+/* Keep the centre dark even where the tilted tracks extend inwards. */
+.cinema-posters::after {
+  content: '';
+  background: linear-gradient(
+    to right,
+    transparent 4%,
+    var(--canvas) var(--fade-end),
+    var(--canvas) calc(100% - var(--fade-end)),
+    transparent 96%
+  );
+}
+
+.cinema-side {
+  position: absolute;
+  height: 100%;
+  display: flex;
+  gap: var(--poster-gap);
+  transform: perspective(1800px) rotateY(var(--depth)) rotate(var(--rotation));
+}
+
+.cinema-left {
+  left: var(--edge);
+  --rotation: calc(-1 * var(--tilt));
+  --depth: 4deg;
+  --arrival: -32px;
+}
+
+.cinema-right {
+  right: var(--edge);
+  flex-direction: row-reverse;
+  --rotation: var(--tilt);
+  --depth: -4deg;
+  --arrival: 32px;
+}
+
+.cinema-column {
+  width: var(--poster-width);
+}
+
+.cinema-track {
+  margin-top: -80px;
+  filter: saturate(0.8) brightness(0.92);
+}
+
+/* A trailing gap belongs to each repeat, including the final one. */
+.cinema-sequence {
+  display: grid;
+  gap: var(--poster-gap);
+  padding-bottom: var(--poster-gap);
+}
+
+.cinema-sequence img {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 15px;
+}
+
+.cinema-sequence img[src='/rockstar-catalog-poster.png'] {
+  object-view-box: inset(12px 14px 11px 13px);
+}
+
+.cinema-light {
+  position: absolute;
+  inset: -10px;
+}
+
+.cinema-light > div {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 38% 32% at 50% 19%, currentColor, transparent),
+    radial-gradient(ellipse 19% 58% at 13% 44%, currentColor, transparent),
+    radial-gradient(ellipse 19% 58% at 87% 44%, currentColor, transparent);
+  transition: opacity var(--crossfade) ease-in-out;
+}
+
+.cinema-motion {
+  position: fixed;
+  bottom: 22px;
+  right: 24px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #111114d9;
+  color: #c8c8ce;
+  border: 1px solid #ffffff30;
+}
+
+.cinema-motion:is(:hover, :focus-visible) {
+  color: white;
+  border-color: #ffffff70;
+  background: #24242a;
+}
+
+@media (width < 960px) {
+  .cinema-motion {
+    position: absolute;
+    top: 22px;
+    right: 16px;
+  }
+}
+
+@media (width <= 1100px) {
+  .edges {
+    --edge: -5vw;
+    --fade-end: 14vw;
+  }
+}
+
+@media (width < 768px) {
+  .edges {
+    --edge: -70px;
+    --fade-end: 16vw;
+  }
+  .cinema-light > div {
+    background:
+      radial-gradient(ellipse 72% 28% at 50% 16%, currentColor, transparent),
+      radial-gradient(ellipse 24% 55% at 0 44%, currentColor, transparent),
+      radial-gradient(ellipse 24% 55% at 100% 44%, currentColor, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .edges[data-reveal='true'] {
+    animation: cinema-reveal var(--entrance) ease-out;
+  }
+  .edges[data-reveal='true'] .cinema-side {
+    animation: cinema-arrive var(--entrance) var(--ease);
+  }
+
+  /* The existing intro unmounts on completion or skip. No second timer. */
+  #root:has(.cinemood-intro) .edges {
+    opacity: 0;
+    animation: none;
+  }
+  #root:has(.cinemood-intro) .cinema-side {
+    animation: none;
+  }
+
+  @media (width >= 768px) {
+    .cinema-track {
+      animation: cinema-scroll var(--cycle) linear var(--phase) infinite
+        var(--direction);
+    }
+  }
+
+  #root:has(.cinemood-intro) .cinema-track,
+  .edges[data-moving='false'] .cinema-track,
+  .edges[data-hidden='true'],
+  .edges[data-hidden='true'] .cinema-side {
+    animation-play-state: paused;
+  }
+  .edges[data-paused='true'] .cinema-light > div,
+  .edges[data-hidden='true'] .cinema-light > div {
+    transition: none;
+  }
+}
+
+@keyframes cinema-reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cinema-arrive {
+  from {
+    translate: var(--arrival) 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+@keyframes cinema-scroll {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(var(--distance));
+  }
+}
