@@ -679,9 +679,10 @@ describe('CineMood full-stack UI integration', () => {
     expect(brokenImg).not.toHaveClass('loaded')
     fireEvent.load(brokenImg!)
     expect(brokenImg).toHaveClass('loaded')
+    expect(screen.queryByRole('img', { name: 'TMDB' })).not.toBeInTheDocument()
     expect(
-      screen.getByRole('contentinfo', { name: 'Credits' }),
-    ).toHaveTextContent('Poster images provided by TMDB.')
+      screen.queryByText('Poster images provided by TMDB.'),
+    ).not.toBeInTheDocument()
     fireEvent.error(brokenImg!)
     expect(screen.getAllByText('Broken Img Title').length).toBeGreaterThan(0)
 

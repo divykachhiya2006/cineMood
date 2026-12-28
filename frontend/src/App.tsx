@@ -6,7 +6,6 @@ import { LibraryLinks, LibraryPage } from './pages/LibraryPage'
 import { DiscoveryContext } from './lib/discovery'
 import { Gem } from 'lucide-react'
 import './discovery.css'
-import tmdbLogo from './assets/tmdb.svg?inline'
 import { HomePage } from './pages/HomePage'
 import {
   ErrorState,
@@ -881,16 +880,6 @@ export default function App() {
             />
           )}
         </main>
-        <footer className="tmdb-credits" aria-label="Credits">
-          <a
-            href="https://www.themoviedb.org"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            <img src={tmdbLogo} alt="TMDB" width="92" height="39" />
-          </a>
-          <span>Poster images provided by TMDB.</span>
-        </footer>
       </DiscoveryContext.Provider>
     </WatchlistContext.Provider>
   )
