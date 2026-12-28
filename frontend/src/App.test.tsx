@@ -208,6 +208,66 @@ describe('CineMood full-stack UI integration', () => {
     expect(screen.queryByRole('contentinfo')).toBeNull()
   })
 
+  it('reveals only intersecting picks once and stops watching on unmount', async () => {
+    const observed = new Set<Element>()
+    type Notify = (
+      entries: { target: Element; isIntersecting: boolean }[],
+    ) => void
+    let notify!: Notify
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback: Notify) {
+          notify = callback
+        }
+        observe(card: Element) {
+          observed.add(card)
+        }
+        unobserve(card: Element) {
+          observed.delete(card)
+        }
+        disconnect() {
+          observed.clear()
+        }
+      },
+    )
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input)
+        if (url.endsWith('/ready')) return Response.json(readyHealthy)
+        if (url.endsWith('/preferences/options'))
+          return Response.json(defaultOptions)
+        return Response.json(
+          makeRecResponse([
+            makeItem(1, 'Top'),
+            makeItem(2, 'First'),
+            makeItem(3, 'Second'),
+          ]),
+        )
+      }),
+    )
+    const { unmount } = render(
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Happy' }))
+    fireEvent.click(screen.getAllByRole('button', { name: /Find my picks/ })[0])
+    await screen.findByText('First')
+    const [first, second] = Array.from(observed)
+    expect(first).toHaveAttribute('data-reveal', 'pending')
+    notify([
+      { target: first, isIntersecting: true },
+      { target: second, isIntersecting: false },
+    ])
+    expect(first).toHaveAttribute('data-reveal', 'visible')
+    expect(second).toHaveAttribute('data-reveal', 'pending')
+    expect(Array.from(observed)).toEqual([second])
+    unmount()
+    expect(observed.size).toBe(0)
+  })
+
   it('replaces just one pick and preserves the list when the next swap is empty', async () => {
     const sent: RecommendationRequestPayload[] = []
     vi.stubGlobal(

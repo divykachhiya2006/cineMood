@@ -280,7 +280,7 @@ export function FeaturedRecommendation({
   ].filter((value) => value != null)
 
   return (
-    <article className="feature result-reveal">
+    <article className="feature">
       <div className="feature-art relative">
         <SaveButton movie={m} />
         <PosterImage
@@ -355,6 +355,35 @@ export function MovieCard({
   )
 }
 
+// Cards in a CSS grid row share a top edge, even after a breakpoint changes.
+// Observe that edge once instead of counting columns or listening to scroll.
+function observePicks(grid: HTMLDivElement | null) {
+  if (
+    !grid ||
+    typeof IntersectionObserver === 'undefined' ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    return
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue
+        target.setAttribute('data-reveal', 'visible')
+        observer.unobserve(target)
+      }
+    },
+    { rootMargin: '0px 0px -48px 0px' },
+  )
+
+  for (const card of grid.children) {
+    card.setAttribute('data-reveal', 'pending')
+    observer.observe(card)
+  }
+  return () => observer.disconnect()
+}
+
 export function MovieGrid({
   movies,
   select,
@@ -373,6 +402,7 @@ export function MovieGrid({
     <section>
       {!saved && <h2>More picks for your mood</h2>}
       <div
+        ref={saved ? undefined : observePicks}
         className={
           saved
             ? 'saved-grid'
@@ -380,7 +410,7 @@ export function MovieGrid({
         }
       >
         {movies.map((movie) => (
-          <div key={movie.id}>
+          <div key={movie.id} className={saved ? undefined : 'poster-card'}>
             <div className="relative">
               <MovieCard
                 saved={saved}

@@ -1061,6 +1061,35 @@ dialog .dismiss:hover {
     padding-inline: 8px;
   }
 }
+@keyframes picks-arrive {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    translate: 0 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .results[data-state='success'] > section:first-of-type,
+  .results[data-state='success'] > section > h2 {
+    animation: picks-arrive 420ms var(--ease) backwards;
+  }
+  .results[data-state='success'] > .feature {
+    animation: picks-arrive 560ms var(--ease) 60ms backwards;
+  }
+  .poster-card[data-reveal='pending']:not(:focus-within) {
+    opacity: 0;
+    filter: blur(6px);
+    translate: 0 14px;
+    pointer-events: none;
+  }
+  .poster-card[data-reveal='visible']:not(:focus-within) {
+    transition:
+      opacity 460ms ease-out,
+      filter 500ms var(--ease),
+      translate 540ms var(--ease);
+  }
+}
+
 @keyframes arrive {
   from {
     opacity: 0;
@@ -1102,7 +1131,6 @@ dialog .dismiss:hover {
   button:enabled:active {
     transform: scale(0.98);
   }
-  .results[data-state='success'] > .feature,
   dialog[open] {
     animation: arrive 220ms var(--ease);
   }
@@ -1286,24 +1314,12 @@ dialog .dismiss:hover {
     transform: translateX(-100%);
     animation: cinema-sweep 2.6s ease-in-out infinite;
   }
-  .result-reveal {
-    animation: result-reveal 0.25s ease-out both;
-  }
 }
 @keyframes cinema-sweep {
   to {
     transform: translateX(100%);
   }
 }
-@keyframes result-reveal {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
 .pick-feedback {
   width: fit-content;
   max-width: 100%;
