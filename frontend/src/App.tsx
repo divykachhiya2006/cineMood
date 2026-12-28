@@ -6,6 +6,7 @@ import { LibraryLinks, LibraryPage } from './pages/LibraryPage'
 import { DiscoveryContext } from './lib/discovery'
 import { Gem } from 'lucide-react'
 import './discovery.css'
+import tmdbLogo from './assets/tmdb.svg?inline'
 import { HomePage } from './pages/HomePage'
 import {
   ErrorState,
@@ -886,12 +887,7 @@ export default function App() {
             rel="noopener noreferrer"
             target="_blank"
           >
-            <img
-              src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg"
-              alt="TMDB"
-              width="92"
-              loading="lazy"
-            />
+            <img src={tmdbLogo} alt="TMDB" width="92" height="39" />
           </a>
           <span>Poster images provided by TMDB.</span>
         </footer>
