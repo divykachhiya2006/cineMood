@@ -1239,3 +1239,7 @@ Ran python -m pytest -q, python -m ruff check ., npm run build, npm test and npm
 ## README screenshot refresh
 
 Captured the live home and results pages with node readme.cjs and node readme-mobile.cjs in the local audit workspace. Used Edge at desktop and mobile viewport widths and a real Happy mood search. Reviewed the four JPEGs for loaded posters and visible controls. The mobile captures use browser emulation. Historical audit images remain in docs/audit.
+
+## README feature and demo update
+
+Checked the production frontend, V5 configuration and API routes against the README. Invoke-WebRequest returned HTTP 200 for the demo. Invoke-RestMethod on the live readiness endpoint reported semantic mode, 20,451 movies and 5,000 series. A Node check against git ls-files and README headings passed for 21 internal references. git diff --check passed. Earlier evaluation results describe the frozen benchmark only. Documentation changes required no application build.
