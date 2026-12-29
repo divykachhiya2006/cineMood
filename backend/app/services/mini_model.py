@@ -23,6 +23,10 @@ class Encoder:
         if threads < 1:
             raise ValueError("Thread count must be positive")
         options.intra_op_num_threads = threads
+        # Release scratch buffers after inference instead of retaining the
+        # largest batch's arena.
+        options.enable_cpu_mem_arena = False
+        options.enable_mem_pattern = False
         self.session = ort.InferenceSession(
             str(directory / "model.onnx"), options, providers=["CPUExecutionProvider"]
         )

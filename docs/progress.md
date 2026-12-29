@@ -1243,3 +1243,11 @@ Captured the live home and results pages with node readme.cjs and node readme-mo
 ## README feature and demo update
 
 Checked the production frontend, V5 configuration and API routes against the README. Invoke-WebRequest returned HTTP 200 for the demo. Invoke-RestMethod on the live readiness endpoint reported semantic mode, 20,451 movies and 5,000 series. A Node check against git ls-files and README headings passed for 21 internal references. git diff --check passed. Earlier evaluation results describe the frozen benchmark only. Documentation changes required no application build.
+
+## Render Free memory reduction
+
+The API now releases ONNX scratch memory, shares repeated catalog tags and reuses normalized weights within each search. Production requests wait for one scoring slot before taking a worker thread. Concurrent searches can take longer. Health checks use the normal worker pool.
+
+On Windows with the 25,451-title catalog, the local FastAPI TestClient profile sampled process RSS every 10 ms. Ten sequential requests peaked at 519.0 MiB before and 443.0 MiB after. All ten JSON responses matched exactly. Three concurrent searches returned the same responses and raised the peak to 444.6 MiB. The profile used one BLAS thread and disabled tokenizer parallelism. Render measures memory on Linux, so verify the peak under live traffic in Metrics.
+
+Ran `python -m scripts.profile_deployment` for the initial engine baseline, `python -m pytest -q` with 206 passing tests, `python -m ruff check .` and `python -m ruff format --check .` with both checks passing. The benchmark in `scripts/benchmark_engine.py` ran six queries in each mode using the local data paths and a temporary output directory.

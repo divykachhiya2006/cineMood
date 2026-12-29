@@ -767,7 +767,7 @@ class Engine:
                     "backdrop": build_image_asset(backdrop_path, "backdrop", self.image_base_url),
                     "reason": explanation,
                     "explanation": explanation,
-                    "debug": details[i],
+                    "debug": {**details[i], "weights": details[i]["weights"].copy()},
                 }
             )
         if len(results) < request.limit:

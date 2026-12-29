@@ -545,6 +545,42 @@ def test_inference_does_not_block_event_loop(tmp_path, monkeypatch):
     assert health_elapsed < 0.25
 
 
+def test_production_searches_share_one_scoring_slot(tmp_path, monkeypatch):
+    db_path = tmp_path / "catalog.sqlite3"
+    _create_test_catalog(db_path)
+    engine = Engine(database=db_path, force_lexical=True)
+    active = 0
+    peak = 0
+
+    class SlowEngine:
+        vectors = object()
+
+        def recommend(self, request):
+            nonlocal active, peak
+            active += 1
+            peak = max(peak, active)
+            try:
+                time.sleep(0.05)
+                return {**engine.recommend(request), "mode": "semantic"}
+            finally:
+                active -= 1
+
+    monkeypatch.setattr(rec_api, "get_engine", SlowEngine)
+    app = create_app(Settings(_env_file=None, database_path=db_path, environment="production"))
+
+    async def search():
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            return await asyncio.gather(
+                client.post("/api/v1/recommendations", json={"query": "funny comedy"}),
+                client.post("/api/v1/recommendations", json={"query": "adventure"}),
+            )
+
+    responses = asyncio.run(search())
+    assert [response.status_code for response in responses] == [200, 200]
+    assert peak == 1
+
+
 def test_real_catalog_semantic_and_fallback_integration():
     settings = Settings()
     real_db = settings.database_path

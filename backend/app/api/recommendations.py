@@ -2,8 +2,8 @@ import logging
 import sqlite3
 import time
 
+from anyio import CapacityLimiter, to_thread
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.concurrency import run_in_threadpool
 
 from app.core.config import Settings
 from app.models.recommendations import RecommendationRequest, RecommendationResponse
@@ -12,6 +12,8 @@ from app.recommender.engine import MissingReferenceError, get_engine, get_engine
 router = APIRouter(tags=["recommendations"])
 LOGGER = logging.getLogger(__name__)
 _DEFAULT_GET_ENGINE = get_engine
+# Queue before acquiring a worker thread so health checks can still run.
+_production_slots = CapacityLimiter(1)
 
 
 def _resolve_engine(settings: Settings):
@@ -45,7 +47,10 @@ async def recommendations(payload: RecommendationRequest, request: Request):
     settings: Settings = request.app.state.settings
     started = time.perf_counter()
     try:
-        response = await run_in_threadpool(_execute_recommendations, settings, payload)
+        limiter = _production_slots if settings.environment == "production" else None
+        response = await to_thread.run_sync(
+            _execute_recommendations, settings, payload, limiter=limiter
+        )
     except HTTPException:
         raise
     except (OSError, ValueError, sqlite3.Error) as error:

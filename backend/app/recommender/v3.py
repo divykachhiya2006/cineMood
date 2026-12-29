@@ -4,6 +4,7 @@ import json
 import math
 import re
 from collections import defaultdict
+from functools import cache
 from statistics import fmean
 
 import numpy as np
@@ -129,6 +130,22 @@ class Signals:
 
 def rank(rows, details, intent, request, signals, config, mode, themes):
     weights = config["v3"]["weights"]
+
+    @cache
+    def effective_weights(keys):
+        # Only the available evidence types determine the normalized weights.
+        relevance = [k for k in keys if k in ("mood", "semantic")]
+        if not relevance:
+            relevance = [k for k in keys if k not in ("quality", "popularity")]
+        fixed = sum(weights[k] for k in keys if k not in relevance)
+        active = sum(weights[k] for k in relevance)
+        effective = {
+            k: (weights[k] * (1 - fixed) / active if k in relevance else weights[k]) for k in keys
+        }
+        if not relevance and fixed:
+            return {k: v / fixed for k, v in effective.items()}
+        return effective
+
     labels = set(intent.desired_emotions)
     if intent.current_mood:
         labels = {intent.current_mood}
@@ -175,16 +192,7 @@ def rank(rows, details, intent, request, signals, config, mode, themes):
             values["popularity"] = signals.popularity[i]
         # Redistribute absent evidence to relevance first, never inflating audience
         # weights for a mood or text query. Unscored utility stays transparent.
-        relevance = [k for k in values if k in ("mood", "semantic")]
-        if not relevance:
-            relevance = [k for k in values if k not in ("quality", "popularity")]
-        fixed = sum(weights[k] for k in values if k not in relevance)
-        active = sum(weights[k] for k in relevance)
-        effective = {
-            k: (weights[k] * (1 - fixed) / active if k in relevance else weights[k]) for k in values
-        }
-        if not relevance and fixed:
-            effective = {k: v / fixed for k, v in effective.items()}
+        effective = effective_weights(tuple(values))
         score = sum(effective[k] * v for k, v in values.items()) - debug["penalty"]
         debug.update(components=values, weights=effective, score=score)
         scores[i] = score

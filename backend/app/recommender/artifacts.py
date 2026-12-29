@@ -3,6 +3,7 @@
 import hashlib
 import json
 import sqlite3
+import sys
 import tempfile
 import uuid
 import zipfile
@@ -23,16 +24,20 @@ SCHEMA = "semantic_text-v1"
 def catalog(path=DATABASE):
     with closing(sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True)) as db:
         db.row_factory = sqlite3.Row
-        records = [
-            dict(row)
-            for row in db.execute("""SELECT t.*,f.weighted_rating,
+        records = []
+        cursor = db.execute("""SELECT t.*,f.weighted_rating,
             f.emotions,f.situations,f.semantic_text,f.family_suitability FROM titles t
             JOIN features f USING(media_type,source_id) ORDER BY media_type,source_id""")
-        ]
-    for row in records:
-        row["key"] = f"{row['media_type']}:{row['source_id']}"
-        for field in ["genres", "keywords", "emotions", "situations"]:
-            row[field] = json.loads(row[field])
+        for record in cursor:
+            row = dict(record)
+            row["key"] = f"{row['media_type']}:{row['source_id']}"
+            for field in ("genres", "keywords"):
+                row[field] = [sys.intern(tag) for tag in json.loads(row[field])]
+            for field in ("emotions", "situations"):
+                row[field] = {
+                    sys.intern(key): value for key, value in json.loads(row[field]).items()
+                }
+            records.append(row)
     return records
 
 
