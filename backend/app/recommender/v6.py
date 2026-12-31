@@ -151,23 +151,25 @@ def retrieve(subject, rows, dense, config):
     query = list(dict.fromkeys(words + variants))
     query_set = set(query)
     n = max(1, len(rows))
-    patterns = {
-        term: re.compile(r"(?<!\w)" + re.escape(term) + r"(?!\w)") for term in query
-    }
     frequency = Counter()
+    total_length = 0
     for row in rows:
-        text = row["semantic_text"].casefold()
-        frequency.update(term for term in query_set if patterns[term].search(text))
+        bag = Counter(tokens(row["semantic_text"]))
+        total_length += sum(bag.values())
+        frequency.update(term for term in query_set if bag.get(term, 0))
     idf = {
         term: math.log1p((n - frequency[term] + 0.5) / (frequency[term] + 0.5)) for term in query
     }
+    average = max(1.0, total_length / n)
     totals = np.zeros(n, dtype=np.float32)
     for i, row in enumerate(rows):
-        text = row["semantic_text"].casefold()
+        bag = Counter(tokens(row["semantic_text"]))
+        length_scale = 0.25 + 0.75 * sum(bag.values()) / average
         for term in query:
-            if patterns[term].search(text):
-                totals[i] += idf[term]
-    maximum = sum(idf.values())
+            tf = bag.get(term, 0)
+            if tf:
+                totals[i] += idf[term] * tf * 2.2 / (tf + 1.2 * length_scale)
+    maximum = sum(idf.values()) * 2.2 / 1.2
     sparse = np.clip(totals / max(maximum, 1e-8), 0, 1)
     return SubjectScores(dense, sparse)
 
