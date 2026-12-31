@@ -72,7 +72,6 @@ export interface RecommendationRequestPayload {
 }
 
 export interface ParsedPreferences {
-  subject?: string
   mood: string | null
   desired_emotions: string[]
   situation: string[]

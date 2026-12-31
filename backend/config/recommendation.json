@@ -1,11 +1,5 @@
 {
-  "active_version": 6,
-  "v6": {
-    "subject_dense": 0.36, "subject_sparse": 0.24, "lexical_scale": 0.28,
-    "minimum_subject_similarity": 0.22, "humor_mismatch": 0.16, "tone_support": 0.54,
-    "tone_similarity": 0.30, "maximum_drop": 0.23, "subject_drop": 0.31,
-    "learned_weight": 0.045, "regularization": 0.05, "minimum_pairs": 25
-  },
+  "active_version": 5,
   "v5": {"context_gain": 2.0, "tone_weight": 0.22, "intensity_penalty": 0.09, "comedy_bonus": 0.06,
          "global_weight": 0.04, "collaborative_weight": 0.06, "prior": 12, "min_support": 3},
   "v4": {
