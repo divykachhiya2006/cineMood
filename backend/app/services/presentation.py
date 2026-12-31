@@ -124,6 +124,7 @@ def format_warnings(raw_warnings: list[str]) -> list[str]:
 def build_parsed_preferences(intent: Intent) -> ParsedPreferences:
     """Map internal Intent into the public parsed_preferences contract."""
     return ParsedPreferences(
+        subject=intent.subject,
         mood=intent.current_mood,
         desired_emotions=list(intent.desired_emotions),
         situation=list(intent.situation),

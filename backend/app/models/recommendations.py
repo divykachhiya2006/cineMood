@@ -195,6 +195,7 @@ class RecommendationRequest(BaseModel):
 
 
 class ParsedPreferences(BaseModel):
+    subject: str = ""
     mood: str | None = None
     desired_emotions: list[str] = Field(default_factory=list)
     situation: list[str] = Field(default_factory=list)

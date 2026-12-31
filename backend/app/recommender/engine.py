@@ -13,7 +13,7 @@ from app.catalog_exclusions import excluded as catalog_excluded
 from app.core.config import BACKEND_ROOT, DEFAULT_IMAGE_BASE_URL, Settings
 from app.database.catalog_repo import extract_release_year
 from app.models.recommendations import RecommendationRequest
-from app.recommender import v3, v4, v5
+from app.recommender import learned, v3, v4, v5, v6
 from app.recommender.artifacts import (
     ARTIFACTS,
     DATABASE,
@@ -128,7 +128,9 @@ class Engine:
         self.media_counts = Counter(r["media_type"] for r in self.rows)
         self.title_keys = [title_key(row["title"]) for row in self.rows]
         self.signals = None
-        self.viewer_model = v5.load_model() if ranking_version == 5 else None
+        self.viewer_model = v5.load_model() if ranking_version in (5, 6) else None
+        self.directions = {}
+        self.lexical_lock = Lock()
         self.movie_index = {
             r["key"]: i for i, r in enumerate(self.rows) if r["media_type"] == "movie"
         }
@@ -161,6 +163,12 @@ class Engine:
                         raise ValueError("Model directory unavailable")
                     self.encoder = Encoder(directory=self.model_path)
                 self.vectors = vectors
+                if ranking_version == 6:
+                    self.directions = learned.load(
+                        manifest["dataset_fingerprint"], vectors.shape[1]
+                    )
+                    if not self.directions:
+                        self.notice.append("Optional V6 mood ranker unavailable or stale.")
             except (OSError, ValueError, KeyError):
                 self.notice.append(
                     "Semantic artifacts unavailable or stale. Run scripts/build_embeddings.py."
@@ -178,6 +186,12 @@ class Engine:
     def _gentle_scores(self, mood):
         return v4.evidence(self.rows, self.vectors, self.encoder, mood, self._mood_config(mood))
 
+    def _lexical_index(self):
+        with self.lexical_lock:
+            if self.lexical is None:
+                self.lexical = Tfidf([r["semantic_text"] for r in self.rows])
+            return self.lexical
+
     def _experience_scores(self, label):
         labels, prototypes = experience_vectors(self.encoder)
         positions = [i for i, value in enumerate(labels) if value == label]
@@ -191,9 +205,12 @@ class Engine:
         intent = parse_intent(
             request.to_intent_request(), comfort_default=self.ranking_version in (4, 5)
         )
+        adaptive = self.ranking_version == 6
         target = v5.resolve(intent, request) if self.ranking_version == 5 else None
+        if adaptive:
+            target = v6.resolve(intent, request)
         themes = []
-        if self.ranking_version in (3, 4, 5):
+        if self.ranking_version in (3, 4, 5, 6):
             themes = v3.expand(intent, request, expand_happy=self.ranking_version in (4, 5))
             if self.signals is None:
                 self.signals = v3.Signals(self.rows, title_key, CONFIG["v3"], self.vectors)
@@ -238,7 +255,7 @@ class Engine:
         reference_names = {title_key(name) for name in intent.reference_titles}
 
         preferred = genre_set(intent.preferred_genres)
-        if "funny" in intent.desired_emotions:
+        if not adaptive and "funny" in intent.desired_emotions:
             preferred.add("comedy")
         excluded = genre_set(intent.excluded_genres)
 
@@ -332,6 +349,16 @@ class Engine:
                 semantic = self.lexical.similarities({k: v / norm for k, v in vector.items()})
         if request.similar_to:
             eligible = [i for i in eligible if semantic[i] >= CONFIG["v2"]["minimum_semantic"]]
+        subject_scores = None
+        if adaptive and intent.subject and eligible:
+            dense = None
+            if mode == "semantic":
+                try:
+                    topic = self.query_vector(self.encoder, "A story about " + intent.subject)
+                    dense = np.clip(self.vectors @ topic, 0, 1)
+                except Exception:
+                    warnings.append("Subject encoder failed. Using keyword subject matches.")
+            subject_scores = v6.retrieve(intent.subject, self._lexical_index(), dense, CONFIG["v6"])
         weights = CONFIG["weights"]
         rows = self.rows
         emotional_vectors = {}
@@ -346,7 +373,7 @@ class Engine:
                     "Emotional prototype similarity unavailable; using catalog evidence."
                 )
         affinity = None
-        if self.ranking_version in (4, 5) and mode == "semantic" and self.encoder is not None:
+        if self.ranking_version in (4, 5, 6) and mode == "semantic" and self.encoder is not None:
             goal = "stressed" if target in ("calm", "humor") else v4.goal(intent, request)
             if goal:
                 try:
@@ -435,11 +462,14 @@ class Engine:
                     / len(intent.desired_emotions)
                 )
             if (
-                self.ranking_version in (3, 4, 5)
+                self.ranking_version in (3, 4, 5, 6)
                 and not projected
                 and tones
                 and CONFIG["tone_evidence"]["enabled"]
-                and self.tone_index.possible(i, row["overview"], tones)
+                and (
+                    self.ranking_version in (2, 6)
+                    or self.tone_index.possible(i, row["overview"], tones)
+                )
             ):
                 # This release has always used soft mood preferences. Keep its
                 # explicit filters and blend supported synopsis evidence.
@@ -456,6 +486,15 @@ class Engine:
                     components["mood"] = (1 - blend) * components.get(
                         "mood", 0
                     ) + blend * evidence.score
+                elif adaptive and not evidence.conflicts:
+                    backup = v6.tone_backup(
+                        row,
+                        tones,
+                        {k: float(v[i]) for k, v in emotional_vectors.items()},
+                        CONFIG["v6"],
+                    )
+                    if backup:
+                        components["mood"] = backup
             available_situations = [s for s in situations if s in row["situations"]]
             if available_situations:
                 components["situation"] = float(
@@ -478,7 +517,7 @@ class Engine:
                 penalty = CONFIG["negative_penalty"] * max(
                     row["emotions"].get("intense", 0), row["emotions"].get("dark", 0)
                 )
-            if not projected and self.ranking_version in (3, 4, 5):
+            if not projected and self.ranking_version in (3, 4, 5, 6):
                 penalty += self.context_penalty(i, intent, query)
             scores[i] = base - penalty
             details[i] = {
@@ -517,8 +556,18 @@ class Engine:
                         continue
                     reviewed[i] = score
         v2 = CONFIG["v2"]
-        if self.ranking_version in (3, 4, 5):
-            scores = v3.rank(rows, details, intent, request, self.signals, CONFIG, mode, themes)
+        if self.ranking_version in (3, 4, 5, 6):
+            scores = v3.rank(
+                rows,
+                details,
+                intent,
+                request,
+                self.signals,
+                CONFIG,
+                mode,
+                themes,
+                subject_scores=subject_scores,
+            )
             if affinity is not None:
                 v4.rerank(scores, details, self.signals, affinity, self._mood_config(goal))
                 if CONFIG["v4"]["contextual"]:
@@ -550,6 +599,17 @@ class Engine:
                     )
                 except (RuntimeError, ValueError, OSError):
                     warnings.append("Viewing goal scoring unavailable.")
+            if adaptive and mode == "semantic" and request.use_reviewed_picks:
+                learned.adjust(
+                    scores,
+                    details,
+                    self.vectors,
+                    intent,
+                    self.directions,
+                    CONFIG["v6"]["learned_weight"],
+                )
+            if subject_scores:
+                subject_scores.blend(scores, details, CONFIG["v6"], rows, intent)
             if mode == "semantic" and not (intent.surprise or intent.reference_titles):
                 if self.viewer_model and not getattr(request, "similar_to", None):
                     v5.personalize(scores, details, rows, request, self.viewer_model, CONFIG["v5"])
@@ -630,6 +690,11 @@ class Engine:
                 if len(unique_pool) == 400:
                     break
         pool = unique_pool
+        window = v2["maximum_relevance_drop"]
+        if adaptive and not intent.surprise:
+            window = v6.relevance_window(
+                scores, pool, request.limit, bool(subject_scores), window, CONFIG["v6"]
+            )
         families = {i: family_key(rows[i]["title"]) for i in pool}
         genres = {i: set(rows[i]["genres"]) for i in pool}
         # Only the newest selection can increase the running redundancy maxima.
@@ -655,12 +720,8 @@ class Engine:
             for i in pool:
                 if intent.surprise and not selected and featured is not None and i != featured:
                     continue
-                if self.ranking_version in (2, 3, 4, 5) and v2["enabled"] and selected:
-                    if (
-                        not has_reviewed
-                        and scores[i]
-                        < max(scores[k] for k in selected) - v2["maximum_relevance_drop"]
-                    ):
+                if self.ranking_version in (2, 3, 4, 5, 6) and v2["enabled"] and selected:
+                    if not has_reviewed and scores[i] < max(scores[k] for k in selected) - window:
                         continue
                 redundancy = 0.0
                 if diversify:
@@ -681,7 +742,7 @@ class Engine:
                     redundancy += CONFIG["franchise_repetition_penalty"] * (i in repeated)
                 value = CONFIG["mmr_lambda"] * scores[i] - (1 - CONFIG["mmr_lambda"]) * redundancy
                 if (
-                    self.ranking_version in (2, 3, 4, 5)
+                    self.ranking_version in (2, 3, 4, 5, 6)
                     and intent.media_type == "both"
                     and selected
                 ):
@@ -698,6 +759,8 @@ class Engine:
             selected.append(best)
             pool.remove(best)
             details[best]["mmr"] = best_value
+            if adaptive:
+                details[best]["relevance_window"] = window
 
         all_situations = list(
             dict.fromkeys(

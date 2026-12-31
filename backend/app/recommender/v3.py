@@ -128,7 +128,7 @@ class Signals:
                     self.popularity[i] = min(1, math.log1p(r["popularity"]) / cap)
 
 
-def rank(rows, details, intent, request, signals, config, mode, themes):
+def rank(rows, details, intent, request, signals, config, mode, themes, *, subject_scores=None):
     weights = config["v3"]["weights"]
 
     @cache
@@ -155,6 +155,7 @@ def rank(rows, details, intent, request, signals, config, mode, themes):
         request.use_reviewed_picks
         and not intent.surprise
         and not themes
+        and not subject_scores
         and not intent.reference_titles
         and not getattr(request, "hidden_gems", False)
     )
@@ -168,6 +169,16 @@ def rank(rows, details, intent, request, signals, config, mode, themes):
             and intent.semantic_query
             and old.get("semantic", 0) < config["v2"]["minimum_semantic"]
             and old.get("mood", 0) < config["v2"]["minimum_mood"]
+            and not (
+                subject_scores
+                and (
+                    subject_scores.sparse[i] > 0
+                    or (
+                        subject_scores.dense is not None
+                        and subject_scores.dense[i] >= config["v6"]["minimum_subject_similarity"]
+                    )
+                )
+            )
         ):
             continue
         values = {k: old[k] for k in ("mood", "semantic") if k in old}
