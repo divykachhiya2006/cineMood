@@ -150,17 +150,21 @@ def retrieve(subject, rows, dense, config):
     ]
     query = list(dict.fromkeys(words + variants))
     query_set = set(query)
-    bags = [Counter(tokens(row["semantic_text"])) for row in rows]
-    frequency = Counter(term for bag in bags for term in query_set if bag.get(term, 0))
     n = max(1, len(rows))
+    frequency = Counter()
+    total_length = 0
+    for row in rows:
+        bag = Counter(tokens(row["semantic_text"]))
+        total_length += sum(bag.values())
+        frequency.update(term for term in query_set if bag.get(term, 0))
     idf = {
         term: math.log1p((n - frequency[term] + 0.5) / (frequency[term] + 0.5)) for term in query
     }
-    lengths = [sum(bag.values()) for bag in bags]
-    average = max(1.0, sum(lengths) / n)
+    average = max(1.0, total_length / n)
     totals = np.zeros(n, dtype=np.float32)
-    for i, bag in enumerate(bags):
-        length_scale = 1 - 0.75 + 0.75 * lengths[i] / average
+    for i, row in enumerate(rows):
+        bag = Counter(tokens(row["semantic_text"]))
+        length_scale = 0.25 + 0.75 * sum(bag.values()) / average
         for term in query:
             tf = bag.get(term, 0)
             if tf:
