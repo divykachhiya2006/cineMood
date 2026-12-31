@@ -1,8 +1,6 @@
 """Separate what the viewer wants to see from how they want it to feel."""
 
-import math
 import re
-from collections import Counter
 from dataclasses import dataclass
 
 import numpy as np
@@ -149,26 +147,13 @@ def retrieve(subject, rows, dense, config):
         if len(w) > 3 and w.endswith("s") and not w.endswith(("us", "ss", "is"))
     ]
     query = list(dict.fromkeys(words + variants))
-    query_set = set(query)
-    n = max(1, len(rows))
     patterns = {
         term: re.compile(r"(?<!\w)" + re.escape(term) + r"(?!\w)") for term in query
     }
-    frequency = Counter()
-    for row in rows:
-        text = row["semantic_text"].casefold()
-        frequency.update(term for term in query_set if patterns[term].search(text))
-    idf = {
-        term: math.log1p((n - frequency[term] + 0.5) / (frequency[term] + 0.5)) for term in query
-    }
-    totals = np.zeros(n, dtype=np.float32)
+    sparse = np.zeros(len(rows), dtype=np.float32)
     for i, row in enumerate(rows):
-        text = row["semantic_text"].casefold()
-        for term in query:
-            if patterns[term].search(text):
-                totals[i] += idf[term]
-    maximum = sum(idf.values())
-    sparse = np.clip(totals / max(maximum, 1e-8), 0, 1)
+        text = (row["title"] + " " + " ".join(row["keywords"])).casefold()
+        sparse[i] = sum(bool(patterns[term].search(text)) for term in query) / max(1, len(query))
     return SubjectScores(dense, sparse)
 
 
