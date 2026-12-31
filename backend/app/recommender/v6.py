@@ -1,8 +1,6 @@
 """Separate what the viewer wants to see from how they want it to feel."""
 
-import math
 import re
-from collections import Counter
 from dataclasses import dataclass
 
 import numpy as np
@@ -140,33 +138,16 @@ class SubjectScores:
             )
 
 
-def retrieve(subject, rows, dense, config):
-    """Score the requested phrase with a bounded-memory BM25 pass over catalog text."""
+def retrieve(subject, lexical, dense, config):
+    # Include singular forms so a plural query can match a single character or object.
     words = tokens(subject)
     variants = [
         w[:-1]
         for w in words
         if len(w) > 3 and w.endswith("s") and not w.endswith(("us", "ss", "is"))
     ]
-    query = list(dict.fromkeys(words + variants))
-    query_set = set(query)
-    bags = [Counter(tokens(row["semantic_text"])) for row in rows]
-    frequency = Counter(term for bag in bags for term in query_set if bag.get(term, 0))
-    n = max(1, len(rows))
-    idf = {
-        term: math.log1p((n - frequency[term] + 0.5) / (frequency[term] + 0.5)) for term in query
-    }
-    lengths = [sum(bag.values()) for bag in bags]
-    average = max(1.0, sum(lengths) / n)
-    totals = np.zeros(n, dtype=np.float32)
-    for i, bag in enumerate(bags):
-        length_scale = 1 - 0.75 + 0.75 * lengths[i] / average
-        for term in query:
-            tf = bag.get(term, 0)
-            if tf:
-                totals[i] += idf[term] * tf * 2.2 / (tf + 1.2 * length_scale)
-    maximum = sum(idf.values()) * 2.2 / 1.2
-    sparse = np.clip(totals / max(maximum, 1e-8), 0, 1)
+    vector = lexical.vector(" ".join(words + variants))
+    sparse = np.clip(lexical.similarities(vector) / config["lexical_scale"], 0, 1)
     return SubjectScores(dense, sparse)
 
 

@@ -139,7 +139,8 @@ def test_hybrid_retrieval_and_encoder_failures(failure):
     request = RecommendationRequest(query="documentary about robots")
     response = engine.recommend(request)
     assert response["mode"] == ("tfidf" if failure == "documentary" else "semantic")
-    first = next(item for item in response["results"] if item["id"] == "movie:1")
+    first = response["results"][0]
+    assert first["id"] == "movie:1"
     assert first["debug"]["subject_lexical"] > 0
     assert first["debug"]["subject_semantic"] == (0 if failure else 1)
     assert any("encoder failed" in w for w in response["warnings"]) == bool(failure)
