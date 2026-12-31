@@ -106,7 +106,8 @@ V6 keeps this restriction and warns when missing metadata prevents matches.
    gentle-content conflict checks still apply. The best requested tone can
    qualify a candidate. No verified emotional classification is implied.
 3. Reuse the pinned MiniLM catalog vectors. Combine the contextual score with
-   a separate subject vector and TF-IDF cosine. A strong subject match can pass
+   a separate subject vector and a bounded-memory BM25 pass over catalog text.
+   A strong subject match can pass
    the generic semantic threshold. With both signals, subject cosine receives
    36%, lexical similarity scaled by 0.28 and capped at one receives 24%,
    and the earlier score receives 40%. Unavailable sparse evidence returns its

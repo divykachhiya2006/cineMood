@@ -130,7 +130,6 @@ class Engine:
         self.signals = None
         self.viewer_model = v5.load_model() if ranking_version in (5, 6) else None
         self.directions = {}
-        self.lexical_lock = Lock()
         self.movie_index = {
             r["key"]: i for i, r in enumerate(self.rows) if r["media_type"] == "movie"
         }
@@ -185,12 +184,6 @@ class Engine:
 
     def _gentle_scores(self, mood):
         return v4.evidence(self.rows, self.vectors, self.encoder, mood, self._mood_config(mood))
-
-    def _lexical_index(self):
-        with self.lexical_lock:
-            if self.lexical is None:
-                self.lexical = Tfidf([r["semantic_text"] for r in self.rows])
-            return self.lexical
 
     def _experience_scores(self, label):
         labels, prototypes = experience_vectors(self.encoder)
@@ -358,7 +351,7 @@ class Engine:
                     dense = np.clip(self.vectors @ topic, 0, 1)
                 except Exception:
                     warnings.append("Subject encoder failed. Using keyword subject matches.")
-            subject_scores = v6.retrieve(intent.subject, self._lexical_index(), dense, CONFIG["v6"])
+            subject_scores = v6.retrieve(intent.subject, self.rows, dense, CONFIG["v6"])
         weights = CONFIG["weights"]
         rows = self.rows
         emotional_vectors = {}
